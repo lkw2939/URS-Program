@@ -17,11 +17,12 @@ def preview(workspace,owner,document,target,attempt,changes):
         from urs.saved_reports import read_final
         payload,info=read_final(db,document,data['editable_revision'])
     if info['integrity']!='verified':raise Blocked('원본/최종 HTML 무결성 자료가 없어 자동 수정을 적용할 수 없습니다.')
+    if isinstance(changes,list) and any(str(c.get('issue_id')) in data['no_change_issue_ids'] for c in changes if isinstance(c,dict)):raise Blocked('수정 불필요로 저장한 항목입니다. 다시 검토를 누른 뒤 수정하세요.')
     if isinstance(changes,list) and any(str(c.get('issue_id')) in data['applied_issue_ids'] for c in changes if isinstance(c,dict)):raise Blocked('이미 반영한 항목입니다. 남은 항목이나 새 직접 수정 항목을 선택하세요.')
     patches=plan_changes(payload.decode(),data['issues'],changes,single_page=original['pages']==1,page_count=original['pages'])
     ident=uuid.uuid4().hex
     with workspace.workflow.connect() as db:db.execute('INSERT INTO correction_plans VALUES(?,?,?,?,?,?,?,?,?,NULL)',(ident,document,owner,target,attempt,data['editable_revision'],data['editable_sha256'],json.dumps(patches,ensure_ascii=False),datetime.now(timezone.utc).isoformat()))
-    return {'plan_id':ident,'revision':data['editable_revision'],'changes':[{'issue_id':p['issue_id'],'page':p['page'],'before':p['before'],'after':p['after'],'basis':p.get('basis',''),'occurrence':p.get('occurrence',1)} for p in patches],'note':'아직 보고서에 반영하지 않았습니다. 선택한 수정 적용을 눌러야 새 이력으로 저장됩니다.'}
+    return {'plan_id':ident,'revision':data['editable_revision'],'changes':[{'issue_id':p['issue_id'],'page':p['page'],'before':p['before'],'after':p['after'],'basis':p.get('basis',''),'occurrence':p.get('occurrence',1)} for p in patches],'note':'미리보기입니다. 2. 수정 내용 저장을 눌러야 반영됩니다.'}
 
 
 def apply(workspace,owner,document,ident):
@@ -37,7 +38,9 @@ def apply(workspace,owner,document,ident):
         if plan['result_revision'] is not None:return {'revision':plan['result_revision'],'report_url':f"/api/documents/{document}/report.html?revision={plan['result_revision']}",'already_applied':True}
         state=load(workspace,owner,document,plan['target'],plan['attempt'])
         if not state['can_edit'] or state['editable_sha256']!=plan['parent_sha']:raise Blocked('보고서 또는 검증 결과가 바뀌었습니다. 수정안을 다시 확인하세요.')
-        parent=workspace.report_html(owner,document,revision=plan['parent_revision']);patches=json.loads(plan['patches']);final=replay(parent.decode(),patches).encode()
+        patches=json.loads(plan['patches'])
+        if any(p['issue_id'] in state['no_change_issue_ids'] for p in patches):raise Blocked('항목 판단이 바뀌었습니다. 다시 검토한 뒤 미리보기하세요.')
+        parent=workspace.report_html(owner,document,revision=plan['parent_revision']);final=replay(parent.decode(),patches).encode()
         if hashlib.sha256(parent).hexdigest()!=plan['parent_sha']:raise Blocked('부모 보고서 무결성 검사 실패')
         with workspace.workflow.connect() as db:items={r['kind']:bytes(r['payload']) for r in db.execute('SELECT kind,payload FROM artifacts WHERE document=? AND revision=?',(document,plan['parent_revision']))}
         metadata=json.loads(items['report-metadata']);quality={'status':'UNVERIFIED','reason':'기존 보고서의 배치 상태를 유지합니다. 수정은 선택한 본문에만 적용했습니다.','pages':[]}
@@ -63,4 +66,28 @@ def apply(workspace,owner,document,ident):
             workspace.workflow._event(db,document,revision,'selected_corrections_applied',{'parent_revision':plan['parent_revision'],'attempt':plan['attempt'],'plan_id':ident,'issue_ids':[p['issue_id'] for p in patches]})
             db.execute('UPDATE correction_plans SET result_revision=? WHERE id=?',(revision,ident))
         return {'revision':revision,'report_url':f'/api/documents/{document}/report.html?revision={revision}','needs_reverification':True}
+    finally:lock.release()
+
+
+def decide(workspace,owner,document,body):
+    """Employee assessment only: never rewrite HTML or an AI judgment."""
+    import threading
+    workspace.original(owner,document)
+    with workspace._locks_guard:lock=workspace._run_locks.setdefault(document,threading.Lock())
+    if not lock.acquire(False):raise Blocked('다른 작업이 실행 중입니다. 완료 후 저장하세요.')
+    try:
+        state=load(workspace,owner,document,body['target'],int(body['attempt']))
+        if not state['can_edit']:raise Blocked('현재 보고서의 최신 검증 결과에서 판단을 저장하세요.')
+        if body.get('expected_revision')!=state['editable_revision'] or body.get('expected_sha256')!=state['editable_sha256']:raise Blocked('보고서가 변경됐습니다. 현재 내용을 다시 확인하세요.')
+        item=next((i for i in state['issues'] if i['id']==body.get('issue_id')),None)
+        if not item or item.get('applied') or item['customer_confirmation'] or not (item['can_propose'] or item.get('can_manual')):raise Blocked('이 항목은 수정 불필요로 처리할 수 없습니다.')
+        action=body.get('decision');reason=body.get('reason','')
+        if action not in ('no_change','reopen'):raise ValueError('처리 방법을 확인하세요.')
+        if action=='no_change' and (body.get('confirmed') is not True or not isinstance(reason,str) or not 5<=len(reason.strip())<=2000):raise Blocked('원문을 대조한 뒤 수정이 필요 없는 이유를 5자 이상 적어 주세요.')
+        if action=='reopen' and not item.get('no_change'):raise Blocked('수정 불필요로 저장한 항목이 아닙니다.')
+        record={'owner':owner,'target':state['target'],'attempt':state['attempt'],'issue_id':item['id'],'decision':action,'reason':reason.strip() if action=='no_change' else '직원이 다시 검토하기로 변경','report_sha256':state['editable_sha256'],'created':datetime.now(timezone.utc).isoformat()}
+        with workspace.workflow.connect() as db:
+            db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(document,state['editable_revision'],'review-decision:'+str(state['attempt'])+':'+uuid.uuid4().hex,json.dumps(record,ensure_ascii=False).encode()))
+            workspace.workflow._event(db,document,state['editable_revision'],'employee_review_decision',record)
+        return {'revision':state['editable_revision'],'decision':action,'report_unchanged':True}
     finally:lock.release()

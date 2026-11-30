@@ -1,10 +1,10 @@
 [
   {
-    "reason": "Presentation tests now open optional metadata instead of requiring system details on the default screen. Production source unchanged after full validation began.",
-    "reused_successful_runners": 2,
-    "rerun_start": "a4-target-browser",
+    "reason": "The regression now distinguishes two translation fields from the additional employee no-change reason field. Production source unchanged after full validation began.",
+    "reused_successful_runners": 9,
+    "rerun_start": "staff-report-browser",
     "changed_tests_only": [
-      "tests/browser_targets.py"
+      "tests/browser_staff_report_view.py"
     ],
     "all_current_production_source_hashes_unchanged": true
   }

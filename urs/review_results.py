@@ -94,10 +94,13 @@ def load(workspace,owner,document,target,attempt):
     from urs.correction_context import continuation
     editable_revision=current['revision'] if current else None
     derived,applied=continuation(workspace,owner,document,editable_revision,selected['parent_revision'],target,attempt) if current and selected['kind']=='stored_final' else (False,{})
-    for entry in entries:entry['applied']=applied.get(entry['id'])
+    from urs.correction_context import decisions
+    assessments=decisions(workspace,owner,document,editable_revision,target,attempt) if current else {}
+    for entry in entries:
+        entry['applied']=applied.get(entry['id']);entry['no_change']=assessments.get(entry['id'])
     from urs.flow import state as flow_state
     flow=flow_state(workspace,owner,document)
-    return {'flow':flow,'page_count':original['pages'],'editable_revision':editable_revision,'editable_sha256':hashlib.sha256(workspace.report_html(owner,document,revision=editable_revision)).hexdigest() if current else None,'manual_index':max([int(k.split(':')[1]) for k in applied if re.fullmatch(r'manual:[0-9]{1,6}',k)],default=-1)+1,'applied_issue_ids':list(applied),'document':document,'target':target,'attempt':attempt,'report_name':original['name'],'revision':selected['parent_revision'],'verified_at':when,'status':policy['status'],'stored_status':row['status'],'model_status':body.get('status','UNVERIFIED'),'customer_count':len(policy['customer_findings']),'issues':entries,'error_count':sum(x['kind']=='error' and not x.get('applied') for x in entries),'applied_count':len(applied),'review_count':sum(x['kind']=='review' and not x.get('applied') for x in entries),'program_count':sum(x['kind']=='program' and not x.get('applied') for x in entries),'layout_count':sum(x['kind']=='layout' for x in entries),'current_matches':same,'older_attempt':bool(latest and latest['id']!=attempt),'can_edit':(same or derived) and bool(latest and latest['id']==attempt),'stored_html_sha256':selected['sha256'],'transport':transport,'presentation_comparison':presentation,'source_pdf_sha256':original['sha256'],'output_format':'브라우저에서 읽는 HTML 결과 화면 · 내려받기도 HTML','execution_report':{'revision':current['revision'],'sha256':state['sha256'],'target':current_target,'reviews':state['reviews']} if state else None}
+    return {'flow':flow,'page_count':original['pages'],'editable_revision':editable_revision,'editable_sha256':hashlib.sha256(workspace.report_html(owner,document,revision=editable_revision)).hexdigest() if current else None,'manual_index':max([int(k.split(':')[1]) for k in applied if re.fullmatch(r'manual:[0-9]{1,6}',k)],default=-1)+1,'no_change_issue_ids':list(assessments),'no_change_count':len(assessments),'applied_issue_ids':list(applied),'document':document,'target':target,'attempt':attempt,'report_name':original['name'],'revision':selected['parent_revision'],'verified_at':when,'status':policy['status'],'stored_status':row['status'],'model_status':body.get('status','UNVERIFIED'),'customer_count':len(policy['customer_findings']),'issues':entries,'error_count':sum(x['kind']=='error' and not x.get('applied') and not x.get('no_change') for x in entries),'applied_count':len(applied),'review_count':sum(x['kind']=='review' and not x.get('applied') and not x.get('no_change') for x in entries),'program_count':sum(x['kind']=='program' and not x.get('applied') and not x.get('no_change') for x in entries),'layout_count':sum(x['kind']=='layout' for x in entries),'current_matches':same,'older_attempt':bool(latest and latest['id']!=attempt),'can_edit':(same or derived) and bool(latest and latest['id']==attempt),'stored_html_sha256':selected['sha256'],'transport':transport,'presentation_comparison':presentation,'source_pdf_sha256':original['sha256'],'output_format':'브라우저에서 읽는 HTML 결과 화면 · 내려받기도 HTML','execution_report':{'revision':current['revision'],'sha256':state['sha256'],'target':current_target,'reviews':state['reviews']} if state else None}
 
 
 class TextRanges(HTMLParser):
@@ -222,17 +225,15 @@ def editor_html(item,data):
     esc=html.escape;manual=item.get('can_manual',False) or item['id'].startswith('manual:');page=item.get('page')
     if not page and len(item.get('pages',[]))==1:page=item['pages'][0]
     options='<option value="">쪽 선택</option>'+''.join(f'<option value="{n}"'+(' selected' if n==page else '')+f'>{n}쪽</option>' for n in range(1,data['page_count']+1))
-    quick=bool(item.get('can_propose') and not manual and item.get('before') and item.get('after') and item['before']!=item['after'])
-    controls=''
-    if quick:controls+='<div class="recommendation"><div><strong>현재 문장</strong><p data-recommendation-before>'+esc(item['before'])+'</p></div><div><strong>추천 수정문</strong><p data-recommendation-after>'+esc(item['after'])+'</p></div></div><button type="button" data-use-recommendation>이대로 고치기</button><p data-recommendation-status role="status"></p>'
-    elif not item['id'].startswith('manual:'):controls+='<p class="manual-needed">추천문이 없습니다. 직접 확인해 주세요.</p>'
-    controls+='<button type="button" data-edit-item>직접 고치기</button><details class="proposal"><summary>수정 내용</summary>'
+    controls='<details class="proposal" open><summary>수정 내용</summary>'
     controls+=('<details class="edit-location"><summary>수정 위치 확인 · 원문 '+str(page)+'쪽</summary>' if page else '<div>')+'<label>원문 쪽<select data-page>'+options+'</select></label>'+('</details>' if page else '</div>')
     if manual:controls+='<p class="notice">원문을 확인한 뒤 수정하세요.</p><label class="check"><input type="checkbox" data-confirm>원문 확인</label><label>확인한 내용<textarea data-basis rows="2" placeholder="예: 원문에 대상이 명시되지 않아 수량의 대상을 단정한 표현을 제거합니다."></textarea></label>'
     controls+='<div class="compare"><label>현재 문장<textarea data-before rows="4" placeholder="보고서에서 복사하세요.">'+esc(item.get('before',''))+'</textarea><p class="print-value" data-print-before>'+esc(item.get('before',''))+'</p></label><label>고칠 문장<textarea data-after rows="4" placeholder="고칠 내용을 입력하세요.">'+esc(item.get('after',''))+'</textarea><p class="print-value" data-print-after>'+esc(item.get('after',''))+'</p></label></div>'
     if item.get('text_integrity') or item['id'].startswith('manual:'):controls+='<button type="button" data-clean-invisible>보이지 않는 문자 지우기</button>'
-    controls+='<div class="item-actions screen-only"><button type="button" data-preview-item>변경 내용 확인</button><p data-item-status role="status"></p><div data-item-preview hidden></div><button type="button" data-apply-item hidden>이 수정 저장</button></div>'
+    controls+='<div class="item-actions screen-only"><button type="button" data-preview-item>1. 저장 전 미리보기</button><p data-item-status role="status"></p><div data-item-preview hidden></div><button type="button" data-apply-item disabled>2. 수정 내용 저장</button></div>'
     controls+='<details class="edit-advanced"><summary>추가 옵션</summary><label>반복 문구의 순서<input type="number" min="1" max="10000" data-occurrence placeholder="예: 2"></label><label class="check"><input type="checkbox" data-delete>이 문구만 삭제 — 대체 문구 없이 지웁니다</label></details></details>'
+    if not item['id'].startswith('manual:'):
+        controls+='<section class="no-change-controls screen-only"><h4>수정이 필요 없다면</h4><label>원문과 비교해 그대로 두는 이유<textarea data-no-change-reason rows="2" placeholder="원문과 현재 번역이 일치하는 근거를 적어 주세요."></textarea></label><button type="button" data-no-change>수정 불필요로 저장</button><p data-decision-status role="status"></p></section>'
     return controls
 
 
@@ -271,7 +272,6 @@ def render(workspace,owner,document,target,attempt):
     verdict={'PASS':'통과','NEEDS_REVIEW':'확인 필요','FAIL':'해결할 항목 있음'}.get(data['status'],'미확인')
     s+='<p id="verification-verdict">독립검증 적용 판정: '+esc(data['status'])+' · '+verdict+'. 원문 조건에 대한 고객 확인은 기술분석에서 다루며 이 판정을 막지 않습니다. 번역 오류·미확인 번역·프로그램 문제는 별도 해결이 필요합니다.</p>'
     s+=f'<nav class="screen-only"><a id="verified-report" href="{base}/report.html?revision={data["revision"]}" target="_blank" rel="noopener">검증에 사용한 직원용 보고서 보기 · 버전 {data["revision"]}</a><a href="/?document={document}&amp;step=2">URS 보고서 검토로 돌아가기</a></nav>'
-    s+='<p class="edit-guide screen-only">수정은 이렇게: 추천문이 맞으면 <strong>이대로 고치기</strong>를 누르세요. 직접 입력은 원할 때만 하세요.</p>'
     s+='<!-- review-record-details --></details>'
     s+='<section class="result-step-nav screen-only"><button type="button" id="next-stage" disabled>다음 단계 →</button><a id="return-workflow" href="/?document='+esc(document)+'&amp;step=2">작업 화면</a><p id="next-stage-reason" role="status"></p></section>'
     if data['status']!=data['stored_status']:s+='<details class="past-policy"><summary>이전 판정</summary><p class="notice">과거 저장 판정 '+esc(data['stored_status'])+'은 보존했습니다. 고객 확인 분리 정책을 적용한 현재 판정입니다. 새 AI 검증을 실행한 결과는 아닙니다.</p></details>'
@@ -295,7 +295,8 @@ def render(workspace,owner,document,target,attempt):
         if item['kind'] in ('error','review') or item.get('can_manual') or item['references'] or item['source_en']:
             s+=source_context_html(item,base)
         quick=bool(item.get('can_propose') and not item.get('can_manual') and item['before'] and item['after'] and item['before']!=item['after'])
-        if item['before'] and not quick:s+='<section class="current-translation"><h4>'+('수정 전 번역' if item.get('applied') else '현재 번역')+'</h4><p>'+esc(item['before'])+'</p></section>'
+        if item['before'] and not can and not quick:s+='<section class="current-translation"><h4>'+('수정 전 번역' if item.get('applied') else '현재 번역')+'</h4><p>'+esc(item['before'])+'</p></section>'
+        if item.get('no_change'):s+='<p class="no-change-note">수정 불필요로 저장 · '+esc(item['no_change']['reason'])+'</p><button type="button" data-reopen>다시 검토</button>'
         if item.get('applied'):s+='<p class="applied-note">보고서 버전 '+str(item['applied']['applied_revision'])+'에 저장했습니다.</p>'
         elif can:s+=editor_html(item,data)
         elif item['kind']=='error' and (item['before'] or item['after']):
@@ -331,4 +332,4 @@ def render(workspace,owner,document,target,attempt):
     from pathlib import Path
     css=(Path(__file__).resolve().parents[1]/'static/review.css').read_text()
     encoded=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
-    return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>독립검증 결과 · '+esc(data['report_name'])+'</title><style>'+css+'</style><script defer src="/review.js?v=source-visible-review-6"></script></head><body><main>'+s+'</main><script type="application/json" id="review-data">'+encoded+'</script></body></html>').encode()
+    return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>독립검증 결과 · '+esc(data['report_name'])+'</title><style>'+css+'</style><script defer src="/review.js?v=open-edit-review-7"></script></head><body><main>'+s+'</main><script type="application/json" id="review-data">'+encoded+'</script></body></html>').encode()

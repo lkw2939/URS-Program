@@ -102,3 +102,46 @@ class CorrectionTests(unittest.TestCase):
   corrections.apply(self.w,'alice',self.doc,self.proposed()['plan_id']);self.w.run('alice',self.doc,'report')
   self.assertFalse(load(self.w,'alice',self.doc,self.target,self.attempt)['can_edit'])
   with self.assertRaises(Blocked):self.proposed([{'issue_id':'3','before':'모델 제목 & 원문','after':'수정'}])
+
+class NoChangeDecisionTests(unittest.TestCase):
+ setUp=CorrectionTests.setUp
+ proposed=CorrectionTests.proposed
+ def decide(self,issue='0',decision='no_change',**updates):
+  state=load(self.w,'alice',self.doc,self.target,self.attempt)
+  body={'target':self.target,'attempt':self.attempt,'issue_id':issue,'decision':decision,'reason':'원문과 현재 번역을 대조했으며 의무 표현이 일치합니다.','confirmed':True,'expected_revision':state['editable_revision'],'expected_sha256':state['editable_sha256']};body.update(updates)
+  return corrections.decide(self.w,'alice',self.doc,body)
+ def test_decision_preserves_report_model_verdict_and_survives_reload(self):
+  with self.w.workflow.connect() as db:original=tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(self.attempt,)).fetchone());usage=[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
+  self.decide();self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old)
+  state=load(Workspace(self.w.workflow.path),'alice',self.doc,self.target,self.attempt)
+  self.assertEqual(state['no_change_issue_ids'],['0']);self.assertEqual(state['error_count'],1);self.assertEqual(state['status'],'FAIL')
+  with self.w.workflow.connect() as db:self.assertEqual(tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(self.attempt,)).fetchone()),original);self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM ai_usage')],usage)
+  self.network.assert_not_called()
+ def test_reason_confirmation_stale_and_nontext_items_are_blocked(self):
+  for updates in ({'reason':''},{'reason':'짧음'},{'confirmed':False},{'expected_sha256':'wrong'},{'expected_revision':99}):
+   with self.assertRaises((Blocked,ValueError)):self.decide(**updates)
+  with self.assertRaises(Blocked):self.decide('2')
+  state=load(self.w,'alice',self.doc,self.target,self.attempt)
+  with self.assertRaises(AccessDenied):corrections.decide(self.w,'bob',self.doc,{'target':self.target,'attempt':self.attempt})
+  self.assertEqual(state['no_change_count'],0)
+  pending=self.proposed();self.decide()
+  with self.assertRaises(Blocked):corrections.apply(self.w,'alice',self.doc,pending['plan_id'])
+ def test_all_employee_decisions_unlock_css_but_never_forge_final_pass(self):
+  from urs.flow import state
+  for issue in ('0','1','3'):self.decide(issue)
+  flow=state(self.w,'alice',self.doc);self.assertTrue(flow['steps'][1]['passed']);self.assertTrue(flow['steps'][2]['can_enter']);self.assertFalse(flow['steps'][3]['passed']);self.assertFalse(flow['steps'][4]['can_enter'])
+  self.decide('1','reopen');data=load(self.w,'alice',self.doc,self.target,self.attempt);self.assertNotIn('1',data['no_change_issue_ids']);self.assertFalse(state(self.w,'alice',self.doc)['steps'][2]['can_enter'])
+  with self.w.workflow.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM artifacts WHERE kind LIKE ? ',('review-decision:%',)).fetchone()[0],4)
+ def test_scope_survives_other_text_correction_but_not_new_report_or_attempt(self):
+  self.decide('1');plan=self.proposed();corrections.apply(self.w,'alice',self.doc,plan['plan_id']);self.assertEqual(load(self.w,'alice',self.doc,self.target,self.attempt)['no_change_issue_ids'],['1'])
+  with self.assertRaises(Blocked):self.proposed([{'issue_id':'1','before':'120 mm','after':'125 mm','confirmed':True,'basis':'원본 확인 근거'}])
+  self.decide('3');from urs.flow import state;self.assertTrue(state(self.w,'alice',self.doc)['steps'][2]['can_enter']);self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['passed'])
+  self.w.run('alice',self.doc,'report');self.assertEqual(load(self.w,'alice',self.doc,self.target,self.attempt)['no_change_issue_ids'],[])
+  with self.assertRaises(Blocked):self.decide('3')
+
+ def test_a_new_review_does_not_reuse_employee_decisions(self):
+  self.decide()
+  with self.w.workflow.connect() as db:
+   newer=db.execute('INSERT INTO target_reviews(target,stage,state,status,payload,evidence,created) VALUES(?,?,?,?,?,?,?)',(self.target,'verify','finished','FAIL',json.dumps({'status':'FAIL','issues':ISSUES}),'{}','2026-11-30T00:00:00+00:00')).lastrowid
+  self.assertEqual(load(self.w,'alice',self.doc,self.target,newer)['no_change_count'],0)
+  with self.assertRaises(Blocked):self.decide('3')

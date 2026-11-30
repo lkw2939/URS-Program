@@ -20,7 +20,9 @@ def state(workspace,owner,document):
             if for_row(r)=='PASS':return True,'독립검증 통과'
             from urs.review_results import issues
             entries=issues(json.loads(r['payload']),original['pages'])
-            if entries and all(i['customer_confirmation'] or i['kind']=='layout' or (i['kind']=='program' and not i.get('text_integrity')) for i in entries):return True,'번역 지적 없음 · 표시 문제는 CSS 단계와 최종 검증에서 확인합니다.'
+            from urs.correction_context import decisions
+            accepted=decisions(workspace,owner,document,rev,r['target'],r['id'])
+            if entries and all(i['id'] in accepted or i['customer_confirmation'] or i['kind']=='layout' or (i['kind']=='program' and not i.get('text_integrity')) for i in entries):return True,'항목 검토 완료 · CSS 후 최종 검증은 별도로 진행합니다.'
             return False,'독립검증 결과에서 남은 번역 오류·확인 항목과 본문의 숨은 문자 문제를 수정하고 저장하세요.'
         meta=artifact(rev,'report-metadata')
         if meta.get('generation_kind')=='employee_selected_correction':
@@ -31,9 +33,11 @@ def state(workspace,owner,document):
                 from urs.review_results import issues
                 root=int(target.rsplit(':',1)[1]);valid,applied=continuation(workspace,owner,document,rev,root,target,source['id'])
                 body=json.loads(source['payload']);entries=issues(body,original['pages'])
+                from urs.correction_context import decisions
+                accepted=decisions(workspace,owner,document,rev,target,source['id'])
                 def resolved(item):
                     patch=applied.get(item['id'],{})
-                    return item['customer_confirmation'] or item['kind']=='layout' or (item['kind']=='program' and not item.get('text_integrity')) or (item['kind']=='error' and bool(patch)) or (item.get('can_manual') and patch.get('confirmed') and len(patch.get('basis',''))>=5)
+                    return item['id'] in accepted or item['customer_confirmation'] or item['kind']=='layout' or (item['kind']=='program' and not item.get('text_integrity')) or (item['kind']=='error' and bool(patch)) or (item.get('can_manual') and patch.get('confirmed') and len(patch.get('basis',''))>=5)
                 if valid and (entries or body.get('status')=='PASS') and all(resolved(i) for i in entries):return True,'문구 수정 저장 완료 · CSS 후 최종 재검증은 필수입니다.'
                 if valid:return False,'기존 검증 결과에서 아직 적용하지 않은 번역·본문 수정 항목을 확인하고 저장하세요. 이 단계에서 유료 검증을 다시 실행할 필요는 없습니다.'
         return False,'이 보고서의 독립검증을 실행하고 결과를 확인하세요.'

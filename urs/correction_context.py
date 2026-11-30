@@ -18,3 +18,19 @@ def continuation(workspace,owner,document,current_revision,source_revision,targe
         for patch in receipt.get('patches',[]):applied.setdefault(patch['issue_id'],{**patch,'applied_revision':revision})
         revision=parent
     return True,applied
+
+
+def decisions(workspace,owner,document,current_revision,target,attempt):
+    """Read append-only employee decisions for this exact review/correction ancestry."""
+    workspace.original(owner,document)
+    with workspace.workflow.connect() as db:
+        rows=db.execute("SELECT revision,payload FROM artifacts WHERE document=? AND kind LIKE ? ORDER BY rowid",(document,'review-decision:'+str(attempt)+':%')).fetchall()
+    result={}
+    for row in rows:
+        d=json.loads(row['payload'])
+        if d.get('target')!=target or d.get('attempt')!=attempt or d.get('owner')!=owner:continue
+        valid,_=continuation(workspace,owner,document,current_revision,row['revision'],target,attempt)
+        if not valid:continue
+        if hashlib.sha256(workspace.report_html(owner,document,revision=row['revision'])).hexdigest()!=d.get('report_sha256'):continue
+        result[d['issue_id']]=d
+    return {k:v for k,v in result.items() if v['decision']=='no_change'}

@@ -33,9 +33,9 @@ def main():
     page.wait_for_function("()=>document.querySelector('#saved-reviews-link').textContent.includes('1건')")
     receipt=targets.overview(w,'fixture',doc,f'displayed:{doc}:1')['reviews']['verify'];assert receipt['saved'] and receipt['saved_sha256']
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
-    result=opened.value;result.wait_for_load_state();result.set_viewport_size({'width':1280,'height':1600});assert '남은 필수 수정 1개'==result.locator('#work-title').inner_text();finding=result.locator('[data-issue="0"]')
-    finding.locator('[data-edit-item]').click();finding.locator('[data-after]').fill(TYPED);finding.locator('[data-preview-item]').click();finding.locator('[data-apply-item]').wait_for(state='visible');assert TYPED in finding.locator('[data-item-preview]').inner_text();assert w.status('fixture',doc)['revision']==1
-    finding.screenshot(path=str(ROOT/'docs/evidence/saved-review-easy-edit.png'));finding.locator('[data-apply-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 2')");assert finding.locator('[data-edit-item]').is_disabled();assert finding.locator('[data-select]').count()==0,'Batch selection must not exist'
+    result=opened.value;result.wait_for_load_state();result.set_viewport_size({'width':1280,'height':1600});assert '남은 확인 1개'==result.locator('#work-title').inner_text();finding=result.locator('[data-issue="0"]')
+    finding.locator('[data-after]').fill(TYPED);finding.locator('[data-preview-item]').click();finding.locator('[data-item-preview]').wait_for(state='visible');assert TYPED in finding.locator('[data-item-preview]').inner_text();assert w.status('fixture',doc)['revision']==1
+    finding.screenshot(path=str(ROOT/'docs/evidence/saved-review-easy-edit.png'));finding.locator('[data-apply-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 2')");assert finding.locator('[data-before]').get_attribute('readonly') is not None;assert finding.locator('[data-select]').count()==0,'Batch selection must not exist'
     with result.context.expect_page() as opened:result.locator('#corrected-report').click()
     corrected=opened.value;corrected.wait_for_load_state();assert TYPED in corrected.locator('body').inner_text() and BEFORE not in corrected.locator('body').inner_text();corrected.close()
     assert w.report_html('fixture',doc,revision=1)==original;assert TYPED.encode() in w.report_html('fixture',doc,revision=2)
