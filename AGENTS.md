@@ -2,6 +2,14 @@
 
 Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 
+## Persistent user requirement: change the UI with the feature
+
+- Whenever a feature changes, update its actual user-facing UI in the same change: input fields, button names, hints, visibility, enabled/disabled states, progress counts, saved-result links and next-step behavior. Backend-only changes or a usage explanation are not completion.
+- Keep the normal path simple. For URS review, keep the original evidence/current sentence visible, let the employee enter a correction and press “수정 저장” once, or choose “수정 불필요” once. Do not reintroduce mandatory preview/save stages, source-check checkboxes or reason-entry chores without an explicit new user requirement. Never fabricate source-check evidence or mark employee actions as AI PASS.
+- Do not hide essential editing behind disclosures. Keep technical/system details optional; use readable text and paragraph spacing. Test the real logged-in button path through saving, reopening, remaining-item counts and next-step activation with mocks before reporting completion. Preserve original reports and review history.
+- Distinguish repository/GitHub changes, test-environment behavior and verified production deployment. If production cannot be accessed, say it is unverified and do not claim the user’s current screen has changed.
+- Exact user instruction (2026-12-02): “기능이 바뀌면 그에맞게 ui도 수정”. Carry this requirement forward in future work and handoffs.
+
 - The user requires completion of all non-API development, with a checklist, real checks and reviewable evidence BEFORE advancing each stage. Do not stop after a plan or a dependency install.
 - API secret binding/live authentication/billing setup is explicitly deferred. Do not repeat key checks, source changes, personal/shared toggles, screenshots or key-entry requests. The user has already saved the key. Earlier advice inferred causes without sufficient evidence; do not repeat it.
 - Do not ask the user for decisions already authorized or infer that missing live API validation passes. Keep live AI/customer acceptance BLOCKED/UNVERIFIED while independent development proceeds.

@@ -14,8 +14,8 @@
       "sha256": "122ab8d33e3336fe84498c5b4f69c05a213c594fda794ec011a18244ff41017b"
     },
     "AGENTS.md": {
-      "bytes": 3100,
-      "sha256": "77d42b55a19203d392bd65ecaf42093bb21e4675e1563de953dd478a9adc6e34"
+      "bytes": 4566,
+      "sha256": "61b6ee2cbbc5994d1cfc0b2c8fedc03edcaf76b2afaa0bf745e4fd1aba9a9f7c"
     },
     "DOWNLOAD-START-HERE.md": {
       "bytes": 3907,
@@ -42,12 +42,12 @@
       "sha256": "0799d72425da679686a0ed454f5ab0ae00d123df4edcacd028d195910e0a7617"
     },
     "docs/HANDOFF.md": {
-      "bytes": 116580,
-      "sha256": "1e54ea8b2ac6936aacd777282f907bbe699313c0051a5d64d3877262fcd6f2bc"
+      "bytes": 117762,
+      "sha256": "b6d603240bd78e0164f5f3397eb3c22a00565143e3c99a7ad58e421e4b11df95"
     },
     "docs/PROGRESS.md": {
-      "bytes": 95502,
-      "sha256": "ff6df78a29c605626be1e2608f76af6b616a8155751c068257df81c7b63c5ede"
+      "bytes": 96684,
+      "sha256": "8d741b0d212b117b13cff6e73d9189d695090f1fd2ec5838b09efb8aa846cb62"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -66,8 +66,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 123581,
-      "sha256": "2059dbd81295888f2b4fbd80328c8ab1bda62009e4c7fd1ae573fe068f70d56e"
+      "bytes": 124763,
+      "sha256": "6da0cfa9cd6513b7fc86bbb4a3fb907e4f553b48585a7e21257a34b360f28a16"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -958,8 +958,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 123659,
-      "sha256": "2c02410579c055650d1f221b9b12f6997d32dcdd66eca63c36244d480d396f6d"
+      "bytes": 124841,
+      "sha256": "a706337b0bc4825e0fd8905951af4bd10d9efbe123c812db3923c28bda9ba9a6"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
