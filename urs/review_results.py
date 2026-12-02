@@ -158,7 +158,7 @@ def _text_groups(text,ranges,page,single_page):
         nodes.append((start,end));groups[-1].append((start,end))
     return groups
 
-def plan_changes(text,entries,changes,single_page=False,page_count=None):
+def plan_changes(text,entries,changes,single_page=False,page_count=None,employee_save=False):
     if not isinstance(changes,list) or not 1<=len(changes)<=100:raise CorrectionInputError('수정할 항목을 선택하세요.')
     by_id={x['id']:x for x in entries};ranges=TextRanges(text).ranges;patches=[];seen=set()
     for change in changes:
@@ -167,7 +167,7 @@ def plan_changes(text,entries,changes,single_page=False,page_count=None):
         if ident in seen or (not manual and (not issue or issue.get('applied') or not (issue.get('can_propose') or issue.get('can_manual')))):raise Blocked('이미 적용했거나 본문 수정으로 처리할 수 없는 항목입니다. 사진·CSS·고객 확인은 문장 수정으로 해결하지 않습니다.')
         confirmed=change.get('confirmed') is True;basis=clean(change.get('basis'))
         needs_confirmation=manual or issue.get('can_manual',False)
-        if needs_confirmation and (not confirmed or len(basis)<5):raise Blocked('원문 확인 체크와 수정 판단 근거(5자 이상)를 입력하세요. 확인이 필요한 수량·조건을 임의로 확정하지 않습니다.')
+        if needs_confirmation and not employee_save and (not confirmed or len(basis)<5):raise Blocked('원문 확인 체크와 수정 판단 근거(5자 이상)를 입력하세요. 확인이 필요한 수량·조건을 임의로 확정하지 않습니다.')
         page=change.get('page',issue.get('page') if issue else None)
         if type(page) is not int or page<1 or (page_count and page>page_count):raise CorrectionInputError('원문 쪽을 선택하세요.')
         if issue and issue.get('pages') and page not in issue['pages']:raise Blocked('이 항목의 원문 쪽과 수정 위치가 다릅니다. 다른 쪽의 문구는 직접 수정 항목으로 추가하세요.')
@@ -207,7 +207,7 @@ def plan_changes(text,entries,changes,single_page=False,page_count=None):
         edits.sort(key=lambda x:x['start'])
         if any(a['end']>b['start'] for a,b in zip(edits,edits[1:])):raise Blocked('특수 문자 경계를 나눠 수정할 수 없습니다. 해당 표현 전체를 입력하세요.')
         start,end=selected[0][0],selected[-1][1]
-        patches.append({'issue_id':ident,'page':page,'start':start,'end':end,'original_html_text':text[start:end],'before':before,'after':after,'replacement':html.escape(after,quote=False),'edits':edits,'confirmed':confirmed,'basis':basis,'manual':needs_confirmation,'occurrence':occurrence or 1})
+        patches.append({'issue_id':ident,'page':page,'start':start,'end':end,'original_html_text':text[start:end],'before':before,'after':after,'replacement':html.escape(after,quote=False),'edits':edits,'confirmed':confirmed,'basis':basis,'employee_edit':employee_save,'source_check_recorded':confirmed and bool(basis),'manual':needs_confirmation,'occurrence':occurrence or 1})
     patches.sort(key=lambda p:p['start'])
     if any(a['end']>b['start'] for a,b in zip(patches,patches[1:])):raise Blocked('선택한 수정 범위가 겹칩니다. 항목을 나누어 적용하세요.')
     return patches
@@ -227,13 +227,11 @@ def editor_html(item,data):
     options='<option value="">쪽 선택</option>'+''.join(f'<option value="{n}"'+(' selected' if n==page else '')+f'>{n}쪽</option>' for n in range(1,data['page_count']+1))
     controls='<details class="proposal" open><summary>수정 내용</summary>'
     controls+=('<details class="edit-location"><summary>수정 위치 확인 · 원문 '+str(page)+'쪽</summary>' if page else '<div>')+'<label>원문 쪽<select data-page>'+options+'</select></label>'+('</details>' if page else '</div>')
-    if manual:controls+='<p class="notice">원문을 확인한 뒤 수정하세요.</p><label class="check"><input type="checkbox" data-confirm>원문 확인</label><label>확인한 내용<textarea data-basis rows="2" placeholder="예: 원문에 대상이 명시되지 않아 수량의 대상을 단정한 표현을 제거합니다."></textarea></label>'
-    controls+='<div class="compare"><label>현재 문장<textarea data-before rows="4" placeholder="보고서에서 복사하세요.">'+esc(item.get('before',''))+'</textarea><p class="print-value" data-print-before>'+esc(item.get('before',''))+'</p></label><label>고칠 문장<textarea data-after rows="4" placeholder="고칠 내용을 입력하세요.">'+esc(item.get('after',''))+'</textarea><p class="print-value" data-print-after>'+esc(item.get('after',''))+'</p></label></div>'
+    controls+='<div class="compare"><label>현재 문장<textarea data-before rows="4" placeholder="수정할 기존 문구를 입력하세요.">'+esc(item.get('before',''))+'</textarea><p class="print-value" data-print-before>'+esc(item.get('before',''))+'</p></label><label>고칠 문장<textarea data-after rows="4" placeholder="고칠 내용을 입력하세요.">'+esc(item.get('after',''))+'</textarea><p class="print-value" data-print-after>'+esc(item.get('after',''))+'</p></label></div>'
     if item.get('text_integrity') or item['id'].startswith('manual:'):controls+='<button type="button" data-clean-invisible>보이지 않는 문자 지우기</button>'
-    controls+='<div class="item-actions screen-only"><button type="button" data-preview-item>1. 저장 전 미리보기</button><p data-item-status role="status"></p><div data-item-preview hidden></div><button type="button" data-apply-item disabled>2. 수정 내용 저장</button></div>'
+    controls+='<div class="item-actions screen-only"><button type="button" data-save-item>수정 저장</button>'+('' if item['id'].startswith('manual:') else '<button type="button" data-no-change>수정 불필요</button>')+'<p data-item-status role="status"></p><p data-decision-status role="status"></p></div>'
     controls+='<details class="edit-advanced"><summary>추가 옵션</summary><label>반복 문구의 순서<input type="number" min="1" max="10000" data-occurrence placeholder="예: 2"></label><label class="check"><input type="checkbox" data-delete>이 문구만 삭제 — 대체 문구 없이 지웁니다</label></details></details>'
-    if not item['id'].startswith('manual:'):
-        controls+='<section class="no-change-controls screen-only"><h4>수정이 필요 없다면</h4><label>원문과 비교해 그대로 두는 이유<textarea data-no-change-reason rows="2" placeholder="원문과 현재 번역이 일치하는 근거를 적어 주세요."></textarea></label><button type="button" data-no-change>수정 불필요로 저장</button><p data-decision-status role="status"></p></section>'
+    if item.get('before'):controls=controls.replace('data-before rows=','data-before readonly data-known-before rows=')
     return controls
 
 
@@ -308,7 +306,7 @@ def render(workspace,owner,document,target,attempt):
         s+='</article>'
     if editable:
         manual={'id':'manual:'+str(data['manual_index']),'page':None,'pages':[],'before':'','after':'','can_manual':True}
-        s+='<details id="manual-options"><summary>목록에 없는 문구 직접 고치기</summary><article class="finding manual" data-issue="'+manual['id']+'"><h3>다른 문구 직접 수정</h3>'+editor_html(manual,data)+'</article><button type="button" id="add-manual-correction">직접 수정 항목 추가</button></details>'
+        s+='<details id="manual-options"><summary>다른 문구 수정 (선택)</summary><article class="finding manual" data-issue="'+manual['id']+'"><h3>다른 문구 직접 수정</h3><p class="muted">이 추가 수정은 지적 항목 개수와 별개입니다.</p>'+editor_html(manual,data)+'</article><button type="button" id="add-manual-correction">직접 수정 항목 추가</button></details>'
     s+='</section>'
     if data['layout_count']:s+='<details class="layout-notes"><summary>쪽수·줄바꿈 등 표시 차이 '+str(data['layout_count'])+'건 (번역 오류 수에 포함하지 않음)</summary>'+''.join('<p>'+esc(i['problem'] or i['title'])+'</p>' for i in data['issues'] if i['kind']=='layout')+'</details>'
     s+='<p id="correction-status" class="save-status screen-only" role="status"></p>'
@@ -332,4 +330,4 @@ def render(workspace,owner,document,target,attempt):
     from pathlib import Path
     css=(Path(__file__).resolve().parents[1]/'static/review.css').read_text()
     encoded=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
-    return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>독립검증 결과 · '+esc(data['report_name'])+'</title><style>'+css+'</style><script defer src="/review.js?v=open-edit-review-7"></script></head><body><main>'+s+'</main><script type="application/json" id="review-data">'+encoded+'</script></body></html>').encode()
+    return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>독립검증 결과 · '+esc(data['report_name'])+'</title><style>'+css+'</style><script defer src="/review.js?v=simple-save-review-8"></script></head><body><main>'+s+'</main><script type="application/json" id="review-data">'+encoded+'</script></body></html>').encode()

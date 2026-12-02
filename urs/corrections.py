@@ -9,7 +9,7 @@ from urs.review_results import load,plan_changes,replay
 def schema(db):
     db.execute('CREATE TABLE IF NOT EXISTS correction_plans(id TEXT PRIMARY KEY,document TEXT,owner TEXT,target TEXT,attempt INTEGER,parent_revision INTEGER,parent_sha TEXT,patches TEXT,created TEXT,result_revision INTEGER)')
 
-def preview(workspace,owner,document,target,attempt,changes):
+def preview(workspace,owner,document,target,attempt,changes,employee_save=False):
     data=load(workspace,owner,document,target,attempt)
     if not data['can_edit']:raise Blocked('이 검증 결과의 보고서가 현재 보고서와 다르거나 이전 실행 결과입니다. 현재 보고서의 결과에서 수정하세요.')
     original=workspace.original(owner,document)
@@ -19,7 +19,7 @@ def preview(workspace,owner,document,target,attempt,changes):
     if info['integrity']!='verified':raise Blocked('원본/최종 HTML 무결성 자료가 없어 자동 수정을 적용할 수 없습니다.')
     if isinstance(changes,list) and any(str(c.get('issue_id')) in data['no_change_issue_ids'] for c in changes if isinstance(c,dict)):raise Blocked('수정 불필요로 저장한 항목입니다. 다시 검토를 누른 뒤 수정하세요.')
     if isinstance(changes,list) and any(str(c.get('issue_id')) in data['applied_issue_ids'] for c in changes if isinstance(c,dict)):raise Blocked('이미 반영한 항목입니다. 남은 항목이나 새 직접 수정 항목을 선택하세요.')
-    patches=plan_changes(payload.decode(),data['issues'],changes,single_page=original['pages']==1,page_count=original['pages'])
+    patches=plan_changes(payload.decode(),data['issues'],changes,single_page=original['pages']==1,page_count=original['pages'],employee_save=employee_save)
     ident=uuid.uuid4().hex
     with workspace.workflow.connect() as db:db.execute('INSERT INTO correction_plans VALUES(?,?,?,?,?,?,?,?,?,NULL)',(ident,document,owner,target,attempt,data['editable_revision'],data['editable_sha256'],json.dumps(patches,ensure_ascii=False),datetime.now(timezone.utc).isoformat()))
     return {'plan_id':ident,'revision':data['editable_revision'],'changes':[{'issue_id':p['issue_id'],'page':p['page'],'before':p['before'],'after':p['after'],'basis':p.get('basis',''),'occurrence':p.get('occurrence',1)} for p in patches],'note':'미리보기입니다. 2. 수정 내용 저장을 눌러야 반영됩니다.'}
@@ -69,7 +69,7 @@ def apply(workspace,owner,document,ident):
     finally:lock.release()
 
 
-def decide(workspace,owner,document,body):
+def decide(workspace,owner,document,body,direct_choice=False):
     """Employee assessment only: never rewrite HTML or an AI judgment."""
     import threading
     workspace.original(owner,document)
@@ -83,11 +83,27 @@ def decide(workspace,owner,document,body):
         if not item or item.get('applied') or item['customer_confirmation'] or not (item['can_propose'] or item.get('can_manual')):raise Blocked('이 항목은 수정 불필요로 처리할 수 없습니다.')
         action=body.get('decision');reason=body.get('reason','')
         if action not in ('no_change','reopen'):raise ValueError('처리 방법을 확인하세요.')
-        if action=='no_change' and (body.get('confirmed') is not True or not isinstance(reason,str) or not 5<=len(reason.strip())<=2000):raise Blocked('원문을 대조한 뒤 수정이 필요 없는 이유를 5자 이상 적어 주세요.')
+        if action=='no_change' and not direct_choice and (body.get('confirmed') is not True or not isinstance(reason,str) or not 5<=len(reason.strip())<=2000):raise Blocked('원문을 대조한 뒤 수정이 필요 없는 이유를 5자 이상 적어 주세요.')
+        if direct_choice:
+            if not isinstance(reason,str) or len(reason)>2000:raise ValueError('판단 메모를 확인하세요.')
+            reason=reason.strip() or '직원이 수정 불필요를 선택했습니다.'
         if action=='reopen' and not item.get('no_change'):raise Blocked('수정 불필요로 저장한 항목이 아닙니다.')
-        record={'owner':owner,'target':state['target'],'attempt':state['attempt'],'issue_id':item['id'],'decision':action,'reason':reason.strip() if action=='no_change' else '직원이 다시 검토하기로 변경','report_sha256':state['editable_sha256'],'created':datetime.now(timezone.utc).isoformat()}
+        record={'basis_kind':'employee_choice' if direct_choice else 'employee_reason','source_check_recorded':False,'owner':owner,'target':state['target'],'attempt':state['attempt'],'issue_id':item['id'],'decision':action,'reason':reason.strip() if action=='no_change' else '직원이 다시 검토하기로 변경','report_sha256':state['editable_sha256'],'created':datetime.now(timezone.utc).isoformat()}
         with workspace.workflow.connect() as db:
             db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(document,state['editable_revision'],'review-decision:'+str(state['attempt'])+':'+uuid.uuid4().hex,json.dumps(record,ensure_ascii=False).encode()))
             workspace.workflow._event(db,document,state['editable_revision'],'employee_review_decision',record)
         return {'revision':state['editable_revision'],'decision':action,'report_unchanged':True}
     finally:lock.release()
+
+
+def save(workspace,owner,document,body):
+    """One explicit employee action; perform location checks then append a corrected report."""
+    state=load(workspace,owner,document,body['target'],int(body['attempt']))
+    if body.get('expected_revision')!=state['editable_revision'] or body.get('expected_sha256')!=state['editable_sha256']:raise Blocked('보고서가 변경됐습니다. 현재 내용을 다시 확인하세요.')
+    change=body.get('change')
+    if not isinstance(change,dict):raise ValueError('수정할 문장을 입력하세요.')
+    # User intent is recorded separately from source-check evidence. Never fabricate a reason.
+    change={k:v for k,v in change.items() if k not in ('confirmed','basis','employee_edit','source_check_recorded')}
+    plan=preview(workspace,owner,document,body['target'],int(body['attempt']),[change],employee_save=True)
+    if plan['revision']!=body['expected_revision']:raise Blocked('보고서가 변경됐습니다. 현재 내용을 다시 확인하세요.')
+    return apply(workspace,owner,document,plan['plan_id'])

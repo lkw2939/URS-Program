@@ -20,3 +20,5 @@ summary{cursor:pointer;font-weight:600;padding:8px 0;line-height:1.7}details{mar
 .finding:has(.applied-note)>.no-change-controls{display:none}
 
 textarea[data-before]{min-height:90px}textarea[data-after]{min-height:120px}textarea[data-no-change-reason]{min-height:80px}
+
+[data-save-item]{background:#176f73;color:#fff;font-weight:650}[data-save-item]:disabled{opacity:.5}.item-actions [data-item-status]:empty,.item-actions [data-decision-status]:empty{display:none}.no-change-complete>.proposal{display:none}.proposal textarea[data-known-before]{background:#f5f8fa;border-color:#dce6ed}.proposal .compare{gap:16px}.item-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.item-actions button{margin:0}.item-actions p{flex-basis:100%;margin:8px 0}

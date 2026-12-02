@@ -20,9 +20,7 @@
  const encoded=document.getElementById('review-data');if(!encoded)return;
  let data=JSON.parse(encoded.textContent);const base='/api/documents/'+data.document;const $=id=>document.getElementById(id);
  const message=text=>{$('correction-status').textContent=text;};
- const itemPlans=new Map();
- function itemChange(n){return {issue_id:n.dataset.issue,before:n.querySelector('[data-before]').value,after:n.querySelector('[data-after]').value,delete:n.querySelector('[data-delete]').checked,page:Number(n.querySelector('[data-page]')?.value)||undefined,confirmed:n.querySelector('[data-confirm]')?.checked===true,basis:n.querySelector('[data-basis]')?.value||'',occurrence:n.querySelector('[data-occurrence]')?.value?Number(n.querySelector('[data-occurrence]').value):undefined};}
- function clearItemPlans(){itemPlans.clear();for(const box of document.querySelectorAll('[data-item-preview]'))box.hidden=true;for(const button of document.querySelectorAll('[data-apply-item]'))button.disabled=true;}
+ function itemChange(n){return {issue_id:n.dataset.issue,before:n.querySelector('[data-before]').value,after:n.querySelector('[data-after]').value,delete:n.querySelector('[data-delete]').checked,page:Number(n.querySelector('[data-page]')?.value)||undefined,occurrence:n.querySelector('[data-occurrence]')?.value?Number(n.querySelector('[data-occurrence]').value):undefined};}
 
  function update(){
   if(data.editable_revision===undefined)message('실행 중인 서버는 이전 수정 기능입니다. GitHub 업데이트 후 서버를 재시작해야 항목별 수정과 다음 단계 버튼이 적용됩니다.');
@@ -32,10 +30,9 @@
   for(const finding of document.querySelectorAll('.finding')){
    const done=applied.has(finding.dataset.issue),issue=data.issues.find(i=>i.id===finding.dataset.issue),skipped=issue?.no_change,readOnly=!data.can_edit||done||!!skipped;
    for(const input of finding.querySelectorAll('input,select,button'))input.disabled=readOnly;
-   for(const input of finding.querySelectorAll('textarea'))input.readOnly=readOnly;
+   for(const input of finding.querySelectorAll('textarea'))input.readOnly=readOnly||input.hasAttribute('data-known-before');
    finding.classList.toggle('no-change-complete',!!skipped);
    if(!done&&!skipped&&finding.querySelector('.proposal'))finding.querySelector('.proposal').open=true;
-   if(finding.querySelector('[data-apply-item]'))finding.querySelector('[data-apply-item]').disabled=readOnly||!itemPlans.has(finding.dataset.issue);
    let note=finding.querySelector('.no-change-note'),reopen=finding.querySelector('[data-reopen]');
    if(skipped){if(!note){note=el('p');note.className='no-change-note';finding.querySelector('h3').after(note);}note.textContent='수정 불필요로 저장 · '+skipped.reason;if(!reopen){reopen=el('button','다시 검토');reopen.type='button';reopen.setAttribute('data-reopen','');note.after(reopen);}reopen.disabled=!data.can_edit;}
    else{note?.remove();reopen?.remove();}
@@ -67,10 +64,10 @@
   if($('next-action-summary'))$('next-action-summary').textContent='다음에 할 일 · '+(eligible?titles[next].replace(' →','')+' 버튼을 누르세요.':reason);
   if(!data.current_matches&&$('verification-verdict'))$('verification-verdict').textContent='수정 전 보고서 버전 '+data.revision+'의 판정: '+data.status+'. 현재 수정본의 새 판정이 아닙니다. CSS 후 최종 독립검증이 필요합니다.';
  }
- async function refresh(){clearItemPlans();data=await api(base+'/review-result-data?target='+encodeURIComponent(data.target)+'&attempt='+data.attempt);update();}
+ async function refresh(){data=await api(base+'/review-result-data?target='+encodeURIComponent(data.target)+'&attempt='+data.attempt);update();}
  if(location.protocol==='file:'){for(const b of document.querySelectorAll('button'))b.disabled=true;message('내려받은 HTML은 읽기 전용입니다. 수정·재검증은 로그인한 URS 웹 화면에서 진행하세요.');return;}
- function fitFields(){for(const field of document.querySelectorAll('textarea')){field.style.height='0px';field.style.height=Math.max(field.hasAttribute('data-basis')||field.hasAttribute('data-no-change-reason')?80:field.hasAttribute('data-before')?90:120,field.scrollHeight+2)+'px';const copy=field.parentElement.querySelector('.print-value');if(copy)copy.textContent=field.value;}for(const d of document.querySelectorAll('.proposal'))d.dataset.printValues=[...d.querySelectorAll('textarea')].some(f=>f.value.trim())?'yes':'no';}
- $('findings').addEventListener('input',()=>{clearItemPlans();fitFields();});
+ function fitFields(){for(const field of document.querySelectorAll('textarea')){field.style.height='0px';field.style.height=Math.max(field.hasAttribute('data-before')?90:120,field.scrollHeight+2)+'px';const copy=field.parentElement.querySelector('.print-value');if(copy)copy.textContent=field.value;}for(const d of document.querySelectorAll('.proposal'))d.dataset.printValues=[...d.querySelectorAll('textarea')].some(f=>f.value.trim())?'yes':'no';}
+ $('findings').addEventListener('input',fitFields);
  for(const details of document.querySelectorAll('.proposal'))details.addEventListener('toggle',fitFields);fitFields();
  window.addEventListener('beforeprint',()=>{for(const d of document.querySelectorAll('.source,.proposal,.finding-explanation'))if(!d.open&&(!d.classList.contains('proposal')||d.dataset.printValues==='yes')){d.dataset.printOpen='yes';d.open=true;}});
  window.addEventListener('afterprint',()=>{for(const d of document.querySelectorAll('[data-print-open]')){d.open=false;delete d.dataset.printOpen;}});
@@ -78,34 +75,25 @@
  if($('add-manual-correction'))$('add-manual-correction').onclick=()=>{
   if(!manualTemplate||!data.can_edit)return;const node=manualTemplate.cloneNode(true);node.dataset.issue='manual:'+manualIndex++;
   for(const field of node.querySelectorAll('textarea,input,button')){if(field.type==='checkbox')field.checked=false;else field.value='';field.disabled=false;field.readOnly=false;}
-  node.classList.add('advanced-mode');node.querySelector('.proposal').open=true;node.querySelector('[data-apply-item]').disabled=true;$('add-manual-correction').before(node);fitFields();node.scrollIntoView({block:'center'});
+  node.classList.add('advanced-mode');node.querySelector('.proposal').open=true;node.querySelector('[data-save-item]').disabled=!data.can_edit;$('add-manual-correction').before(node);fitFields();node.scrollIntoView({block:'center'});
  };
  $('findings').addEventListener('click',async event=>{
-  const button=event.target.closest('[data-preview-item],[data-apply-item]');if(!button||button.disabled)return;
+  const button=event.target.closest('[data-save-item]');if(!button||button.disabled)return;
   const finding=button.closest('.finding'),status=finding.querySelector('[data-item-status]');
-  button.disabled=true;
+  const change=itemChange(finding);message('저장 중…');finding.inert=true;button.disabled=true;button.textContent='저장 중…';status.textContent='저장 중…';
   try{
-   if(button.hasAttribute('data-preview-item')){
-    const change=itemChange(finding),signature=JSON.stringify(change);clearItemPlans();
-    const preview=await api(base+'/correction-preview',{target:data.target,attempt:data.attempt,changes:[change]});
-    if(JSON.stringify(itemChange(finding))!==signature)throw new Error('입력이 바뀌었습니다. 변경 내용을 다시 확인해 주세요.');
-    itemPlans.set(finding.dataset.issue,{id:preview.plan_id,signature});const area=finding.querySelector('[data-item-preview]');area.replaceChildren(el('h4','수정 내용'));
-    for(const p of preview.changes)area.append(el('p','현재: '+p.before),el('p','수정 후: '+(p.after||'(이 문구만 삭제)')));
-    area.hidden=false;finding.querySelector('[data-apply-item]').disabled=false;status.textContent='미리보기 완료 · 아직 저장 전입니다.';
-   }else{
-    const selected=itemPlans.get(finding.dataset.issue);if(!selected||selected.signature!==JSON.stringify(itemChange(finding)))throw new Error('1. 저장 전 미리보기를 먼저 눌러 주세요.');
-    const saved=await api(base+'/correction-apply',{plan_id:selected.id});await refresh();
-    message('저장 완료 · 버전 '+saved.revision);
-    status.textContent='저장 완료 · 보고서 버전 '+saved.revision;finding.querySelector('.applied-note')?.scrollIntoView({block:'center'});
-    if('BroadcastChannel' in window){const channel=new BroadcastChannel('urs-report-updates');channel.postMessage({document:data.document});channel.close();}
-   }
-  }catch(error){status.textContent=error.message;}finally{button.disabled=!data.can_edit||(data.applied_issue_ids||[]).includes(finding.dataset.issue);}
+   const saved=await api(base+'/correction-save',{target:data.target,attempt:data.attempt,change,expected_revision:data.editable_revision,expected_sha256:data.editable_sha256});
+   await refresh();message('저장 완료 · 버전 '+saved.revision);status.textContent='저장 완료 · 보고서 버전 '+saved.revision;
+   finding.querySelector('.applied-note')?.scrollIntoView({block:'center'});
+   if('BroadcastChannel' in window){const channel=new BroadcastChannel('urs-report-updates');channel.postMessage({document:data.document});channel.close();}
+  }catch(error){message('저장 완료를 확인하지 못했습니다. 항목 아래 안내를 확인하세요.');status.textContent=error.message;if(error.message.includes('곳 찾았습니다')){const before=finding.querySelector('[data-before]');before.removeAttribute('data-known-before');before.readOnly=false;status.textContent='수정 위치를 하나로 정할 수 없습니다. 현재 문장을 더 길게 입력해 주세요.';}}
+  finally{finding.inert=false;button.textContent='수정 저장';button.disabled=!data.can_edit||(data.applied_issue_ids||[]).includes(finding.dataset.issue)||(data.no_change_issue_ids||[]).includes(finding.dataset.issue);}
  });
  $('findings').addEventListener('click',event=>{if(!event.target.matches('[data-clean-invisible]'))return;const node=event.target.closest('.finding');const before=node.querySelector('[data-before]');const after=node.querySelector('[data-after]');after.value=before.value.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,'');after.dispatchEvent(new Event('input',{bubbles:true}));});
  $('findings').addEventListener('click',async event=>{
   const button=event.target.closest('[data-no-change],[data-reopen]');if(!button||button.disabled)return;
   const finding=button.closest('.finding'),status=button.hasAttribute('data-reopen')?$('correction-status'):finding.querySelector('[data-decision-status]')||$('correction-status');button.disabled=true;
-  try{const reopen=button.hasAttribute('data-reopen');await api(base+'/review-item-decision',{target:data.target,attempt:data.attempt,issue_id:finding.dataset.issue,decision:reopen?'reopen':'no_change',reason:finding.querySelector('[data-no-change-reason]')?.value||'',confirmed:true,expected_revision:data.editable_revision,expected_sha256:data.editable_sha256});await refresh();message(reopen?'다시 검토할 항목으로 돌아왔습니다.':'수정 불필요로 저장했습니다. 본문은 그대로입니다.');if('BroadcastChannel' in window){const c=new BroadcastChannel('urs-report-updates');c.postMessage({document:data.document});c.close();}}
+  try{const reopen=button.hasAttribute('data-reopen');await api(base+'/review-item-keep',{target:data.target,attempt:data.attempt,issue_id:finding.dataset.issue,decision:reopen?'reopen':'no_change',expected_revision:data.editable_revision,expected_sha256:data.editable_sha256});await refresh();message(reopen?'다시 검토할 항목으로 돌아왔습니다.':'수정 불필요로 저장했습니다. 본문은 그대로입니다.');if('BroadcastChannel' in window){const c=new BroadcastChannel('urs-report-updates');c.postMessage({document:data.document});c.close();}}
   catch(error){status.textContent=error.message;}finally{if(button.isConnected)button.disabled=!data.can_edit;}
  });
  for(const [id,stage] of [['reverify','verify'],['analyze-current','analyze']])$(id).onclick=async()=>{

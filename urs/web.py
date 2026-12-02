@@ -192,6 +192,16 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             except CorrectionInputError as exc:
                                 self.reply(400,{'error':str(exc)});return
                             self.reply(200,result)
+                        elif post and action=='correction-save':
+                            from urs.corrections import save
+                            from urs.review_results import CorrectionInputError
+                            try:result=save(workspace,owner,document,body)
+                            except CorrectionInputError as exc:
+                                self.reply(400,{'error':str(exc)});return
+                            self.reply(200,result)
+                        elif post and action=='review-item-keep':
+                            from urs.corrections import decide
+                            self.reply(200,decide(workspace,owner,document,body,direct_choice=True))
                         elif post and action=='review-item-decision':
                             from urs.corrections import decide
                             self.reply(200,decide(workspace,owner,document,body))

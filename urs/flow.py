@@ -37,7 +37,7 @@ def state(workspace,owner,document):
                 accepted=decisions(workspace,owner,document,rev,target,source['id'])
                 def resolved(item):
                     patch=applied.get(item['id'],{})
-                    return item['id'] in accepted or item['customer_confirmation'] or item['kind']=='layout' or (item['kind']=='program' and not item.get('text_integrity')) or (item['kind']=='error' and bool(patch)) or (item.get('can_manual') and patch.get('confirmed') and len(patch.get('basis',''))>=5)
+                    return item['id'] in accepted or item['customer_confirmation'] or item['kind']=='layout' or (item['kind']=='program' and not item.get('text_integrity')) or (item['kind']=='error' and bool(patch)) or (item.get('can_manual') and (patch.get('employee_edit') or (patch.get('confirmed') and len(patch.get('basis',''))>=5)))
                 if valid and (entries or body.get('status')=='PASS') and all(resolved(i) for i in entries):return True,'문구 수정 저장 완료 · CSS 후 최종 재검증은 필수입니다.'
                 if valid:return False,'기존 검증 결과에서 아직 적용하지 않은 번역·본문 수정 항목을 확인하고 저장하세요. 이 단계에서 유료 검증을 다시 실행할 필요는 없습니다.'
         return False,'이 보고서의 독립검증을 실행하고 결과를 확인하세요.'

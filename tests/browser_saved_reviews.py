@@ -34,8 +34,8 @@ def main():
     receipt=targets.overview(w,'fixture',doc,f'displayed:{doc}:1')['reviews']['verify'];assert receipt['saved'] and receipt['saved_sha256']
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
     result=opened.value;result.wait_for_load_state();result.set_viewport_size({'width':1280,'height':1600});assert '남은 확인 1개'==result.locator('#work-title').inner_text();finding=result.locator('[data-issue="0"]')
-    finding.locator('[data-after]').fill(TYPED);finding.locator('[data-preview-item]').click();finding.locator('[data-item-preview]').wait_for(state='visible');assert TYPED in finding.locator('[data-item-preview]').inner_text();assert w.status('fixture',doc)['revision']==1
-    finding.screenshot(path=str(ROOT/'docs/evidence/saved-review-easy-edit.png'));finding.locator('[data-apply-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 2')");assert finding.locator('[data-before]').get_attribute('readonly') is not None;assert finding.locator('[data-select]').count()==0,'Batch selection must not exist'
+    finding.locator('[data-after]').fill(TYPED);assert w.status('fixture',doc)['revision']==1
+    finding.screenshot(path=str(ROOT/'docs/evidence/saved-review-easy-edit.png'));finding.locator('[data-save-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 2')");assert finding.locator('[data-before]').get_attribute('readonly') is not None;assert finding.locator('[data-select]').count()==0,'Batch selection must not exist'
     with result.context.expect_page() as opened:result.locator('#corrected-report').click()
     corrected=opened.value;corrected.wait_for_load_state();assert TYPED in corrected.locator('body').inner_text() and BEFORE not in corrected.locator('body').inner_text();corrected.close()
     assert w.report_html('fixture',doc,revision=1)==original;assert TYPED.encode() in w.report_html('fixture',doc,revision=2)
@@ -58,6 +58,6 @@ def main():
     with w.workflow.connect() as db:
      assert dict(db.execute('SELECT * FROM review_archive WHERE key=?',(key,)).fetchone())==record
      assert tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(receipt['attempt'],)).fetchone())==source
-    assert len(answers)==1 and not errors,errors;browser.close();print('PASS: actual logged-in review button with mocked response -> automatic durable-save receipt -> per-item edit without selection checkbox -> before/after preview -> typed sentence saved and reopened in report version2 -> old report preserved -> logout/server reconstruction/login -> failed later review -> saved-history link and identical HTML download remain available. Stored FAIL not reused as a new PASS. Zero paid API calls.')
+    assert len(answers)==1 and not errors,errors;browser.close();print('PASS: actual logged-in review button with mocked response -> automatic durable-save receipt -> per-item edit without selection checkbox -> single save -> typed sentence saved and reopened in report version2 -> old report preserved -> logout/server reconstruction/login -> failed later review -> saved-history link and identical HTML download remain available. Stored FAIL not reused as a new PASS. Zero paid API calls.')
   finally:stop(server,thread)
 if __name__=='__main__':main()

@@ -145,3 +145,34 @@ class NoChangeDecisionTests(unittest.TestCase):
    newer=db.execute('INSERT INTO target_reviews(target,stage,state,status,payload,evidence,created) VALUES(?,?,?,?,?,?,?)',(self.target,'verify','finished','FAIL',json.dumps({'status':'FAIL','issues':ISSUES}),'{}','2026-11-30T00:00:00+00:00')).lastrowid
   self.assertEqual(load(self.w,'alice',self.doc,self.target,newer)['no_change_count'],0)
   with self.assertRaises(Blocked):self.decide('3')
+
+class DirectSaveTests(unittest.TestCase):
+ setUp=CorrectionTests.setUp
+ def request(self,change=None,**updates):
+  state=load(self.w,'alice',self.doc,self.target,self.attempt)
+  body={'target':self.target,'attempt':self.attempt,'expected_revision':state['editable_revision'],'expected_sha256':state['editable_sha256'],'change':change or {'issue_id':'0','page':1,'before':BEFORE,'after':AFTER}};body.update(updates);return body
+ def test_one_action_saves_exact_text_without_fabricating_source_confirmation(self):
+  body=self.request();saved=corrections.save(self.w,'alice',self.doc,body);self.assertEqual(saved['revision'],3)
+  self.assertEqual(self.w.report_html('alice',self.doc,revision=3),self.old.replace(BEFORE.encode(),AFTER.encode()));self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old)
+  with self.w.workflow.connect() as db:
+   receipt=json.loads(db.execute("SELECT payload FROM artifacts WHERE document=? AND revision=3 AND kind='correction-patch'",(self.doc,)).fetchone()[0]);self.assertEqual(db.execute('SELECT status FROM target_reviews WHERE id=?',(self.attempt,)).fetchone()[0],'FAIL')
+  patch=receipt['patches'][0];self.assertTrue(patch['employee_edit']);self.assertFalse(patch['confirmed']);self.assertFalse(patch['source_check_recorded']);self.assertEqual(patch['basis'],'')
+  with self.assertRaises(Blocked):corrections.save(self.w,'alice',self.doc,body)
+  self.network.assert_not_called()
+ def test_uncertain_direct_edit_is_employee_input_not_a_new_ai_pass(self):
+  saved=corrections.save(self.w,'alice',self.doc,self.request({'issue_id':'1','page':1,'before':'120 mm','after':'125 mm'}));self.assertEqual(saved['revision'],3)
+  data=load(self.w,'alice',self.doc,self.target,self.attempt);self.assertIn('1',data['applied_issue_ids']);self.assertEqual(data['status'],'FAIL')
+  from urs.flow import state
+  self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['passed'])
+  self.network.assert_not_called()
+ def test_invalid_or_stale_direct_save_preserves_existing_report(self):
+  for change in ({'issue_id':'0','page':1,'before':BEFORE,'after':''},{'issue_id':'0','page':1,'before':'not in report','after':'text'},{'issue_id':'0','page':1,'before':BEFORE,'after':BEFORE}):
+   with self.assertRaises((Blocked,ValueError)):corrections.save(self.w,'alice',self.doc,self.request(change))
+  with self.assertRaises(Blocked):corrections.save(self.w,'alice',self.doc,self.request(expected_sha256='wrong'))
+  with self.assertRaises(AccessDenied):corrections.save(self.w,'bob',self.doc,self.request())
+  self.assertEqual(self.w.report_availability('alice',self.doc)['selected']['revision'],1);self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old)
+ def test_one_click_keep_without_reason_records_employee_choice_only(self):
+  body=self.request();body.update(issue_id='0',decision='no_change');corrections.decide(self.w,'alice',self.doc,body,direct_choice=True)
+  data=load(self.w,'alice',self.doc,self.target,self.attempt);record=data['issues'][0]['no_change'];self.assertEqual(record['basis_kind'],'employee_choice');self.assertFalse(record['source_check_recorded']);self.assertEqual(data['error_count'],1);self.assertEqual(data['status'],'FAIL')
+  self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old);self.assertEqual(self.w.report_availability('alice',self.doc)['selected']['revision'],1)
+  self.network.assert_not_called()
