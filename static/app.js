@@ -48,22 +48,30 @@ function mountFlow(){
  $('flow-back').onclick=()=>navigate(index-1);$('flow-next').onclick=()=>navigate(index+1);
 }
 
+function readFlowLocation(){
+ const url=new URL(location.href),css=url.pathname.match(/^\/documents\/([a-f0-9]{32})\/css\/?$/i);
+ const id=css?.[1]||url.searchParams.get('document');const value=Number(url.searchParams.get('step')||1);
+ return {id,step:css?2:Number.isInteger(value)&&value>=1&&value<=6?value-1:0};
+}
 function writeFlowLocation(index,method='replace'){
- if(!activeDoc)return;const url=new URL(location.href);url.searchParams.set('document',activeDoc.id);url.searchParams.set('step',String(index+1));
+ if(!activeDoc)return;const url=new URL(location.href);
+ url.pathname=index===2?'/documents/'+encodeURIComponent(activeDoc.id)+'/css':'/';
+ if(index===2){url.searchParams.delete('document');url.searchParams.delete('step');}
+ else{url.searchParams.set('document',activeDoc.id);url.searchParams.set('step',String(index+1));}
  if(method==='push'&&url.href===location.href)method='replace';history[method+'State']({document:activeDoc.id,step:index+1},'',url);
 }
+
 function closeFlowScreen(method=null){
  $('review').hidden=true;$('workspace').hidden=!csrf;activeDoc=null;$('report-preview').removeAttribute('src');
  for(let i=0;i<6;i++){const panel=$('flow-panel-'+i);if(panel)flowBank.append(panel);}
  document.title='URS AI REPORT SYSTEM';
- const url=new URL(location.href);url.searchParams.delete('document');url.searchParams.delete('step');
+ const url=new URL(location.href);url.pathname='/';url.searchParams.delete('document');url.searchParams.delete('step');
  if(method)history[method+'State']({},'',url);
 }
 async function restoreFlowLocation(){
- const ticket=++flowRouteTicket;const url=new URL(location.href),id=url.searchParams.get('document');
+ const ticket=++flowRouteTicket;const {id,step}=readFlowLocation();
  if(!id){if(activeDoc)closeFlowScreen();return;}
  if(!/^[a-f0-9]{32}$/i.test(id)){closeFlowScreen('replace');message('문서 주소를 확인하세요.');return;}
- const value=Number(url.searchParams.get('step')||1),step=Number.isInteger(value)&&value>=1&&value<=6?value-1:0;
  try{
   if(activeDoc?.id===id){
    const accepted=await api(`/api/documents/${id}/workflow-step`,{step,revision:detail.flow.revision});if(ticket!==flowRouteTicket)return;
@@ -75,9 +83,11 @@ async function restoreFlowLocation(){
   }
  }catch(error){
   if(ticket!==flowRouteTicket)return;
+  if(!csrf){message(error.message);return;}
   if(activeDoc?.id===id){flowScreens.set(id,0);await refreshReview();writeFlowLocation(0,'replace');}else closeFlowScreen('replace');
   message(error.message);
  }
+ if($('message').textContent==='문서의 다음 단계를 여는 중…')message('');
 }
 window.addEventListener('popstate',()=>{if(csrf)restoreFlowLocation().catch(error=>message(error.message));});
 
@@ -100,9 +110,17 @@ async function api(path, data) {
 }
 function signedOut() {clearTimeout(a4PollTimer);a4Selections.clear();csrf='';selected=null;activeDoc=null;detail=null;$('workspace').hidden=true;$('identity').hidden=true;$('login-panel').hidden=false;$('review').hidden=true;$('report-preview').removeAttribute('src');$('report-prompt').value='';$('ai-model').value='';$('ai-effort').value='';$('ai-output-tokens').value='5000';$('ai-settings-summary').textContent='';$('documents').replaceChildren();$('project-list').replaceChildren();$('project-body').hidden=true;}
 function element(tag,text,cls) { const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node; }
-async function signedIn() { const me=await api('/api/me');csrf=me.csrf;$('username').textContent=me.username;$('login-panel').hidden=true;$('workspace').hidden=false;$('identity').hidden=false;await projects();renderReportTimeout(await api('/api/settings/report-timeout'));renderAISettings(await api('/api/settings/ai'));const settings=await api('/api/settings/report');$('report-prompt').value=settings.prompt;$('prompt-version').textContent=settings.version?`저장 버전 ${settings.version}`:'저장 전'; }
-async function projects() {
-  const list=await api('/api/projects');$('metric-projects').textContent=String(list.length);$('project-list').replaceChildren();
+async function signedIn(){
+ const me=await api('/api/me');csrf=me.csrf;const session=csrf;$('username').textContent=me.username;$('login-panel').hidden=true;$('workspace').hidden=!!readFlowLocation().id;$('identity').hidden=false;
+ if(readFlowLocation().id)message('문서의 다음 단계를 여는 중…');
+ const apply=fn=>value=>{if(csrf===session)fn(value);};
+ const settings=Promise.allSettled([projects(session),api('/api/settings/report-timeout').then(apply(renderReportTimeout)),api('/api/settings/ai').then(apply(renderAISettings)),api('/api/settings/report').then(apply(value=>{$('report-prompt').value=value.prompt;$('prompt-version').textContent=value.version?`저장 버전 ${value.version}`:'저장 전';}))]).then(results=>{if(csrf===session&&results.some(r=>r.status==='rejected'))message('일부 설정을 불러오지 못했습니다. 문서 작업은 계속할 수 있습니다.');});
+ // Document navigation needs the authenticated session, not workspace/settings hydration.
+ if(!readFlowLocation().id)await settings;
+}
+
+async function projects(session=csrf) {
+  const list=await api('/api/projects');if(csrf!==session)return;$('metric-projects').textContent=String(list.length);$('project-list').replaceChildren();
   if(!list.length)$('project-list').append(element('p','프로젝트가 없습니다. 새 프로젝트를 만들어 주세요.','muted small'));
   for(const project of list){const button=element('button',project.title,'project'+(selected?.id===project.id?' active':''));button.type='button';button.onclick=()=>choose(project).catch(e=>message(e.message));$('project-list').append(button);}
 }
@@ -122,7 +140,7 @@ async function documents() {
   }
 }
 async function submit(form, fn) { const button=form.querySelector('button[type="submit"]')||form.querySelector('button');button.disabled=true;message('');try{await fn();}catch(e){message(e.message);}finally{button.disabled=false;} }
-$('login').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const data=new FormData(e.target);await api('/api/login',{username:data.get('username'),password:data.get('password')});e.target.reset();await signedIn();await restoreFlowLocation();});};
+$('login').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const data=new FormData(e.target);await api('/api/login',{username:data.get('username'),password:data.get('password')});e.target.reset();await signedIn();if(csrf)await restoreFlowLocation();});};
 $('new-project').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const title=new FormData(e.target).get('title');const project=await api('/api/projects',{title});e.target.reset();await choose({id:project.id,title});});};
 $('upload').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const file=new FormData(e.target).get('pdf');if(!selected)throw new Error('프로젝트를 선택해 주세요.');if(!file||!file.size||file.size>20*1024*1024)throw new Error('최대 20MB의 PDF를 선택해 주세요.');const project=selected.id;const bytes=new Uint8Array(await file.arrayBuffer());let text='';for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));await api(`/api/projects/${project}/documents`,{name:file.name,content:btoa(text)});e.target.reset();await documents();message('원본 등록 및 무결성 확인을 완료했습니다.');});};
 $('logout').onclick=()=>submit($('identity'),async()=>{await api('/api/logout',{});signedOut();message('로그아웃했습니다.');});
@@ -148,7 +166,20 @@ async function waitCurrentReview(stage,target){
  while(true){await new Promise(resolve=>setTimeout(resolve,1000));const state=await api(`/api/documents/${doc.id}/target-status?target=${target}`);if(!state.reviews[stage].running)break;}
  if(activeDoc?.id===doc.id)await refreshReview();
 }
-async function openReview(doc,requestedStep=0,restoring=false){flowScreens.set(doc.id,0);if(!restoring){activeDoc=doc;writeFlowLocation(0,'push');}$('workspace').hidden=true;reportCost=null;activeDoc=doc;const panel=$('review');panel.hidden=false;panel.inert=true;panel.setAttribute('aria-busy','true');panel.scrollIntoView({behavior:'auto'});try{await refreshReview();if(requestedStep>0){try{const accepted=await api(`/api/documents/${doc.id}/workflow-step`,{step:requestedStep,revision:detail.flow.revision});detail.flow=accepted;flowScreens.set(doc.id,accepted.active);renderReview();}catch(error){message(error.message);writeFlowLocation(0,'replace');}}}catch(error){if(activeDoc?.id===doc.id){panel.hidden=true;$('workspace').hidden=false;$('report-preview').removeAttribute('src');}throw error;}finally{if(activeDoc?.id===doc.id){panel.inert=false;panel.setAttribute('aria-busy','false');}}if(activeDoc?.id!==doc.id)return;if(detail.report_task?.state==='running')await waitReport();for(const stage of ['verify','analyze'])if(detail.current_review?.reviews[stage]?.running)await waitCurrentReview(stage,detail.current_review.id);}
+async function openReview(doc,requestedStep=0,restoring=false){
+ flowScreens.set(doc.id,0);if(!restoring){activeDoc=doc;writeFlowLocation(0,'push');}
+ $('workspace').hidden=true;reportCost=null;activeDoc=doc;const panel=$('review');panel.hidden=false;panel.inert=true;panel.setAttribute('aria-busy','true');panel.scrollIntoView({behavior:'auto'});
+ try{
+  const fresh=await api(`/api/documents/${doc.id}/detail`);if(activeDoc?.id!==doc.id)return;
+  if(!fresh.flow)throw new Error('현재 서버에 단계별 화면 API가 없습니다. 업데이트 후 서버를 재시작해 주세요.');
+  let acceptedStep=0;
+  if(requestedStep>0){try{const accepted=await api(`/api/documents/${doc.id}/workflow-step`,{step:requestedStep,revision:fresh.flow.revision});fresh.flow=accepted;acceptedStep=accepted.active;}catch(error){message(error.message);}}
+  if(activeDoc?.id!==doc.id)return;detail=fresh;flowScreens.set(doc.id,acceptedStep);renderReview();$('flow-header').scrollIntoView({block:'start'});
+ }catch(error){if(activeDoc?.id===doc.id){panel.hidden=true;$('workspace').hidden=false;$('report-preview').removeAttribute('src');}throw error;}
+ finally{if(activeDoc?.id===doc.id){panel.inert=false;panel.setAttribute('aria-busy','false');}}
+ if(activeDoc?.id!==doc.id)return;if(detail.report_task?.state==='running')await waitReport();for(const stage of ['verify','analyze'])if(detail.current_review?.reviews[stage]?.running)await waitCurrentReview(stage,detail.current_review.id);
+}
+
 async function refreshReview(){const doc=activeDoc;if(!doc)return;const fresh=await api(`/api/documents/${doc.id}/detail`);if(activeDoc?.id!==doc.id)return;if(!fresh.flow)throw new Error('현재 서버에 단계별 화면 API가 없습니다. 업데이트 후 서버를 재시작해 주세요.');detail=fresh;renderReview();if(selected)await documents();}
 function renderReview(){
  renderTargets();
@@ -260,7 +291,7 @@ $('save-ai-settings').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{
 $('save-report-prompt').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const settings=await api('/api/settings/report',{prompt:$('report-prompt').value});$('prompt-version').textContent=`저장 버전 ${settings.version}`;message('보고서 프롬프트 원문을 저장했습니다. 기존 보고서는 변경하지 않았습니다.');});};
 $('close-review').onclick=()=>closeFlowScreen('push');
 $('approve-document').onclick=()=>busy($('approve-document'),async()=>{if(!$('reviewed-html').checked)throw new Error('최종 HTML 검토를 확인해 주세요.');await api(`/api/documents/${activeDoc.id}/approve`,{revision:detail.status.revision,note:$('approval-note').value,reviewed_outputs:['report.html']});await refreshReview();});
-(async()=>{try{await signedIn();await restoreFlowLocation();}catch(e){signedOut();if(!e.message.includes('로그인'))message(e.message);}})();
+(async()=>{try{await signedIn();if(csrf)await restoreFlowLocation();}catch(e){signedOut();if(!e.message.includes('로그인'))message(e.message);}})();
 
 function renderReportTimeout(config){
  if(config.unlimited!==true||config.timeout_seconds!==null){$('timeout-summary').textContent='현재 연결된 서버에서 무제한 대기 적용이 확인되지 않았습니다.';$('timeout-description').textContent='서버를 최신 버전으로 다시 시작한 뒤 새로고침해 주세요.';return;}

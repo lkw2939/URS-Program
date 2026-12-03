@@ -16,7 +16,8 @@
   const result=state.reviews[stage];if(result.failure||result.older_attempt)throw new Error((result.failure||'최근 실행 결과를 저장하지 못했습니다.')+' 이전 결과는 보존했습니다.');if(!result.available)throw new Error(result.failure||'저장된 결과가 없습니다. 실패 기록을 확인하세요.');
   onComplete?.({url:base+'/target-result.html?target='+encodeURIComponent(accepted.target)+'&stage='+stage+'&attempt='+result.attempt,state,stage});
  }
- window.URSReview={run};
+ const workflowUrl=(document,step)=>step===3?'/documents/'+encodeURIComponent(document)+'/css':'/?document='+encodeURIComponent(document)+'&step='+step;
+ window.URSReview={run,workflowUrl};
  const encoded=document.getElementById('review-data');if(!encoded)return;
  let data=JSON.parse(encoded.textContent);const base='/api/documents/'+data.document;const $=id=>document.getElementById(id);
  const message=text=>{$('correction-status').textContent=text;};
@@ -59,7 +60,7 @@
   const eligible=historical||!!steps[next]?.can_enter&&!pending.length;const reason=pending.length?'남은 '+pending.length+'개 항목을 수정하거나 수정 불필요로 저장하세요.':eligible?'이 단계의 문구 수정이 끝났습니다. 다음 단계로 이동하세요.':steps.find((s,i)=>i<next&&!s.passed)?.reason||'남은 수정 항목과 실행 상태를 확인하세요.';
   if($('work-title'))$('work-title').textContent=historical?'이전 검증 결과':pending.length?'남은 확인 '+pending.length+'개':eligible?(data.no_change_count?'검토를 마쳤습니다':'모두 고쳤습니다'):'확인이 필요합니다';
   if($('work-instruction'))$('work-instruction').textContent=!historical&&!pending.length&&!eligible?reason:'';
-  for(const id of ['next-stage','next-stage-bottom'])if($(id)){const button=$(id);button.textContent=historical?'현재 보고서 작업으로 돌아가기 →':eligible?titles[next]:pending.length?'남은 '+pending.length+'개 처리 후 다음 →':'먼저 실행 상태를 확인하세요';button.disabled=!eligible;button.onclick=()=>{location.href='/?document='+encodeURIComponent(data.document)+'&step='+(historical?((data.flow?.frontier??0)+1):next+1);};}
+  for(const id of ['next-stage','next-stage-bottom'])if($(id)){const button=$(id);button.textContent=historical?'현재 보고서 작업으로 돌아가기 →':eligible?titles[next]:pending.length?'남은 '+pending.length+'개 처리 후 다음 →':'먼저 실행 상태를 확인하세요';button.disabled=!eligible;button.onclick=()=>{location.href=workflowUrl(data.document,historical?((data.flow?.frontier??0)+1):next+1);};}
   for(const id of ['next-stage-reason','next-stage-reason-bottom'])if($(id))$(id).textContent=historical||eligible||pending.length?'':reason;
   if($('next-action-summary'))$('next-action-summary').textContent='다음에 할 일 · '+(eligible?titles[next].replace(' →','')+' 버튼을 누르세요.':reason);
   if(!data.current_matches&&$('verification-verdict'))$('verification-verdict').textContent='수정 전 보고서 버전 '+data.revision+'의 판정: '+data.status+'. 현재 수정본의 새 판정이 아닙니다. CSS 후 최종 독립검증이 필요합니다.';

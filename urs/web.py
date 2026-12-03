@@ -3,6 +3,7 @@ import base64
 import binascii
 import hmac
 import json
+import re
 import sqlite3
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -65,6 +66,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
         def dispatch(self, post):
             try:
                 path = urlparse(self.path).path
+                if not post and re.fullmatch(r'/documents/[a-fA-F0-9]{32}/css/?',path):
+                    self.reply(200,(STATIC / 'index.html').read_bytes(),'text/html; charset=utf-8');return
                 if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css'):
                     file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css'}[path]
                     kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css'}[path]

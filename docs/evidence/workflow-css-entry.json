@@ -1,0 +1,26 @@
+{
+  "scope": "temporary database, synthetic PDF, mocked provider; production not inspected",
+  "scenario": "review-result CSS button with an unrelated settings API returning HTTP503",
+  "before_baseline": "b9611d1",
+  "before": {
+    "css_visible": false,
+    "login_visible": true,
+    "result_to_css_reproduced": false,
+    "paid_calls": 0
+  },
+  "after": {
+    "css_visible": true,
+    "login_visible": false,
+    "result_to_css_reproduced": true,
+    "paid_calls": 0
+  },
+  "additional_browser_checks": [
+    "settings AI request left pending while CSS opens",
+    "login at dedicated CSS URL returns directly to CSS",
+    "reload remains on CSS",
+    "legacy query URL restores CSS",
+    "unfinished review blocks CSS entry",
+    "same corrected report and single active panel",
+    "navigation does not invoke paid model requests"
+  ]
+}

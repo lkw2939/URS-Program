@@ -23,6 +23,6 @@ test_reason_confirmation_stale_and_nontext_items_are_blocked (test_corrections.N
 test_scope_survives_other_text_correction_but_not_new_report_or_attempt (test_corrections.NoChangeDecisionTests.test_scope_survives_other_text_correction_but_not_new_report_or_attempt) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 68.694s
+Ran 23 tests in 68.260s
 
 OK
