@@ -68,7 +68,12 @@ def overview(workspace,owner,document,target):
         running=bool(current and current['state']=='running' and json.loads(current['evidence']).get('server_instance')==INSTANCE)
         verification=next((r for r in attempts if r['stage']=='verify'),None)
         blocked='실행 중입니다. 자동 재실행하지 않습니다.' if running else ''
-        if stage=='analyze' and (not verification or verification['state']!='finished' or for_row(verification)!='PASS'):blocked='이 선택 대상의 독립검증이 PASS여야 합니다. 다른 보고서·다른 리비전 결과는 재사용하지 않습니다.'
+        if stage=='analyze':
+            if target.startswith(f'displayed:{document}:'):
+                from urs.review_state import assessment
+                reviewed=assessment(workspace,owner,document,row['parent_revision'])
+                if not reviewed['complete']:blocked=reviewed['reason']
+            elif not verification or verification['state']!='finished' or for_row(verification)!='PASS':blocked='이 선택 대상의 독립검증이 PASS여야 합니다.'
         if request_count>=120:blocked=(blocked+' · ' if blocked else '')+'문서 요청 횟수 안전 상한(120회)입니다. 비용과 별개입니다.'
         failure=json.loads(current['evidence']).get('reason') if current and current['state']=='failed' else None
         if current and current['state']=='running' and not running:failure='이전 서버 작업의 완료 여부가 미확인입니다. API 사용 내역 확인 후 필요할 때만 수동 실행하세요.'
@@ -106,6 +111,9 @@ def run(workspace,owner,document,target,stage):
             findings=customer_context(workspace,target) if stage=='analyze' else []
             kwargs={'customer_findings':findings} if findings else {}
             result=provider.review_pdf('independent_verify' if stage=='verify' else 'technical_analysis',original['original'],original['name'],row['payload'].decode(),**kwargs)
+            if stage=='analyze' and target.startswith(f'displayed:{document}:'):
+                from urs.review_state import assessment
+                evidence['review_basis']=assessment(workspace,owner,document,row['parent_revision'])
             if stage=='analyze':evidence['customer_handoff']={'from_target':target,'findings':findings}
             if not isinstance(result,dict) or result.get('status') not in ('PASS','FAIL','NEEDS_REVIEW') or not isinstance(result.get('issues'),list):raise ValueError('검토 JSON의 status/issues 형식이 올바르지 않습니다.')
             if result['status']=='PASS' and result['issues'] and (stage!='verify' or decision(result)['blocking_count']):raise ValueError('PASS와 오류 목록이 모순됩니다.')

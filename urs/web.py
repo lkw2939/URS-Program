@@ -162,7 +162,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             data['layout_edit']=__import__('urs.layout_edit',fromlist=['latest']).latest(workspace,owner,document)
                             data['layout_refinement_version']=__import__('urs.layout_refinement',fromlist=['VERSION']).VERSION
                             data['image_presentation_version']=__import__('urs.image_presentation',fromlist=['VERSION']).VERSION
-                            try:data['current_layout']=workspace.processing.get(document,'layout-audit',selected['revision']) if selected else None
+                            from urs.review_state import layout as current_layout
+                            try:data['current_layout']=current_layout(workspace,owner,document,selected['revision'])['audit'] if selected else None
                             except Blocked:data['current_layout']={'status':'UNVERIFIED','reason':'기존 보고서는 A4 화면 검사를 받지 않았습니다. 사진 표시·배치를 점검해야 합니다.'}
                             for stage in ('verify','analyze'):
                                 if tasks.status(document,stage)['state']=='running':data['reviews'][stage].update(running=True,can_run=False,blocked_reason='실행 중입니다. 결과가 저장될 때까지 기다려 주세요.')
@@ -219,11 +220,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             info=targets.overview(workspace,owner,document,target)
                             if body.get('expected_revision')!=selected['revision'] or body.get('expected_sha256')!=info['sha256']:raise Blocked('현재 보고서가 바뀌었습니다. 화면을 새로고침해 주세요.')
                             stage=body['stage']
-                            if stage=='analyze':
-                                from urs.flow import enter
-                                enter(workspace,owner,document,4,selected['revision'])
+                            from urs.flow import enter
+                            enter(workspace,owner,document,3 if stage=='analyze' else 2,selected['revision'])
                             if info['reviews'][stage]['running']:raise Blocked('이미 실행 중입니다. 결과를 기다려 주세요.')
-                            if stage=='analyze' and info['reviews']['verify']['status']!='PASS':raise Blocked('현재 보고서의 독립검증 PASS 후 기술분석을 실행할 수 있습니다.')
                             self.reply(200,review_quote(workspace,owner,document,target,stage,True))
                         elif post and action=='cost-preview':
                             from urs.costing import review_quote,report_quote
@@ -239,9 +238,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             selected=workspace.report_availability(owner,document)['selected']
                             if not selected:raise Blocked('정상 저장된 보고서가 없습니다. 생성 실패 또는 배치 확인 이력을 확인하세요.')
                             if body['stage'] not in ('verify','analyze'):raise ValueError('검토 단계를 확인하세요.')
-                            if body['stage']=='analyze':
-                                from urs.flow import enter
-                                enter(workspace,owner,document,4,selected['revision'])
+                            from urs.flow import enter
+                            enter(workspace,owner,document,3 if body['stage']=='analyze' else 2,selected['revision'])
                             ident=f"displayed:{document}:{selected['revision']}"
                             visible,_=targets.get(workspace,owner,document,ident)
                             if body.get('expected_revision')!=selected['revision'] or body.get('expected_sha256')!=visible['sha256']:raise Blocked('보고서가 갱신됐거나 화면과 다릅니다. 새로고침해 현재 보고서를 확인한 뒤 실행하세요. API를 호출하지 않았습니다.')
@@ -314,13 +312,18 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             self.reply(200,payload,mime,attachment=action)
                         elif post and action == 'approve':
                             from urs.flow import enter
-                            enter(workspace,owner,document,5,body['revision'])
+                            enter(workspace,owner,document,4,body['revision'])
                             self.reply(200,workspace.approve_document(owner,document,body['revision'],body['note'],body['reviewed_outputs']))
+                        elif post and action=='layout-check':
+                            from urs.flow import enter
+                            from urs.review_state import check_layout
+                            enter(workspace,owner,document,1,body['revision'])
+                            self.reply(200,check_layout(workspace,owner,document,body['revision'],body['expected_sha256']))
                         elif action == 'layout-edit':
                             from urs import layout_edit
                             if post:
                                 from urs.flow import enter
-                                enter(workspace,owner,document,2,body['revision'])
+                                enter(workspace,owner,document,1,body['revision'])
                                 self.reply(202,layout_edit.start(workspace,owner,document,body['revision'],body.get('notes','')))
                             else:self.reply(200,layout_edit.latest(workspace,owner,document))
                         elif not post and action == 'report-task':

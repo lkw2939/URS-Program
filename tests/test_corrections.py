@@ -8,6 +8,10 @@ from urs.workflow import Blocked
 from urs import corrections
 from urs.review_results import load,plan_changes
 from urs.ai import AIError
+from urs import targets
+from urs.ai_settings import effective,signature
+from urs.evaluation import fingerprint
+from datetime import datetime,timezone
 
 ENV={'URS_OPENAI_API_KEY':'MOCK-ONLY','URS_OPENAI_MODEL':'fixture-model','URS_AI_BUDGET_USD':'10','URS_AI_INPUT_USD_PER_MILLION':'1','URS_AI_OUTPUT_USD_PER_MILLION':'5'}
 BEFORE='고객은 시험을 반드시 수행해야 합니다.'
@@ -22,9 +26,12 @@ class CorrectionTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.w=Workspace(Path(self.tmp.name)/'fixture.sqlite');self.w.add_user('alice','fixture-password-123');self.w.add_user('bob','fixture-password-456');project=self.w.create_project('alice','Repair fixture');self.doc=self.w.upload('alice',project,'URS fixture.pdf',visual_pdf());self.w.save_report_settings('alice',PROMPT)
   self.raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1').replace('</section>','<p>'+BEFORE+'</p></section>');self.provider=ReportAI(self.raw);self.w.processing.provider=self.provider;self.w.run('alice',self.doc,'report')
   with patch.object(self.provider,'report_html',side_effect=AIError('모의 새 생성 실패')):self.w.run('alice',self.doc,'report')
+  from urs.review_state import check_layout
+  check_layout(self.w,'alice',self.doc,1,hashlib.sha256(self.w.report_html('alice',self.doc,revision=1)).hexdigest())
   self.target=f'displayed:{self.doc}:1'
+  config=effective(self.w.workflow,document=self.doc)
   with self.w.workflow.connect() as db:
-   self.attempt=db.execute('INSERT INTO target_reviews(target,stage,state,status,payload,evidence,created) VALUES(?,?,?,?,?,?,?)',(self.target,'verify','finished','FAIL',json.dumps({'status':'FAIL','issues':ISSUES}),json.dumps({'input_revision':1}),'2026-11-18T00:00:00+00:00')).lastrowid
+   self.attempt=db.execute('INSERT INTO target_reviews(target,stage,state,status,payload,evidence,created) VALUES(?,?,?,?,?,?,?)',(self.target,'verify','finished','FAIL',json.dumps({'status':'FAIL','issues':ISSUES}),json.dumps({'input_revision':1,'pipeline_fingerprint':fingerprint(),'ai_settings_signature':signature(config)}),datetime.now(timezone.utc).isoformat())).lastrowid
    db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(self.doc,1,'employee-answers',b'{"kept":"answer"}'))
    db.execute('INSERT INTO approvals VALUES(?,?,?)',(self.doc,1,'alice'))
   self.old=self.w.report_html('alice',self.doc,revision=1)
@@ -72,11 +79,11 @@ class CorrectionTests(unittest.TestCase):
   with self.assertRaises(ValueError):self.proposed([{'issue_id':'0','before':BEFORE,'after':''}])
   p=self.proposed([{'issue_id':'0','before':BEFORE,'after':'','delete':True}]);corrections.apply(self.w,'alice',self.doc,p['plan_id']);self.assertNotIn(BEFORE.encode(),self.w.report_html('alice',self.doc,revision=3))
 
- def test_partial_corrections_do_not_unlock_css_workflow(self):
+ def test_partial_corrections_do_not_unlock_analysis(self):
   from urs.flow import state,enter
   p=self.proposed();new=corrections.apply(self.w,'alice',self.doc,p['plan_id'])
-  info=state(self.w,'alice',self.doc);self.assertEqual(info['revision'],new['revision']);self.assertFalse(info['steps'][1]['passed']);self.assertFalse(info['steps'][2]['can_enter']);self.assertIn('아직 적용하지 않은',info['steps'][1]['reason']);self.assertIn('다시 실행할 필요는 없습니다',info['steps'][1]['reason'])
-  with self.assertRaises(Blocked):enter(self.w,'alice',self.doc,2,new['revision'])
+  info=state(self.w,'alice',self.doc);self.assertEqual(info['revision'],new['revision']);self.assertTrue(info['steps'][1]['passed']);self.assertFalse(info['steps'][2]['passed']);self.assertFalse(info['steps'][3]['can_enter']);self.assertIn('남은 항목',info['steps'][2]['reason'])
+  with self.assertRaises(Blocked):enter(self.w,'alice',self.doc,3,new['revision'])
 
  def test_multiple_applies_keep_source_review_and_accumulate_remaining_corrections(self):
   from urs.flow import state
@@ -84,11 +91,11 @@ class CorrectionTests(unittest.TestCase):
   p=self.proposed([{'issue_id':'3','before':'모델 제목 & 원문','after':'모델 제목 & 원문 수정'}]);self.assertEqual(p['revision'],first['revision'])
   second=corrections.apply(self.w,'alice',self.doc,p['plan_id'])
   self.assertEqual(set(load(self.w,'alice',self.doc,self.target,self.attempt)['applied_issue_ids']),{'0','3'})
-  self.assertFalse(state(self.w,'alice',self.doc)['steps'][2]['can_enter'])
+  self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['can_enter'])
   change={'issue_id':'1','page':1,'before':'120 mm','after':'120 mm (원본 확인 필요)','confirmed':True,'basis':'원문 확인이 필요한 상태를 명확하게 표시합니다.'}
   third=corrections.apply(self.w,'alice',self.doc,self.proposed([change])['plan_id'])
   final=self.w.report_html('alice',self.doc,revision=third['revision']).decode();self.assertIn(AFTER,final);self.assertIn('모델 제목 &amp; 원문 수정',final);self.assertIn('120 mm (원본 확인 필요)',final)
-  self.assertTrue(state(self.w,'alice',self.doc)['steps'][2]['can_enter']);self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old)
+  self.assertTrue(state(self.w,'alice',self.doc)['steps'][3]['can_enter']);self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old)
   with self.w.workflow.connect() as db:self.assertEqual(json.loads(db.execute('SELECT payload FROM target_reviews WHERE id=?',(self.attempt,)).fetchone()[0])['status'],'FAIL')
  def test_manual_text_edit_needs_basis_and_does_not_clear_unrelated_findings(self):
   from urs.flow import state
@@ -96,7 +103,7 @@ class CorrectionTests(unittest.TestCase):
   without={**change,'basis':''}
   with self.assertRaises(Blocked):self.proposed([without])
   revision=corrections.apply(self.w,'alice',self.doc,self.proposed([change])['plan_id'])['revision']
-  self.assertIn('직원이 수정한 제목',self.w.report_html('alice',self.doc,revision=revision).decode());self.assertFalse(state(self.w,'alice',self.doc)['steps'][2]['can_enter'])
+  self.assertIn('직원이 수정한 제목',self.w.report_html('alice',self.doc,revision=revision).decode());self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['can_enter'])
   self.assertEqual(load(self.w,'alice',self.doc,self.target,self.attempt)['manual_index'],1)
  def test_new_generation_breaks_continuation_with_old_review(self):
   corrections.apply(self.w,'alice',self.doc,self.proposed()['plan_id']);self.w.run('alice',self.doc,'report')
@@ -129,13 +136,13 @@ class NoChangeDecisionTests(unittest.TestCase):
  def test_all_employee_decisions_unlock_css_but_never_forge_final_pass(self):
   from urs.flow import state
   for issue in ('0','1','3'):self.decide(issue)
-  flow=state(self.w,'alice',self.doc);self.assertTrue(flow['steps'][1]['passed']);self.assertTrue(flow['steps'][2]['can_enter']);self.assertFalse(flow['steps'][3]['passed']);self.assertFalse(flow['steps'][4]['can_enter'])
-  self.decide('1','reopen');data=load(self.w,'alice',self.doc,self.target,self.attempt);self.assertNotIn('1',data['no_change_issue_ids']);self.assertFalse(state(self.w,'alice',self.doc)['steps'][2]['can_enter'])
+  flow=state(self.w,'alice',self.doc);self.assertTrue(flow['steps'][1]['passed']);self.assertTrue(flow['steps'][2]['passed']);self.assertTrue(flow['steps'][3]['can_enter']);self.assertFalse(flow['steps'][4]['can_enter'])
+  self.decide('1','reopen');data=load(self.w,'alice',self.doc,self.target,self.attempt);self.assertNotIn('1',data['no_change_issue_ids']);self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['can_enter'])
   with self.w.workflow.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM artifacts WHERE kind LIKE ? ',('review-decision:%',)).fetchone()[0],4)
  def test_scope_survives_other_text_correction_but_not_new_report_or_attempt(self):
   self.decide('1');plan=self.proposed();corrections.apply(self.w,'alice',self.doc,plan['plan_id']);self.assertEqual(load(self.w,'alice',self.doc,self.target,self.attempt)['no_change_issue_ids'],['1'])
   with self.assertRaises(Blocked):self.proposed([{'issue_id':'1','before':'120 mm','after':'125 mm','confirmed':True,'basis':'원본 확인 근거'}])
-  self.decide('3');from urs.flow import state;self.assertTrue(state(self.w,'alice',self.doc)['steps'][2]['can_enter']);self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['passed'])
+  self.decide('3');from urs.flow import state;self.assertTrue(state(self.w,'alice',self.doc)['steps'][3]['can_enter']);self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['passed'])
   self.w.run('alice',self.doc,'report');self.assertEqual(load(self.w,'alice',self.doc,self.target,self.attempt)['no_change_issue_ids'],[])
   with self.assertRaises(Blocked):self.decide('3')
 
@@ -176,3 +183,77 @@ class DirectSaveTests(unittest.TestCase):
   data=load(self.w,'alice',self.doc,self.target,self.attempt);record=data['issues'][0]['no_change'];self.assertEqual(record['basis_kind'],'employee_choice');self.assertFalse(record['source_check_recorded']);self.assertEqual(data['error_count'],1);self.assertEqual(data['status'],'FAIL')
   self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old);self.assertEqual(self.w.report_availability('alice',self.doc)['selected']['revision'],1)
   self.network.assert_not_called()
+
+class SinglePostCssReviewTests(unittest.TestCase):
+ setUp=CorrectionTests.setUp
+ def complete(self):
+  from urs.review_results import load
+  for issue in ('0','1','3'):
+   d=load(self.w,'alice',self.doc,self.target,self.attempt)
+   corrections.decide(self.w,'alice',self.doc,{'target':self.target,'attempt':self.attempt,'issue_id':issue,'decision':'no_change','expected_revision':d['editable_revision'],'expected_sha256':d['editable_sha256']},direct_choice=True)
+ def test_employee_completion_allows_analysis_without_changing_ai_fail(self):
+  self.complete()
+  from urs.flow import state
+  info=state(self.w,'alice',self.doc);self.assertTrue(info['steps'][3]['can_enter']);self.assertEqual(info['review_completion']['status'],'EMPLOYEE_COMPLETE')
+  self.assertEqual(targets.overview(self.w,'alice',self.doc,self.target)['reviews']['verify']['status'],'FAIL')
+  before=self.w.report_html('alice',self.doc,revision=1)
+  targets.run(self.w,'alice',self.doc,self.target,'analyze')
+  self.assertEqual(self.provider.calls[-1][3],before.decode())
+  with self.w.workflow.connect() as db:
+   self.assertEqual(db.execute("SELECT COUNT(*) FROM target_reviews WHERE stage='verify'").fetchone()[0],1)
+   evidence=json.loads(db.execute("SELECT evidence FROM target_reviews WHERE stage='analyze'").fetchone()[0]);self.assertEqual(evidence['review_basis']['status'],'EMPLOYEE_COMPLETE')
+ def test_saved_correction_free_layout_failure_can_be_checked_without_paid_reverification(self):
+  self.complete()
+  # Reopen the first item, then save genuine text through the one-action API.
+  d=load(self.w,'alice',self.doc,self.target,self.attempt)
+  corrections.decide(self.w,'alice',self.doc,{'target':self.target,'attempt':self.attempt,'issue_id':'0','decision':'reopen','expected_revision':d['editable_revision'],'expected_sha256':d['editable_sha256']},direct_choice=True)
+  with patch('urs.layout_audit.inspect',return_value={'status':'NEEDS_REVIEW','pages':[{'issues':['페이지 내용 넘침']}],'images':[]}):
+   saved=corrections.save(self.w,'alice',self.doc,{'target':self.target,'attempt':self.attempt,'expected_revision':1,'expected_sha256':d['editable_sha256'],'change':{'issue_id':'0','before':BEFORE,'after':AFTER,'page':1}})
+  from urs.flow import state
+  self.assertEqual(self.w.report_availability('alice',self.doc)['selected']['revision'],saved['revision'])
+  self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['can_enter'])
+  from urs.review_state import check_layout
+  corrected=self.w.report_html('alice',self.doc,revision=saved['revision'])
+  result=check_layout(self.w,'alice',self.doc,saved['revision'],hashlib.sha256(corrected).hexdigest());self.assertTrue(result['accepted'])
+  current=state(self.w,'alice',self.doc);self.assertTrue(current['steps'][3]['can_enter']);self.assertTrue(current['review_completion']['reverification_recommended'])
+  self.assertEqual(self.w.report_html('alice',self.doc,revision=1),self.old)
+  self.network.assert_not_called()
+ def test_css_only_repair_preserves_review_context_and_employee_decisions(self):
+  self.complete()
+  from urs.layout_edit import run
+  self.provider.refine_report_html=lambda *args:args[4].replace('margin: 23px','margin: 25px')
+  run(self.w,'alice',self.doc,1,'시험 배치 수정')
+  from urs.flow import state
+  info=state(self.w,'alice',self.doc);self.assertTrue(info['steps'][3]['can_enter']);self.assertEqual(info['review_completion']['source']['revision'],1)
+  self.assertEqual(set(load(self.w,'alice',self.doc,self.target,self.attempt)['no_change_issue_ids']),{'0','1','3'})
+ def test_failed_new_review_does_not_reuse_completed_employee_result(self):
+  self.complete()
+  with self.w.workflow.connect() as db:db.execute('INSERT INTO target_reviews(target,stage,state,status,payload,evidence,created) VALUES(?,?,?,?,?,?,?)',(self.target,'verify','failed','FAIL',None,'{}','later'))
+  from urs.flow import state
+  self.assertFalse(state(self.w,'alice',self.doc)['steps'][3]['can_enter'])
+
+ def test_employee_approval_preserves_ai_fail_and_is_bound_to_current_review(self):
+  self.complete()
+  d=load(self.w,'alice',self.doc,self.target,self.attempt)
+  corrections.decide(self.w,'alice',self.doc,{'target':self.target,'attempt':self.attempt,'issue_id':'0','decision':'reopen','expected_revision':1,'expected_sha256':d['editable_sha256']},direct_choice=True)
+  saved=corrections.save(self.w,'alice',self.doc,{'target':self.target,'attempt':self.attempt,'expected_revision':1,'expected_sha256':d['editable_sha256'],'change':{'issue_id':'0','before':BEFORE,'after':AFTER,'page':1}})
+  target=f"displayed:{self.doc}:{saved['revision']}"
+  targets.run(self.w,'alice',self.doc,target,'analyze')
+  # Synthetic qualification only; never qualify a real model or customer report.
+  with patch('urs.evaluation.require',return_value={'fixture_only':True}):
+   approved=self.w.approve_document('alice',self.doc,saved['revision'],'직원이 수정본을 확인했습니다.',['report.html']);self.assertTrue(approved['approved'])
+   self.assertTrue(self.w.verification_record('alice',self.doc)['record']['snapshot']['approved'])
+   with self.w.workflow.connect() as db:self.assertEqual(db.execute("SELECT status FROM target_reviews WHERE id=?",(self.attempt,)).fetchone()[0],'FAIL')
+   with self.w.workflow.connect() as db:db.execute('INSERT INTO target_reviews(target,stage,state,status,payload,evidence,created) VALUES(?,?,?,?,?,?,?)',(target,'verify','failed','FAIL',None,'{}','later'))
+   self.assertFalse(self.w.status('alice',self.doc)['approved'])
+
+ def test_new_review_on_corrected_version_locks_the_old_result_editor(self):
+  self.complete()
+  d=load(self.w,'alice',self.doc,self.target,self.attempt)
+  corrections.decide(self.w,'alice',self.doc,{'target':self.target,'attempt':self.attempt,'issue_id':'0','decision':'reopen','expected_revision':1,'expected_sha256':d['editable_sha256']},direct_choice=True)
+  saved=corrections.save(self.w,'alice',self.doc,{'target':self.target,'attempt':self.attempt,'expected_revision':1,'expected_sha256':d['editable_sha256'],'change':{'issue_id':'0','before':BEFORE,'after':AFTER,'page':1}})
+  current=f"displayed:{self.doc}:{saved['revision']}"
+  with patch.object(self.provider,'review_pdf',return_value={'status':'FAIL','issues':[{'page':1,'severity':'오류','issue_type':'translation','before':AFTER,'after':'새 검증의 권장 수정문','reason':'다시 확인할 번역 오류'}]}):targets.run(self.w,'alice',self.doc,current,'verify')
+  self.assertFalse(load(self.w,'alice',self.doc,self.target,self.attempt)['can_edit'])
+  from urs.flow import state
+  info=state(self.w,'alice',self.doc);self.assertEqual(info['review_completion']['source']['target'],current);self.assertFalse(info['steps'][3]['can_enter'])

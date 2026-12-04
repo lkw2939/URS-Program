@@ -11,7 +11,7 @@ function mountFlow(){
  const root=$('review');
  if(!$('flow-header')){
   const header=element('section','','flow-header');header.id='flow-header';const label=element('div');const count=element('p','','flow-kicker');count.id='flow-count';const title=element('h3');title.id='flow-title';label.append(count,title);const dots=element('div','','flow-dots');dots.id='flow-dots';dots.setAttribute('aria-label','작업 진행');header.append(label,dots);root.querySelector('.intro').after(header);
-  let previous=header;for(let i=0;i<6;i++){const panel=element('section','','flow-panel');panel.id='flow-panel-'+i;panel.dataset.workflowPanel=i;panel.setAttribute('aria-labelledby','flow-title');flowBank.append(panel);previous=panel;}
+  let previous=header;for(let i=0;i<5;i++){const panel=element('section','','flow-panel');panel.id='flow-panel-'+i;panel.dataset.workflowPanel=i;panel.setAttribute('aria-labelledby','flow-title');flowBank.append(panel);previous=panel;}
   const nav=element('nav','','flow-nav');nav.id='flow-nav';nav.setAttribute('aria-label','단계 이동');const back=element('button','← 이전 단계');back.id='flow-back';back.type='button';const note=element('p','','flow-state');note.id='flow-state';note.setAttribute('role','status');const next=element('button','다음 단계 →','primary');next.id='flow-next';next.type='button';nav.append(back,note,next);root.append(nav);
   const historyLink=element('a','실행 기록 보기');historyLink.id='flow-history-link';historyLink.target='_blank';historyLink.rel='noopener';root.querySelector('.intro').append(historyLink);
   const archive=element('a');archive.id='saved-reviews-link';archive.target='_blank';archive.rel='noopener';root.querySelector('.intro').append(archive);
@@ -19,7 +19,7 @@ function mountFlow(){
  }
  const info=detail.flow;let index=flowScreens.get(activeDoc.id)??0;
  while(index>0&&!info.steps[index].can_enter)index--;flowScreens.set(activeDoc.id,index);
- for(let i=0;i<6;i++){const page=$('flow-panel-'+i);page.hidden=false;if(i!==index&&page.parentNode!==flowBank)flowBank.append(page);}
+ for(let i=0;i<5;i++){const page=$('flow-panel-'+i);page.hidden=false;if(i!==index&&page.parentNode!==flowBank)flowBank.append(page);}
  if($('flow-panel-'+index).parentNode!==root)root.insertBefore($('flow-panel-'+index),$('flow-nav').nextSibling);root.dataset.currentStep=String(index+1);
  document.title=`${index+1}단계 · ${info.steps[index].title} | URS`;
  writeFlowLocation(index,'replace');
@@ -27,20 +27,20 @@ function mountFlow(){
  $('flow-history-link').href=`/api/documents/${activeDoc.id}/verification.html`;
  $('flow-count').textContent=`${index+1} / ${info.steps.length} 단계`;$('flow-title').textContent=info.steps[index].title;
  $('flow-dots').replaceChildren();for(const step of info.steps){const dot=element('span','','flow-dot'+(step.passed?' done':'')+(step.index===index?' active':''));dot.setAttribute('aria-label',`${step.index+1}단계 ${step.passed?'완료':'미완료'}`);if(step.index===index)dot.setAttribute('aria-current','step');$('flow-dots').append(dot);}
- const panels=Array.from({length:6},(_,i)=>$('flow-panel-'+i));
- for(const id of ['html-access','html-result'])if($(id).parentNode!==panels[0])panels[0].append($(id));if($('layout-editor').parentNode!==panels[2])panels[2].append($('layout-editor'));
- const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[index===3?3:1];if(verifyBox.parentNode!==verifyPanel)verifyPanel.append(verifyBox);const analysisBox=$('view-analysis').parentElement;if(analysisBox.parentNode!==panels[4])panels[4].append(analysisBox);if($('approval-panel').parentNode!==panels[5])panels[5].append($('approval-panel'));
+ const panels=Array.from({length:5},(_,i)=>$('flow-panel-'+i));
+ for(const id of ['html-access','html-result'])if($(id).parentNode!==panels[0])panels[0].append($(id));if($('layout-editor').parentNode!==panels[1])panels[1].append($('layout-editor'));
+ const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[2];if(verifyBox.parentNode!==verifyPanel)verifyPanel.append(verifyBox);const analysisBox=$('view-analysis').parentElement;if(analysisBox.parentNode!==panels[3])panels[3].append(analysisBox);if($('approval-panel').parentNode!==panels[4])panels[4].append($('approval-panel'));
  $('review-results').hidden=true;$('advanced-targets').hidden=true;$('approval-panel').hidden=false;
  if($('process-buttons').parentNode!==panels[index])panels[index].prepend($('process-buttons'));
  for(const group of [...$('process-buttons').children])if(group.dataset.operation)flowOperations.set(group.dataset.operation,group);
- for(const [kind,group] of flowOperations){group.hidden=false;const belongs=kind==='report'&&index===0||kind==='verify'&&(index===1||index===3)||kind==='analyze'&&index===4;const host=belongs?$('process-buttons'):flowBank;if(group.parentNode!==host)host.append(group);
+ for(const [kind,group] of flowOperations){group.hidden=false;const belongs=kind==='report'&&index===0||kind==='verify'&&index===2||kind==='analyze'&&index===3;const host=belongs?$('process-buttons'):flowBank;if(group.parentNode!==host)host.append(group);
   if(!group.querySelector('.flow-cost')){const folded=element('details','','flow-cost');folded.append(element('summary','예상 비용·설정 상세'));for(const n of [...group.querySelectorAll('p.small')])if(n.textContent.startsWith('이번 1회')||n.textContent.startsWith('예상 비용'))folded.append(n);const estimate=[...group.querySelectorAll('button')].find(b=>b.textContent.includes('비용 확인'));if(estimate)folded.append(estimate);group.append(folded);}
  }
- // The second verification screen always operates on the final CSS version, not its parent.
- if(index===1&&info.initial_review){const r=info.initial_review;$('view-verification').disabled=false;$('view-verification').onclick=()=>window.open(`/api/documents/${activeDoc.id}/target-result.html?target=${encodeURIComponent(r.target)}&stage=verify&attempt=${r.attempt}`,'_blank','noopener');$('verification-result-note').textContent=`보고서 버전 ${r.revision}`;}
- if(index===3)$('verification-result-note').textContent=detail.current_review?.reviews.verify.available?`보고서 버전 ${info.revision}`:'결과 없음';
- $('edit-layout').disabled=$('edit-layout').disabled||!info.steps[2].can_enter;
- $('flow-back').disabled=index===0;$('flow-next').disabled=index===5||!info.steps[index].passed||!info.steps[index+1].can_enter;
+ // One post-CSS verification, including append-only employee corrections.
+ if(index===2&&info.initial_review){const r=info.initial_review;$('view-verification').disabled=false;$('view-verification').onclick=()=>window.open(`/api/documents/${activeDoc.id}/target-result.html?target=${encodeURIComponent(r.target)}&stage=verify&attempt=${r.attempt}`,'_blank','noopener');$('verification-result-note').textContent=`보고서 버전 ${r.revision}`;}
+ if(index===2&&info.review_completion)$('verification-result-note').textContent=info.review_completion.reason;
+ $('edit-layout').disabled=$('edit-layout').disabled||!info.steps[1].can_enter;
+ $('flow-back').disabled=index===0;$('flow-next').disabled=index===4||!info.steps[index].passed||!info.steps[index+1].can_enter;
  $('flow-state').textContent=info.steps[index].passed?'완료':info.steps[index].reason;$('flow-state').classList.toggle('passed',info.steps[index].passed);
  $('flow-report-link').hidden=!info.revision;if(info.revision){$('flow-report-link').href=`/api/documents/${activeDoc.id}/report.html?revision=${info.revision}`;$('flow-report-link').textContent=`사진 포함 보고서 열기 · 버전 ${info.revision}`;}
  const move=async step=>{const accepted=await api(`/api/documents/${activeDoc.id}/workflow-step`,{step,revision:info.revision});detail.flow=accepted;flowScreens.set(activeDoc.id,accepted.active);writeFlowLocation(accepted.active,'push');renderReview();$('flow-header').scrollIntoView({block:'start'});};
@@ -51,19 +51,19 @@ function mountFlow(){
 function readFlowLocation(){
  const url=new URL(location.href),css=url.pathname.match(/^\/documents\/([a-f0-9]{32})\/css\/?$/i);
  const id=css?.[1]||url.searchParams.get('document');const value=Number(url.searchParams.get('step')||1);
- return {id,step:css?2:Number.isInteger(value)&&value>=1&&value<=6?value-1:0};
+ return {id,step:css?1:Number.isInteger(value)&&value>=1&&value<=5?value-1:0};
 }
 function writeFlowLocation(index,method='replace'){
  if(!activeDoc)return;const url=new URL(location.href);
- url.pathname=index===2?'/documents/'+encodeURIComponent(activeDoc.id)+'/css':'/';
- if(index===2){url.searchParams.delete('document');url.searchParams.delete('step');}
+ url.pathname=index===1?'/documents/'+encodeURIComponent(activeDoc.id)+'/css':'/';
+ if(index===1){url.searchParams.delete('document');url.searchParams.delete('step');}
  else{url.searchParams.set('document',activeDoc.id);url.searchParams.set('step',String(index+1));}
  if(method==='push'&&url.href===location.href)method='replace';history[method+'State']({document:activeDoc.id,step:index+1},'',url);
 }
 
 function closeFlowScreen(method=null){
  $('review').hidden=true;$('workspace').hidden=!csrf;activeDoc=null;$('report-preview').removeAttribute('src');
- for(let i=0;i<6;i++){const panel=$('flow-panel-'+i);if(panel)flowBank.append(panel);}
+ for(let i=0;i<5;i++){const panel=$('flow-panel-'+i);if(panel)flowBank.append(panel);}
  document.title='URS AI REPORT SYSTEM';
  const url=new URL(location.href);url.pathname='/';url.searchParams.delete('document');url.searchParams.delete('step');
  if(method)history[method+'State']({},'',url);
@@ -200,7 +200,7 @@ function renderReview(){
   $('checklist-steps').append(element('li',`${stageNames[stage.id]} · ${stage.id==='report'?(current?(detail.current_layout?.status==='PASS'?'저장·A4 확인 완료':'저장됨 · A4 확인 필요'):'정상 저장 보고서 없음'):displayPassed(stage)?'완료':'확인 전'}`));
   if(stage.id==='source'||stage.id==='approval')continue;
   const group=element('section',null,'execution-cost');group.dataset.operation=stage.id;group.append(element('h4',stageNames[stage.id]));const controls=element('div',null,'actions');group.append(controls);$('process-buttons').append(group);
-  const button=element('button',stage.id==='report'?(current?'새 보고서 생성':'보고서 생성'):stageNames[stage.id]+' 실행');
+  const button=element('button',stage.id==='report'?(current?'새 보고서 생성':'보고서 생성'):stage.id==='verify'&&detail.flow.review_completion.complete?'독립 재검증 (선택·유료)':stageNames[stage.id]+' 실행');
   const reviewInfo=stage.id==='report'?null:currentReview?.reviews[stage.id]||{can_run:false,blocked_reason:'검증할 정상 저장 보고서가 없습니다. 생성 실패/배치 확인 이력을 확인하세요.'};
   const q=stage.id==='report'?reportCost:reviewInfo?.budget_preview;
   const runState=element('p','','muted small');group.append(runState);
@@ -238,7 +238,9 @@ function renderReview(){
  const editHistory=$('layout-edit-history');editHistory.replaceChildren();for(const entry of detail.layout_edit?.history||[]){const row=element('p',`${new Date(entry.created).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 원본 버전 ${entry.parent}${entry.result_revision?' → 새 버전 '+entry.result_revision:''} · ${entry.reason||entry.state}`);if(entry.result_revision){const link=element('a',' 결과 보기');link.href=base+`/report.html?revision=${entry.result_revision}`;link.target='_blank';row.append(link);}editHistory.append(row);}
  const editedLink=$('layout-edited-report');editedLink.hidden=!detail.layout_edit?.result_revision;if(detail.layout_edit?.result_revision)editedLink.href=base+`/report.html?revision=${detail.layout_edit.result_revision}`;
  const editRevision=reports?.selected?.revision;if(['running','queued'].includes(detail.layout_edit?.state)){const loadingDoc=activeDoc.id;setTimeout(()=>{if(activeDoc?.id===loadingDoc)refreshReview().catch(e=>message(e.message));},2000);}$('edit-layout').disabled=!detail.layout_edit||!editRevision||['running','queued'].includes(detail.layout_edit?.state);$('layout-edit-state').textContent=!detail.layout_edit?'현재 실행 중인 서버에 CSS 다듬기 기능이 적용되지 않았습니다. 업데이트·재시작을 확인하세요.':['running','queued'].includes(detail.layout_edit?.state)?'CSS·배치 다듬기 실행 중 · 기존 보고서는 유지됩니다.':detail.layout_edit?.state==='failed'?detail.layout_edit.reason:detail.layout_edit?.state==='finished'?`최근 배치 수정: 버전 ${detail.layout_edit.parent} → ${detail.layout_edit.result_revision} · 완료. 현재 대상 ${editRevision}.`:editRevision?`다듬기 대상: 저장 버전 ${editRevision}. 성공하면 새 버전으로 저장합니다.`:'먼저 HTML 보고서를 생성하세요.';
- $('edit-layout').onclick=()=>busy($('edit-layout'),async()=>{const docId=activeDoc.id;await api(base+'/layout-edit',{revision:editRevision,notes:$('layout-notes').value});$('layout-edit-state').textContent='CSS·배치 다듬기 접수 · 기존 보고서를 유지하며 실행 중입니다.';while(true){await new Promise(r=>setTimeout(r,1000));const job=await api(base+'/layout-edit');if(job.state==='failed'){$('layout-edit-state').textContent=job.reason;throw new Error(job.reason);}if(job.state==='finished'){if(activeDoc?.id===docId){await refreshReview();$('layout-edit-state').textContent=`배치 수정 완료 · 새 버전 ${job.result_revision}. 아래 CSS 수정 결과 보기에서 확인하세요. 다음 단계에서 최종 독립검증을 실행합니다.`;}return;}}throw new Error('작업 상태를 다시 확인하세요. 자동 재호출하지 않습니다.');});
+ $('confirm-layout').disabled=!editRevision||!detail.flow.steps[1].can_enter;
+ $('confirm-layout').onclick=()=>busy($('confirm-layout'),async()=>{const result=await api(base+'/layout-check',{revision:editRevision,expected_sha256:detail.current_review.sha256});await refreshReview();$('layout-edit-state').textContent=result.accepted?'배치 확인 완료 · 다음 단계에서 독립검증을 실행하세요.':'배치 확인 필요 · '+(result.audit.pages||[]).filter(p=>p.issues?.length).map(p=>'원문 '+p.page+'쪽: '+p.issues.join(', ')).join(' / ')+' · CSS·배치 다듬기로 수정하세요.';});
+ $('edit-layout').onclick=()=>busy($('edit-layout'),async()=>{const docId=activeDoc.id;await api(base+'/layout-edit',{revision:editRevision,notes:$('layout-notes').value});$('layout-edit-state').textContent='CSS·배치 다듬기 접수 · 기존 보고서를 유지하며 실행 중입니다.';while(true){await new Promise(r=>setTimeout(r,1000));const job=await api(base+'/layout-edit');if(job.state==='failed'){$('layout-edit-state').textContent=job.reason;throw new Error(job.reason);}if(job.state==='finished'){if(activeDoc?.id===docId){await refreshReview();$('layout-edit-state').textContent=`배치 수정 완료 · 새 버전 ${job.result_revision}. 아래 CSS 수정 결과 보기에서 확인하세요. 다음 단계에서 독립검증을 한 번 실행합니다.`;}return;}}throw new Error('작업 상태를 다시 확인하세요. 자동 재호출하지 않습니다.');});
  const storedRevision=reports?.stored_revisions?.[0];$('stored-review').hidden=!storedRevision;
  if(storedRevision){$('stored-review').href=base+`/stored-review.zip?revision=${storedRevision}`;$('stored-review').textContent=`진단용 저장 HTML·응답 기록 (.zip) · 저장 이력 ${storedRevision} · 직원용 보고서 아님`;}else $('stored-review').removeAttribute('href');
  $('html-failure').textContent=[reports?.current_failure?`현재 생성 실패: ${reports.current_failure.reason}`:'',...(reports?.invalid||[]).map(x=>`리비전 ${x.revision}: ${x.reason}`)].filter(Boolean).join(' · ');
@@ -267,7 +269,7 @@ function renderReview(){
  }
  mountFlow();
  $('analysis-panel').hidden=true;
- $('approve-document').disabled=state.approved||state.stages.filter(s=>s.id!=='approval').some(s=>!s.passed);
+ $('approve-document').disabled=state.approved||!detail.flow.steps[4].can_enter||!!state.qualification?.blocked;
 }
 function renderVerificationGuide(info,available=false){
  $('verification-start-rule').textContent=info?(info.can_execute?'실행 선행 조건: 저장 보고서 확인됨. 실행 직전에 무료 비용 계산·API 설정·1회 한도를 확인하며, 이 과정에서 차단될 수 있습니다.':'실행 불가: '+info.execution_blocked_reason):available?'저장 보고서는 있으나 현재 서버에서 새 실행/PASS 진단 정보를 제공하지 않았습니다. 최신 서버로 재시작 후 확인하세요.':'실행하려면 정상적으로 열 수 있는 저장 보고서가 있어야 합니다.';

@@ -49,7 +49,7 @@ def main():
     with page.context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
     analysis=opened.value;analysis.wait_for_load_state();assert '시험 시간을 확정해 주세요.' in analysis.locator('body').inner_text();assert '검수 기준을 확정하기 위해 필요합니다' in analysis.locator('body').inner_text();assert '주요 사양' in analysis.locator('body').inner_text();assert '120 mm' in analysis.locator('body').inner_text();assert analysis.locator('pre').count()==0;assert analysis.locator('body').evaluate('(e)=>getComputedStyle(e).maxWidth')=='1000px'
     analysis.screenshot(path=str(ROOT/'docs/evidence/review-analysis.png'),full_page=True)
-    page.locator('#flow-panel-4').screenshot(path=str(ROOT/'docs/evidence/review-result-buttons.png'))
+    page.locator('#flow-panel-3').screenshot(path=str(ROOT/'docs/evidence/review-result-buttons.png'))
     assert len(calls)==2;assert w.processing.get(doc,'report.raw.html')==raw and w.processing.get(doc,'report.html')==final
     with w.workflow.connect() as db:
      assert before=={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in before}
@@ -66,7 +66,7 @@ def main():
     assert 'revision=2' in page.locator('#report-preview').get_attribute('src')
     assert not page.locator('#advanced-targets').evaluate('(e)=>e.open')
     with w.workflow.connect() as db:before_retry={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in before}
-    page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.wait_for_function("() => document.querySelector('#message').textContent==='처리를 완료했습니다.'")
+    page.get_by_role('button',name='독립 재검증 (선택·유료)',exact=True).click();page.wait_for_function("() => document.querySelector('#message').textContent==='처리를 완료했습니다.'")
     assert len(calls)==3 and w.status('fixture',doc)['revision']==3
     with w.workflow.connect() as db:assert before_retry=={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in before_retry}
     page.frame_locator('#report-preview').locator('h1').wait_for()

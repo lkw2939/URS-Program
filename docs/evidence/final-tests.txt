@@ -2,6 +2,6 @@ foundation PASS (22 tests)
 employee-original PASS (41 tests)
 pdf-source PASS (4 tests)
 technical-meaning-guards PASS (67 tests)
-document-pipeline PASS (152 tests)
-Ran 286 tests
+document-pipeline PASS (159 tests)
+Ran 293 tests
 OK

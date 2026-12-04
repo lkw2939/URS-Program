@@ -16,7 +16,7 @@
   const result=state.reviews[stage];if(result.failure||result.older_attempt)throw new Error((result.failure||'최근 실행 결과를 저장하지 못했습니다.')+' 이전 결과는 보존했습니다.');if(!result.available)throw new Error(result.failure||'저장된 결과가 없습니다. 실패 기록을 확인하세요.');
   onComplete?.({url:base+'/target-result.html?target='+encodeURIComponent(accepted.target)+'&stage='+stage+'&attempt='+result.attempt,state,stage});
  }
- const workflowUrl=(document,step)=>step===3?'/documents/'+encodeURIComponent(document)+'/css':'/?document='+encodeURIComponent(document)+'&step='+step;
+ const workflowUrl=(document,step)=>step===2?'/documents/'+encodeURIComponent(document)+'/css':'/?document='+encodeURIComponent(document)+'&step='+step;
  window.URSReview={run,workflowUrl};
  const encoded=document.getElementById('review-data');if(!encoded)return;
  let data=JSON.parse(encoded.textContent);const base='/api/documents/'+data.document;const $=id=>document.getElementById(id);
@@ -48,14 +48,15 @@
   if($('remaining-reviews'))$('remaining-reviews').textContent='번역 확인 필요 '+(data.review_count-data.customer_count)+'건';
   if($('remaining-programs'))$('remaining-programs').textContent='프로그램 점검 '+data.program_count+'건';
   if($('applied-count'))$('applied-count').textContent='수정 '+(data.applied_count||0)+'건 · 수정 불필요 '+(data.no_change_count||0)+'건';
-  $('reverify').disabled=!verify?.can_run;$('analyze-current').disabled=!analyze?.can_run||!data.flow?.steps[4].can_enter;
-  $('analysis-wait').textContent=!data.flow?.steps[4].can_enter?'CSS와 최종 검증 후 실행할 수 있습니다.':analyze?.can_run?'기술분석을 실행할 수 있습니다.':analyze?.blocked_reason||'최종 검증 후 실행할 수 있습니다.';
+  $('reverify').disabled=!verify?.can_run;$('analyze-current').disabled=!analyze?.can_run||!data.flow?.steps[3].can_enter;
+  $('analysis-wait').textContent=!data.flow?.steps[3].can_enter?'CSS 후 독립검증 항목 처리가 끝나면 실행할 수 있습니다.':analyze?.can_run?'기술분석을 실행할 수 있습니다.':analyze?.blocked_reason||'독립검증 항목 처리 후 실행할 수 있습니다.';
   if(current){$('corrected-report').hidden=false;$('corrected-report').href=base+'/report.html?revision='+current.revision;$('corrected-report').textContent=current.revision!==data.revision?'수정된 보고서 보기':'보고서 보기';}
   if(!data.current_matches&&!$('historical-note')){const note=el('p','이전 검증 결과입니다.');note.id='historical-note';note.className='notice';document.querySelector('header').after(note);}
   if(!data.current_matches&&$('verified-report'))$('verified-report').textContent='이전 보고서 보기 · 버전 '+data.revision;
-  const steps=data.flow?.steps||[];let next=steps[2]?.passed?(steps[3]?.passed?4:3):2;const titles={2:'CSS로 이동 →',3:'최종 검증으로 이동 →',4:'기술분석으로 이동 →'};
+  if($('review-completion'))$('review-completion').textContent=data.flow?.review_completion?.complete?data.flow.review_completion.reason+(data.flow.review_completion.reverification_recommended?' · 수치·단위·조건 변경은 재검증을 권합니다.':''):'';
+  const steps=data.flow?.steps||[];let next=steps[1]?.passed?3:1;const titles={1:'CSS로 이동 →',3:'기술분석으로 이동 →'};
   const pending=data.issues.filter(i=>!i.applied&&!i.no_change&&!applied.has(i.id)&&!i.customer_confirmation&&(i.kind==='error'||i.kind==='review'||i.text_integrity));
-  const visuals=data.issues.filter(i=>!i.applied&&i.kind==='program'&&!i.text_integrity);if(visuals.length&&steps[2]?.passed&&!steps[3]?.passed)next=2;
+  if(!pending.length&&!data.flow?.review_completion?.complete&&data.issues.some(i=>i.kind==='program'&&!i.text_integrity||i.kind==='layout'))next=1;
   const historical=!data.can_edit;
   const eligible=historical||!!steps[next]?.can_enter&&!pending.length;const reason=pending.length?'남은 '+pending.length+'개 항목을 수정하거나 수정 불필요로 저장하세요.':eligible?'이 단계의 문구 수정이 끝났습니다. 다음 단계로 이동하세요.':steps.find((s,i)=>i<next&&!s.passed)?.reason||'남은 수정 항목과 실행 상태를 확인하세요.';
   if($('work-title'))$('work-title').textContent=historical?'이전 검증 결과':pending.length?'남은 확인 '+pending.length+'개':eligible?(data.no_change_count?'검토를 마쳤습니다':'모두 고쳤습니다'):'확인이 필요합니다';
@@ -63,7 +64,9 @@
   for(const id of ['next-stage','next-stage-bottom'])if($(id)){const button=$(id);button.textContent=historical?'현재 보고서 작업으로 돌아가기 →':eligible?titles[next]:pending.length?'남은 '+pending.length+'개 처리 후 다음 →':'먼저 실행 상태를 확인하세요';button.disabled=!eligible;button.onclick=()=>{location.href=workflowUrl(data.document,historical?((data.flow?.frontier??0)+1):next+1);};}
   for(const id of ['next-stage-reason','next-stage-reason-bottom'])if($(id))$(id).textContent=historical||eligible||pending.length?'':reason;
   if($('next-action-summary'))$('next-action-summary').textContent='다음에 할 일 · '+(eligible?titles[next].replace(' →','')+' 버튼을 누르세요.':reason);
-  if(!data.current_matches&&$('verification-verdict'))$('verification-verdict').textContent='수정 전 보고서 버전 '+data.revision+'의 판정: '+data.status+'. 현재 수정본의 새 판정이 아닙니다. CSS 후 최종 독립검증이 필요합니다.';
+  if($('reverify'))$('reverify').textContent='독립 재검증 (선택·유료)';
+  if($('analysis-wait')&&data.flow?.review_completion?.reverification_recommended)$('analysis-wait').textContent+=' 수치·단위·조건 변경은 재검증을 권합니다. 자동 실행하지 않습니다.';
+  if(!data.current_matches&&$('verification-verdict'))$('verification-verdict').textContent='수정 전 보고서 버전 '+data.revision+'의 AI 판정: '+data.model_status+'. '+(data.flow?.review_completion?.reason||'직원 처리 상태를 확인하세요.');
  }
  async function refresh(){data=await api(base+'/review-result-data?target='+encodeURIComponent(data.target)+'&attempt='+data.attempt);update();}
  if(location.protocol==='file:'){for(const b of document.querySelectorAll('button'))b.disabled=true;message('내려받은 HTML은 읽기 전용입니다. 수정·재검증은 로그인한 URS 웹 화면에서 진행하세요.');return;}

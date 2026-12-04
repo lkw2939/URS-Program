@@ -7,8 +7,17 @@ def continuation(workspace,owner,document,current_revision,source_revision,targe
         if revision in visited or len(visited)>=100:return False,{}
         visited.add(revision)
         with workspace.workflow.connect() as db:
-            rows={r['kind']:bytes(r['payload']) for r in db.execute("SELECT kind,payload FROM artifacts WHERE document=? AND revision=? AND kind IN ('report-metadata','correction-patch')",(document,revision))}
-        if not all(k in rows for k in ('report-metadata','correction-patch')):return False,{}
+            rows={r['kind']:bytes(r['payload']) for r in db.execute("SELECT kind,payload FROM artifacts WHERE document=? AND revision=? AND kind IN ('report-metadata','correction-patch','layout-refinement')",(document,revision))}
+        if 'report-metadata' not in rows:return False,{}
+        meta=json.loads(rows['report-metadata']);parent=meta.get('parent_revision')
+        if meta.get('generation_kind')=='model_layout_edit':
+            if 'layout-refinement' not in rows or type(parent) is not int or parent>=revision:return False,{}
+            receipt=json.loads(rows['layout-refinement'])
+            before=workspace.report_html(owner,document,revision=parent);after=workspace.report_html(owner,document,revision=revision)
+            from urs.css_only import unchanged_outside_styles
+            if not receipt.get('accepted') or receipt.get('parent_revision')!=parent or receipt.get('parent_sha256')!=hashlib.sha256(before).hexdigest() or receipt.get('final_sha256')!=hashlib.sha256(after).hexdigest() or not unchanged_outside_styles(before.decode(),after.decode()):return False,{}
+            revision=parent;continue
+        if 'correction-patch' not in rows:return False,{}
         meta=json.loads(rows['report-metadata']);receipt=json.loads(rows['correction-patch']);parent=meta.get('parent_revision')
         if meta.get('generation_kind')!='employee_selected_correction' or type(parent) is not int or parent>=revision:return False,{}
         if hashlib.sha256(rows['correction-patch']).hexdigest()!=meta.get('correction_patch_sha256'):return False,{}

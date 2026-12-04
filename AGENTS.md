@@ -26,3 +26,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Before new implementation, review the whole checklist and current evidence hashes, and report the complete/pending/API-deferred overview to the user first. Backup files contain private customer data/authentication hashes: keep them operator-only and exclude SQLite databases/journals from source archives even if outside .runtime.
 
 - UI delivery: provide screenshots directly in the conversation, not only local file links. Verify image files can be decoded. Distinguish local image rendering from confirmed visibility in the user client; do not mark client delivery PASS without evidence.
+
+## Accepted workflow: one independent verification after CSS
+
+- The employee path is report → CSS → one independent verification/corrections → technical analysis → employee approval (five screens). Do not restore a mandatory pre-CSS review plus a second final review.
+- Employee completion is distinct from AI PASS. Saving a correction or choosing no change must never rewrite the model's stored verdict. Keep re-verification optional and explicit; recommend it for changed numbers, units, model codes or obligation/condition meaning. Never auto-run a paid call.
+- Free browser layout checks may block onward navigation for overflow/hidden photos, but preserve the employee's correction as a new version. CSS-only validated descendants can retain review context. Unrelated generations or later failed reviews cannot inherit an old completion.

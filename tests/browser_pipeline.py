@@ -70,12 +70,8 @@ def main():
                 assert '추출' not in page.locator('#workspace').inner_text()+page.locator('#review').inner_text()
                 assert page.locator('#checklist-steps li').count()==5
                 assert page.get_by_role('button',name='현재 리비전 최종 승인').is_disabled()
+                page.locator('#confirm-layout').click();page.wait_for_function("()=>document.querySelector('#layout-edit-state').textContent.includes('배치 확인 완료')")
                 for label,stage in [('독립 검증 실행','verify'),('기술 분석 실행','analyze')]:
-                    if stage=='analyze':
-                        provider.refine_report_html=lambda *a:a[4].replace('margin: 23px','margin: 25px')
-                        page.locator('#edit-layout').click();page.wait_for_function("()=>document.querySelector('#layout-edit-state').textContent.includes('새 버전 2')")
-                        page.get_by_role('button',name='독립 검증 비용 확인 (무료)',exact=True).click();page.wait_for_timeout(300)
-                        page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.wait_for_function("()=>[...document.querySelectorAll('#check-results .result')].some(e=>e.textContent.includes('독립 검증 · PASS · 화면의 현재 보고서 2'))")
                     with page.expect_response(lambda r:r.url.endswith('/cost-preview')) as response:
                         page.get_by_role('button',name=label.replace(' 실행',' 비용 확인 (무료)'),exact=True).focus();page.get_by_role('button',name=label.replace(' 실행',' 비용 확인 (무료)'),exact=True).press('Enter')
                     assert response.value.status==200 and response.value.json()['status']=='READY'
@@ -92,7 +88,7 @@ def main():
                         print('UI ERROR:',page.locator('#message').inner_text(),page.locator('#process-buttons').inner_text(),page.locator('#check-results').inner_text(),flush=True)
                         raise
                 assert workspace.report_settings('browser-fixture')['prompt']==PROMPT
-                assert [c[0] for c in provider.calls]==['report','independent_verify','independent_verify','technical_analysis']
+                assert [c[0] for c in provider.calls]==['report','independent_verify','technical_analysis']
                 doc=workspace.documents('browser-fixture',workspace.projects('browser-fixture')[0]['id'])[0]['id']
                 before=workspace.report_html('browser-fixture',doc)
                 metadata=workspace.artifact('browser-fixture',doc,'report-metadata')
@@ -113,7 +109,7 @@ def main():
                 page.wait_for_function("() => document.getElementById('ai-output-tokens').value==='32000'")
                 assert page.locator('#ai-model').input_value()=='fixture-terra'
                 assert page.locator('#ai-effort').input_value()=='xhigh'
-                assert len(provider.calls)==4,'Reload must never regenerate reports'
+                assert len(provider.calls)==3,'Reload must never regenerate reports'
                 assert workspace.report_html('browser-fixture',doc)==before
                 assert not errors,errors
                 browser.close()

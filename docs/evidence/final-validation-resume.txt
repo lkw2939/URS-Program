@@ -1,10 +1,37 @@
 [
   {
-    "reason": "The regression now distinguishes two translation fields from the additional employee no-change reason field. Production source unchanged after full validation began.",
-    "reused_successful_runners": 9,
-    "rerun_start": "staff-report-browser",
+    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
+    "reused_successful_runners": 1,
+    "rerun_start": "chromium",
     "changed_tests_only": [
-      "tests/browser_staff_report_view.py"
+      "tests/browser_pipeline.py"
+    ],
+    "all_current_production_source_hashes_unchanged": true
+  },
+  {
+    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
+    "reused_successful_runners": 1,
+    "rerun_start": "chromium",
+    "changed_tests_only": [
+      "tests/browser_pipeline.py"
+    ],
+    "all_current_production_source_hashes_unchanged": true
+  },
+  {
+    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
+    "reused_successful_runners": 4,
+    "rerun_start": "correction-browser",
+    "changed_tests_only": [
+      "tests/browser_correction_flow.py"
+    ],
+    "all_current_production_source_hashes_unchanged": true
+  },
+  {
+    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
+    "reused_successful_runners": 11,
+    "rerun_start": "layout-editor-browser",
+    "changed_tests_only": [
+      "tests/browser_layout_edit.py"
     ],
     "all_current_production_source_hashes_unchanged": true
   }

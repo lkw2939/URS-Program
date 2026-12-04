@@ -211,6 +211,8 @@ class Workspace:
         except (Blocked,SettingsError) as exc:
             state['qualification']={'blocked':str(exc)}
         state['report_readability']=self.report_availability(owner,document)['state']
+        from urs.review_state import approval_valid
+        if not state['qualification'].get('blocked') and approval_valid(self,owner,document,state['revision']):state['approved']=True
         return state
 
     def run(self, owner, document, stage):
@@ -320,12 +322,25 @@ class Workspace:
         from urs.evaluation import require
         from urs.ai_settings import effective
         require(self.workflow,effective(self.workflow,document=document)['model'])
-        self._check_verification_version(document)
+        from urs.flow import enter
+        enter(self,owner,document,4,revision)
+        from urs.review_state import assessment
+        checked=assessment(self,owner,document,revision)
+        from urs.evaluation import fingerprint
+        from urs.ai_settings import signature
+        config=effective(self.workflow,document=document)
+        with self.workflow.connect() as db:
+            source=db.execute('SELECT evidence FROM target_reviews WHERE id=?',(checked['source']['attempt'],)).fetchone()
+            analysis=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(f'displayed:{document}:{revision}',)).fetchone()
+        evidence=json.loads(source['evidence'])
+        if evidence.get('pipeline_fingerprint')!=fingerprint() or evidence.get('ai_settings_signature')!=signature(config):raise Blocked('코드 또는 모델 변경 후 의미 검증을 다시 실행해야 합니다.')
         self.processing.checked_html(document,revision)
-        bindings=self.processing.get(document,'image-bindings',revision)
-        if bindings['unresolved']:raise Blocked('미연결 그림 자리를 검토해야 합니다.')
-        self.workflow.review(document,'approval','employee-review-v2',revision,owner,note)
-        self.workflow.approve(document,revision,owner)
+        if self.processing.get(document,'image-bindings',revision)['unresolved']:raise Blocked('미연결 그림 자리를 검토해야 합니다.')
+        record={'owner':owner,'note':note,'sha256':hashlib.sha256(self.report_html(owner,document,revision=revision)).hexdigest(),'analysis_attempt':analysis['id'],'review_basis':checked,'ai_pass':checked['status']=='AI_PASS','pipeline_fingerprint':fingerprint(),'ai_settings_signature':signature(config)}
+        with self.workflow.connect() as db:
+            if self.workflow._job(db,document)['revision']!=revision:raise Blocked('보고서가 변경됐습니다.')
+            db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(document,revision,'employee-approval:'+secrets.token_hex(16),json.dumps(record,ensure_ascii=False).encode()))
+            self.workflow._event(db,document,revision,'employee_approved',record)
         return self.status(owner,document)
 
     def export(self, owner, document, kind, final=False):
@@ -352,11 +367,11 @@ class Workspace:
         from datetime import datetime,timezone,timedelta
         from urs.audit import envelope
         from urs.usage_audit import ledger
+        snapshot=self.status(owner,document)
         with self.workflow.connect() as db:
             row=db.execute('SELECT d.* FROM documents d JOIN projects p ON p.id=d.project WHERE d.id=? AND p.owner=?',(document,owner)).fetchone()
             if row is None:raise AccessDenied('문서에 접근할 수 없습니다.')
             if hashlib.sha256(row['original']).hexdigest()!=row['sha256']:raise ValueError('원본 무결성 검사에 실패했습니다.')
-            snapshot=self.workflow._snapshot(db,document)
             results=[dict(r) for r in db.execute('SELECT * FROM results WHERE job=? ORDER BY revision,stage,check_id',(document,))]
             verification_history=[{'revision':r['revision'],'verification':json.loads(r['payload'])} for r in db.execute("SELECT revision,payload FROM artifacts WHERE document=? AND kind='verification' ORDER BY revision",(document,))]
             artifacts=[{'revision':r['revision'],'kind':r['kind'],'sha256':hashlib.sha256(r['payload']).hexdigest()} for r in db.execute('SELECT revision,kind,payload FROM artifacts WHERE document=? ORDER BY revision,kind',(document,))]

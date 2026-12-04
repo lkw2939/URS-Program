@@ -21,6 +21,8 @@ def main():
   with w.workflow.connect() as db:
    for state,amount in [('failed',3),('failed',2),('failed',1.562085),('completed',2.445695)]:db.execute('INSERT INTO ai_usage(document,task,model,reserved,state) VALUES(?,?,?,?,?)',(doc,'old','old-model',amount,state))
    before=[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
+  from urs.review_state import check_layout
+  check_layout(w,'fixture',doc,1,__import__('hashlib').sha256(w.report_html('fixture',doc,revision=1)).hexdigest())
   raw=w.processing.get(doc,'report.raw.html');final=w.processing.get(doc,'report.html');server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
   try:
    with patch('urllib.request.urlopen',side_effect=network),sync_playwright() as p:

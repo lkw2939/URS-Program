@@ -5,6 +5,7 @@ test_contract_requires_plain_img_and_overrides_legacy_pdf_selection_prompt (test
 test_failed_attempt_keeps_previous_visible_final_as_review_input (test_layout_flow.LayoutFlowTests.test_failed_attempt_keeps_previous_visible_final_as_review_input) ... ok
 test_file_picker_pdfjs_and_non_img_slots_are_rejected (test_layout_flow.LayoutFlowTests.test_file_picker_pdfjs_and_non_img_slots_are_rejected) ... ok
 test_forced_scale_and_model_unfit_pages_are_flagged (test_layout_flow.LayoutFlowTests.test_forced_scale_and_model_unfit_pages_are_flagged) ... ok
+test_free_css_confirmation_does_not_relabel_an_earlier_review_as_post_css (test_layout_flow.LayoutFlowTests.test_free_css_confirmation_does_not_relabel_an_earlier_review_as_post_css) ... ok
 test_hidden_embedded_images_are_rejected (test_layout_flow.LayoutFlowTests.test_hidden_embedded_images_are_rejected) ... ok
 test_image_opacity_on_parent_and_outside_page_are_rejected (test_layout_flow.LayoutFlowTests.test_image_opacity_on_parent_and_outside_page_are_rejected) ... ok
 test_javascript_cannot_hide_and_then_reveal_images_to_pass_audit (test_layout_flow.LayoutFlowTests.test_javascript_cannot_hide_and_then_reveal_images_to_pass_audit) ... ok
@@ -14,6 +15,6 @@ test_print_rule_alone_is_not_a4_screen (test_layout_flow.LayoutFlowTests.test_pr
 test_wizard_requires_each_step_and_allows_back_without_mutation (test_layout_flow.LayoutFlowTests.test_wizard_requires_each_step_and_allows_back_without_mutation) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 32.265s
+Ran 15 tests in 34.641s
 
 OK

@@ -44,10 +44,11 @@ def apply(workspace,owner,document,ident):
         if hashlib.sha256(parent).hexdigest()!=plan['parent_sha']:raise Blocked('부모 보고서 무결성 검사 실패')
         with workspace.workflow.connect() as db:items={r['kind']:bytes(r['payload']) for r in db.execute('SELECT kind,payload FROM artifacts WHERE document=? AND revision=?',(document,plan['parent_revision']))}
         metadata=json.loads(items['report-metadata']);quality={'status':'UNVERIFIED','reason':'기존 보고서의 배치 상태를 유지합니다. 수정은 선택한 본문에만 적용했습니다.','pages':[]}
-        if metadata.get('layout_contract') and metadata.get('layout_status')=='PASS':
+        if metadata.get('layout_contract'):
             from urs.layout_audit import inspect
             quality=inspect(final.decode(),workspace.original(owner,document)['pages'])
-            if quality['status']!='PASS':raise Blocked('수정문 적용 후 페이지 넘침 또는 사진 표시 확인이 필요합니다. 기존 보고서는 유지했습니다. 문장/배치를 검토하세요.')
+            from urs.css_only import layout_policy
+            quality=layout_policy(quality)
         receipt={'parent_revision':plan['parent_revision'],'parent_sha256':plan['parent_sha'],'source_attempt':plan['attempt'],'source_target':plan['target'],'plan_id':ident,'patches':patches,'source_revision':state['revision'],'resolved_issue_ids':list(set(state['applied_issue_ids'])|{p['issue_id'] for p in patches if not p['issue_id'].startswith('manual:')})}
         receipt_bytes=json.dumps(receipt,ensure_ascii=False).encode()
         metadata.update(generation_kind='employee_selected_correction',parent_revision=plan['parent_revision'],raw_model_revision=metadata.get('raw_model_revision',plan['parent_revision']),final_sha256=hashlib.sha256(final).hexdigest(),correction_patch_sha256=hashlib.sha256(receipt_bytes).hexdigest())
@@ -62,10 +63,10 @@ def apply(workspace,owner,document,ident):
             for kind,value in new_items.items():db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(document,revision,kind,value))
             db.execute('UPDATE jobs SET revision=?,content=? WHERE id=?',(revision,json.dumps(content),document))
             workspace.workflow._record(db,document,'source',revision,'integrity',Status.PASS,{'source_sha256':metadata['source_sha256'],'reason':'기존 원본 PDF 보존'},'original-preserved','1')
-            workspace.workflow._record(db,document,'report',revision,'html-v1',Status.PASS,{'reason':'직원이 선택한 오류 수정 적용 · 독립 재검증 필요','parent_revision':plan['parent_revision'],'source_attempt':plan['attempt'],'outputs':{k:hashlib.sha256(v).hexdigest() for k,v in new_items.items()},'only_selected_text_changed':True,'final_sha256':metadata['final_sha256']},'employee-selected-correction','1')
+            workspace.workflow._record(db,document,'report',revision,'html-v1',Status.PASS,{'reason':'직원이 선택한 오류 수정 저장 · AI 판정은 기존 기록으로 보존','parent_revision':plan['parent_revision'],'source_attempt':plan['attempt'],'outputs':{k:hashlib.sha256(v).hexdigest() for k,v in new_items.items()},'only_selected_text_changed':True,'final_sha256':metadata['final_sha256']},'employee-selected-correction','1')
             workspace.workflow._event(db,document,revision,'selected_corrections_applied',{'parent_revision':plan['parent_revision'],'attempt':plan['attempt'],'plan_id':ident,'issue_ids':[p['issue_id'] for p in patches]})
             db.execute('UPDATE correction_plans SET result_revision=? WHERE id=?',(revision,ident))
-        return {'revision':revision,'report_url':f'/api/documents/{document}/report.html?revision={revision}','needs_reverification':True}
+        return {'revision':revision,'report_url':f'/api/documents/{document}/report.html?revision={revision}','needs_reverification':False,'layout_status':quality['status'],'note':'직원 수정 저장 완료. 무료 배치 확인 후 기술분석으로 진행할 수 있습니다. AI 판정은 변경하지 않았습니다.'}
     finally:lock.release()
 
 

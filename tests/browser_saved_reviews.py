@@ -20,6 +20,8 @@ def main():
  with tempfile.TemporaryDirectory() as tmp,patch.dict('os.environ',env,clear=True),patch('urllib.request.urlopen',side_effect=AssertionError('Paid API forbidden')),patch('urs.costing.count_input_tokens',return_value=12000):
   path=Path(tmp)/'fixture.sqlite';w=Workspace(path);w.add_user('fixture','fixture-password-123');project=w.create_project('fixture','저장·간편 수정 시험');doc=w.upload('fixture',project,'모의 저장 시험.pdf',visual_pdf());w.save_report_settings('fixture',PROMPT)
   raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1').replace('</section>','<p>'+BEFORE+'</p></section>');provider=ReportAI(raw);w.processing.provider=provider;w.run('fixture',doc,'report');original=w.report_html('fixture',doc,revision=1)
+  from urs.review_state import check_layout
+  check_layout(w,'fixture',doc,1,hashlib.sha256(original).hexdigest())
   answers=[]
   def review(*args,**kwargs):answers.append(args);return {'status':'FAIL','issues':[{'page':1,'severity':'오류','issue_type':'translation','title_ko':'권장 사항을 의무로 번역했습니다.','before':BEFORE,'after':AFTER,'reason':'원문은 시험을 권장하지만 현재 번역은 의무로 표현합니다.','source_en':'The customer should perform the test.'}]}
   provider.review_pdf=review;server,thread,base=start(w)
@@ -28,7 +30,7 @@ def main():
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);context=browser.new_context(viewport={'width':1280,'height':1000});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     def login(url):
      page.goto(url);page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible')
-    login(base);page.goto(base+f'/?document={doc}&step=2');page.wait_for_function("()=>document.querySelector('#review').dataset.currentStep==='2'&&document.querySelector('#review').getAttribute('aria-busy')==='false'")
+    login(base);page.goto(base+f'/?document={doc}&step=3');page.wait_for_function("()=>document.querySelector('#review').dataset.currentStep==='3'&&document.querySelector('#review').getAttribute('aria-busy')==='false'")
     page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.locator('#confirm-review-run').wait_for();page.locator('#confirm-review-run').click();page.wait_for_function("()=>document.querySelector('#message').textContent==='처리를 완료했습니다.'");assert len(answers)==1
     page.wait_for_function("()=>document.querySelector('#saved-reviews-link').textContent.includes('1건')")
     receipt=targets.overview(w,'fixture',doc,f'displayed:{doc}:1')['reviews']['verify'];assert receipt['saved'] and receipt['saved_sha256']
@@ -48,7 +50,7 @@ def main():
     key=record['key'];history.close();result.close();stop(server,thread);w=Workspace(path);w.processing.provider=provider;server,thread,base=start(w);context.clear_cookies();login(base)
     # A later failed review has no result to archive; the earlier completed result stays accessible.
     with patch.object(provider,'review_pdf',side_effect=AIError('모의 재검증 실패')):targets.run(w,'fixture',doc,f'displayed:{doc}:2','verify')
-    page.goto(base+f'/?document={doc}&step=2');page.wait_for_function("()=>document.querySelector('#review').getAttribute('aria-busy')==='false'");assert '1건' in page.locator('#saved-reviews-link').inner_text()
+    page.goto(base+f'/?document={doc}&step=3');page.wait_for_function("()=>document.querySelector('#review').getAttribute('aria-busy')==='false'");assert '1건' in page.locator('#saved-reviews-link').inner_text()
     with page.context.expect_page() as opened:page.locator('#saved-reviews-link').click()
     history=opened.value;history.wait_for_load_state();history.screenshot(path=str(ROOT/'docs/evidence/saved-review-history.png'),full_page=True)
     with history.expect_download() as downloaded:history.get_by_role('link',name='HTML 내려받기',exact=True).click()

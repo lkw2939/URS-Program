@@ -38,6 +38,8 @@ def main():
   raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1').replace('</section>','<p>'+BEFORE+'</p></section>');raw=raw.replace('</body>',''.join('<section data-urs-page="'+str(n)+'"><p>원문 '+str(n)+'쪽 모의 본문</p></section>' for n in range(2,17))+'</body>');provider=ReportAI(raw);w.processing.provider=provider;w.run('fixture',doc,'report');old=w.report_html('fixture',doc,revision=1)
   with patch.object(provider,'report_html',side_effect=AIError('기존 실패 시도 보존')):w.run('fixture',doc,'report')
   w.processing.provider=None;w.save_ai_settings('fixture',{'model':'fixture-model','effort':'high','max_output_tokens':16000})
+  from urs.review_state import check_layout
+  check_layout(w,'fixture',doc,1,__import__('hashlib').sha256(w.report_html('fixture',doc,revision=1)).hexdigest())
   with w.workflow.connect() as db:old_artifacts=[tuple(r) for r in db.execute('SELECT * FROM artifacts')]
   server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
   try:
@@ -66,10 +68,10 @@ def main():
     with page.context.expect_page() as opened:result.locator('#corrected-report').click()
     report=opened.value;report.wait_for_load_state();assert TYPED_AFTER in report.locator('body').inner_text() and BEFORE not in report.locator('body').inner_text();assert report.locator('img').count()==3;report.wait_for_function('() => [...document.images].every(i=>i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().width>0&&i.getBoundingClientRect().height>0&&getComputedStyle(i).display!=="none"&&getComputedStyle(i).visibility==="visible")');report.screenshot(path=str(ROOT/'docs/evidence/correction-report-images.png'));report.close()
     result.locator('#next-actions').screenshot(path=str(ROOT/'docs/evidence/correction-result-applied.png'))
-    result.locator('#other-review-actions').evaluate('(e)=>e.open=true');result.locator('#reverify').click();result.locator('#confirm-review-run').wait_for();assert len(calls)==3;result.locator('#confirm-review-run').click();result.locator('#new-result').wait_for(state='visible');assert result.locator('#analyze-current').is_disabled()
+    result.locator('#other-review-actions').evaluate('(e)=>e.open=true');result.locator('#reverify').click();result.locator('#confirm-review-run').wait_for();assert len(calls)==3;result.locator('#confirm-review-run').click();result.locator('#new-result').wait_for(state='visible');assert result.locator('#analyze-current').is_enabled()
     assert len(calls)==4,(len(calls),[c[0] for c in calls]);assert TYPED_AFTER in calls[-1][1]['input'][0]['content'][2]['text'];assert base64.b64decode(calls[-1][1]['input'][0]['content'][0]['file_data'].split(',')[1])==pdf
     result.locator('#new-result').click();result.wait_for_load_state();assert '보고서 버전 3' in result.locator('header').inner_text();assert '오류 0건' in result.locator('.summary').text_content();result.screenshot(path=str(ROOT/'docs/evidence/correction-result-reverified.png'),full_page=True)
     with w.workflow.connect() as db:assert old_artifacts==[tuple(r) for r in db.execute('SELECT * FROM artifacts WHERE revision<=2')]
-    assert not errors,errors;b.close();print('PASS: real logged-in buttons, no separate mandatory cost button; exact PDF + prepared final HTML + PNG image inputs recorded at request boundary; Korean result cards -> unsaved draft -> one save -> selected error applied to new version3 preserving versions1/2 -> corrected report opens -> integrated-cost recheck(mock) uses version3 -> new result; technical analysis remains locked until CSS/final verification in the workflow; uncertain/layout items untouched; paid API calls=0.')
+    assert not errors,errors;b.close();print('PASS: real logged-in buttons, no separate mandatory cost button; exact PDF + prepared final HTML + PNG image inputs recorded at request boundary; Korean result cards -> unsaved draft -> one save -> selected error applied to new version3 preserving versions1/2 -> corrected report opens -> integrated-cost recheck(mock) uses version3 -> new result; technical analysis unlocks after the post-CSS review items are handled; optional paid recheck remains available; uncertain/layout items untouched; paid API calls=0.')
   finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()
