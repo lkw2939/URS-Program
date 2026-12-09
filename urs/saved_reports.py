@@ -72,7 +72,7 @@ def inspect_document(db, document, current):
     for revision in revisions:
         try:
             _,info=read_final(db,document,revision)
-            if info['metadata'].get('layout_contract') and info['metadata'].get('layout_status')!='PASS' and info['metadata'].get('generation_kind')!='employee_selected_correction':raise Blocked('최종 HTML A4 배치 확인 필요. 이전 정상 보고서를 유지합니다.')
+            if info['metadata'].get('layout_contract') and info['metadata'].get('layout_status')!='PASS' and info['metadata'].get('generation_kind') not in ('employee_selected_correction','employee_free_edit'):raise Blocked('최종 HTML A4 배치 확인 필요. 이전 정상 보고서를 유지합니다.')
             info['pending_layout']=bool(info['metadata'].get('layout_contract') and info['metadata'].get('layout_status')!='PASS')
             available.append(info)
         except Blocked as exc:invalid.append({'revision':revision,'reason':str(exc)})

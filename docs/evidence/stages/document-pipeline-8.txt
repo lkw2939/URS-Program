@@ -1,12 +1,17 @@
-test_captions_and_normal_scripts_are_preserved (test_image_presentation.PresentationTests.test_captions_and_normal_scripts_are_preserved) ... ok
-test_generation_storage_integrity_and_tamper_detection (test_image_presentation.PresentationTests.test_generation_storage_integrity_and_tamper_detection) ... ok
-test_healthy_response_is_byte_exact (test_image_presentation.PresentationTests.test_healthy_response_is_byte_exact) ... ok
-test_legacy_cleanup_preserves_report_content_and_slots (test_image_presentation.PresentationTests.test_legacy_cleanup_preserves_report_content_and_slots) ... ok
-test_missing_end_is_not_manufactured (test_image_presentation.PresentationTests.test_missing_end_is_not_manufactured) ... ok
-test_picker_container_with_report_table_is_not_deleted (test_image_presentation.PresentationTests.test_picker_container_with_report_table_is_not_deleted) ... ok
-test_unknown_file_ui_or_prose_not_silently_removed (test_image_presentation.PresentationTests.test_unknown_file_ui_or_prose_not_silently_removed) ... ok
+test_copying_rendered_sentence_can_match_indentation_entities_and_inline_emphasis (test_report_edits.ReportEditMatchingTests.test_copying_rendered_sentence_can_match_indentation_entities_and_inline_emphasis) ... ok
+test_matching_never_fuzzes_units_numbers_or_crosses_table_cells (test_report_edits.ReportEditMatchingTests.test_matching_never_fuzzes_units_numbers_or_crosses_table_cells) ... ok
+test_explicit_new_review_and_approval_can_apply_to_the_edited_version (test_report_edits.ReportEditRevalidationTests.test_explicit_new_review_and_approval_can_apply_to_the_edited_version) ... ok
+test_attributes_script_and_css_are_not_candidates (test_report_edits.ReportEditsTests.test_attributes_script_and_css_are_not_candidates) ... ok
+test_blank_after_does_not_delete_but_explicit_deletion_does (test_report_edits.ReportEditsTests.test_blank_after_does_not_delete_but_explicit_deletion_does) ... ok
+test_explicit_all_changes_all_matches_and_is_idempotent (test_report_edits.ReportEditsTests.test_explicit_all_changes_all_matches_and_is_idempotent) ... ok
+test_find_is_read_only_and_lists_repeated_contexts_without_api (test_report_edits.ReportEditsTests.test_find_is_read_only_and_lists_repeated_contexts_without_api) ... ok
+test_inline_emphasis_entities_and_html_insertion_remain_text_only (test_report_edits.ReportEditsTests.test_inline_emphasis_entities_and_html_insertion_remain_text_only) ... ok
+test_layout_overflow_does_not_discard_employee_edit (test_report_edits.ReportEditsTests.test_layout_overflow_does_not_discard_employee_edit) ... ok
+test_prior_verification_analysis_and_approval_are_not_inherited (test_report_edits.ReportEditsTests.test_prior_verification_analysis_and_approval_are_not_inherited) ... ok
+test_save_one_occurrence_without_verification_preserves_every_old_row (test_report_edits.ReportEditsTests.test_save_one_occurrence_without_verification_preserves_every_old_row) ... ok
+test_stale_owner_missing_location_and_missing_context_reject_without_save (test_report_edits.ReportEditsTests.test_stale_owner_missing_location_and_missing_context_reject_without_save) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 6.854s
+Ran 12 tests in 34.357s
 
 OK

@@ -37,7 +37,7 @@ def customer_context(workspace,target):
                     seen.add(key);result.append({**item,'origin_target':current,'origin_attempt':row['id']})
         value=json.loads(meta['payload']) if meta else {}
         parent=value.get('parent_revision')
-        current=f'displayed:{document}:{parent}' if value.get('generation_kind') in ('model_layout_edit','employee_selected_correction') and type(parent) is int and parent>0 else None
+        current=f'displayed:{document}:{parent}' if value.get('generation_kind') in ('model_layout_edit','employee_selected_correction','employee_free_edit') and type(parent) is int and parent>0 else None
     return result
 
 def context_part(findings):

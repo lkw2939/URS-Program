@@ -16,6 +16,7 @@ function mountFlow(){
   const historyLink=element('a','실행 기록 보기');historyLink.id='flow-history-link';historyLink.target='_blank';historyLink.rel='noopener';root.querySelector('.intro').append(historyLink);
   const archive=element('a');archive.id='saved-reviews-link';archive.target='_blank';archive.rel='noopener';root.querySelector('.intro').append(archive);
   const link=element('a');link.id='flow-report-link';link.target='_blank';link.rel='noopener';root.querySelector('.intro').append(link);
+  const edit=element('button','문구 바꾸기');edit.id='edit-report-text';edit.type='button';const editState=element('p','','text-edit-state');editState.id='report-text-state';editState.setAttribute('role','status');root.querySelector('.intro').append(edit,editState);
  }
  const info=detail.flow;let index=flowScreens.get(activeDoc.id)??0;
  while(index>0&&!info.steps[index].can_enter)index--;flowScreens.set(activeDoc.id,index);
@@ -44,6 +45,19 @@ function mountFlow(){
  $('flow-back').disabled=index===0;$('flow-next').disabled=index===4||!info.steps[index].passed||!info.steps[index+1].can_enter;
  $('flow-state').textContent=info.steps[index].passed?'완료':info.steps[index].reason;$('flow-state').classList.toggle('passed',info.steps[index].passed);
  $('flow-report-link').hidden=!info.revision;if(info.revision){$('flow-report-link').href=`/api/documents/${activeDoc.id}/report.html?revision=${info.revision}`;$('flow-report-link').textContent=`사진 포함 보고서 열기 · 버전 ${info.revision}`;}
+ const editingDocument=activeDoc.id;
+ if($('report-text-state').dataset.document!==editingDocument){$('report-text-state').textContent='';$('report-text-state').dataset.document=editingDocument;}
+ $('edit-report-text').disabled=!info.revision;
+ $('edit-report-text').onclick=()=>window.URSReportText?window.URSReportText.open({document:editingDocument,onSaved:async saved=>{
+  if(activeDoc?.id!==editingDocument)return;const id=editingDocument;flowScreens.set(id,0);await refreshReview();if(activeDoc?.id!==id)return;
+  const current=detail.current_report;$('report-preview').src=`/api/documents/${id}/report.html?revision=${current.revision}`;$('html-result').hidden=false;
+  $('report-text-state').textContent=`저장 완료 · 새 버전 ${saved.revision}. 수정본은 바로 열람·다운로드할 수 있습니다. 검증·승인은 수정 전 이력으로 남습니다.`+(saved.layout_status&&saved.layout_status!=='PASS'?' 배치 확인이 필요합니다. 문구가 길어져 넘치는지 확인하세요.':'');
+  message('문구 수정 저장 완료 · 새 버전 '+saved.revision+' · OpenAI 호출 없음');
+ }}):message('문구 수정 화면을 불러오지 못했습니다. 서버를 업데이트·재시작하고 새로고침해 주세요.');
+ const modified=detail.current_report?.metadata?.employee_edit_unverified||detail.current_report?.metadata?.generation_kind==='employee_free_edit';
+ if(modified)$('report-text-state').textContent=detail.status.approved?'직원 문구 수정본 · 현재 버전 직원 승인 완료.':info.review_completion?.status==='AI_PASS'?'직원 문구 수정본 · 현재 버전 독립검증 통과.':info.review_completion?.complete?'직원 문구 수정본 · 직원 검토 완료 · AI 재검증 전.':'직원 문구 수정본 · 이전 검증·분석·승인은 수정 전 이력입니다. 열람·다운로드할 수 있습니다.';
+ if(modified&&detail.current_layout?.status!=='PASS')$('report-text-state').textContent+=' 배치 확인이 필요합니다.';
+ if(!modified)$('report-text-state').textContent='';
  const move=async step=>{const accepted=await api(`/api/documents/${activeDoc.id}/workflow-step`,{step,revision:info.revision});detail.flow=accepted;flowScreens.set(activeDoc.id,accepted.active);writeFlowLocation(accepted.active,'push');renderReview();$('flow-header').scrollIntoView({block:'start'});};
  const navigate=async target=>{root.inert=true;root.setAttribute('aria-busy','true');$('flow-back').disabled=true;$('flow-next').disabled=true;try{await move(target);}catch(error){message(error.message);}finally{mountFlow();root.inert=false;root.setAttribute('aria-busy','false');}};
  $('flow-back').onclick=()=>navigate(index-1);$('flow-next').onclick=()=>navigate(index+1);
@@ -256,7 +270,7 @@ function renderReview(){
   show();
   $('final-html').textContent=reports.state==='previous'?`이전 보고서 다운로드 · 버전 ${saved.revision} (새 결과 아님)`:'직원용 최종 보고서 다운로드 (.html)';
   $('final-html').href=view;$('raw-html').hidden=!saved.raw_available;
-  if(saved.raw_available)$('raw-html').textContent=saved.metadata?.generation_kind==='model_layout_edit'?'배치 수정에 보낸 HTML (이미지 연결 전 .html)':saved.metadata?.generation_kind==='employee_selected_correction'?'Terra 최초 응답 원문 (직원 수정 전·이미지 연결 전 .html)':(saved.metadata?.layout_refinement_accepted?'Terra 최초 응답 원문 (배치 다듬기 전 .html)':'Terra 응답 원문 다운로드 (이미지 연결 전 .html)');
+  if(saved.raw_available)$('raw-html').textContent=saved.metadata?.generation_kind==='model_layout_edit'?'배치 수정에 보낸 HTML (이미지 연결 전 .html)':saved.metadata?.generation_kind==='employee_free_edit'?'문구 수정 전 보존 HTML (이미지 연결 전 .html)':saved.metadata?.generation_kind==='employee_selected_correction'?'Terra 최초 응답 원문 (직원 수정 전·이미지 연결 전 .html)':(saved.metadata?.layout_refinement_accepted?'Terra 최초 응답 원문 (배치 다듬기 전 .html)':'Terra 응답 원문 다운로드 (이미지 연결 전 .html)');
   if(saved.raw_available)$('raw-html').href=base+`/report.raw.html?revision=${saved.revision}`;
   const meta=saved.metadata||{};
   const bindings=reports.state==='current'?detail['image-bindings']:null;

@@ -38,3 +38,11 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Technical analysis must independently examine the original URS dimensions, tolerances, ranges, units, conditions, interfaces, responsibility and ambiguities. Independent-verification handoff questions supplement that review; they are not its entire scope.
 - Explain in Korean what the source requires, what is unclear, why it matters to design/quotation/acceptance, the exact customer question, the needed answer/drawing/conditions, and what decision depends on the answer. Separate English evidence below. Never fabricate missing reasoning for historical results.
 - Technical result pages must link directly to the same report's employee-approval screen, subject to current-version/latest-attempt/server prerequisites. Entering that screen is not approval, and neither navigation nor opening a result may call a paid model.
+
+
+## Free editing of saved/final report text
+
+- Keep the visible “문구 바꾸기” button available for any integrity-verified stored report, including after approval, without requiring an independent-review finding. Use two fields, automatic location/inline preview and one “수정 저장” action.
+- Words repeated in the document need original page/context/occurrence selection; whole-document changes require explicit “모두 바꾸기”. Empty replacement never implies deletion.
+- Edit only body text, preserve HTML tags/CSS/image src, and append a new report version. Refresh view/download and give visible save feedback. Reject stale report hashes and deduplicate retries.
+- Free edits must never call OpenAI, count input tokens, reserve budget or start automatic revalidation/CSS work. Previous approvals/reviews remain historical; do not present them as current-version approval. New explicit revalidation/approval may subsequently apply to the edited version.

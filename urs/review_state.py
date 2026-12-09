@@ -13,7 +13,7 @@ def lineage(w,owner,doc,rev):
     while type(rev) is int and rev>0 and rev not in seen and len(seen)<100:
         seen.add(rev);yield rev
         meta=artifact(w,doc,rev,'report-metadata');parent=meta.get('parent_revision')
-        if meta.get('generation_kind') not in ('employee_selected_correction','model_layout_edit') or type(parent) is not int or parent>=rev:return
+        if meta.get('generation_kind') not in ('employee_selected_correction','model_layout_edit','employee_free_edit') or type(parent) is not int or parent>=rev:return
         # read_final validates receipts and reproduces the current artifact.
         try:w.report_html(owner,doc,revision=rev);w.report_html(owner,doc,revision=parent)
         except Blocked:return
@@ -68,6 +68,8 @@ def check_layout(w,owner,doc,revision,expected_sha256):
 def assessment(w,owner,doc,rev):
     quality=layout(w,owner,doc,rev)
     result={'complete':False,'status':'UNVERIFIED','reason':'CSS 확인 후 독립검증을 한 번 실행하세요.','source':None,'layout_ok':quality['ok'],'css_prepared':quality['prepared'],'pending':[],'reverification_recommended':False}
+    free_edit=any(artifact(w,doc,r,'report-metadata').get('generation_kind')=='employee_free_edit' for r in lineage(w,owner,doc,rev))
+    if free_edit:result.update(status='EMPLOYEE_EDITED',reason='직원 문구 수정본 · 열람·다운로드할 수 있습니다. 이전 검증·분석·승인은 수정 전 이력이며, 재검증은 선택·유료입니다.')
     from urs.correction_context import continuation,decisions
     from urs.review_results import issues
     from urs.review_policy import for_row
@@ -83,7 +85,7 @@ def assessment(w,owner,doc,rev):
             result['reason']='CSS 전에 실행한 검증 기록입니다. CSS 확인을 마친 보고서로 독립검증을 실행하세요.';return result
         valid,applied=continuation(w,owner,doc,rev,source,row['target'],row['id'])
         if not valid:
-            result['reason']='현재 보고서의 최근 검증과 수정 기록이 연결되지 않습니다. 최근 검증 결과에서 남은 항목을 확인하세요.'
+            if not free_edit:result['reason']='현재 보고서의 최근 검증과 수정 기록이 연결되지 않습니다. 최근 검증 결과에서 남은 항목을 확인하세요.'
             return result
         accepted=decisions(w,owner,doc,rev,row['target'],row['id'])
         entries=issues(json.loads(row['payload']),w.original(owner,doc)['pages'])

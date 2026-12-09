@@ -160,6 +160,35 @@ def _text_groups(text,ranges,page,single_page):
         nodes.append((start,end));groups[-1].append((start,end))
     return groups
 
+def locate_text(text,before,page,single_page=False,ranges=None,collapse_space=False):
+    """Exact visible-text matches, including entities and inline emphasis; never attributes."""
+    ranges=TextRanges(text).ranges if ranges is None else ranges
+    matches=[]
+    for nodes in _text_groups(text,ranges,page,single_page):
+        decoded='';spans=[]
+        for start,end in nodes:
+            value,mapping=decoded_map(text[start:end]);decoded+=value;spans.extend((start+a,start+b) for a,b in mapping)
+        if collapse_space:
+            before=re.sub(r'\s+',' ',before);letters=[];mapped=[]
+            for letter,span in zip(decoded,spans):
+                if letter.isspace():
+                    if letters and letters[-1]==' ':
+                        # Never absorb an intervening HTML tag into a text edit.
+                        if mapped[-1][1]==span[0]:mapped[-1]=(mapped[-1][0],span[1])
+                        continue
+                    letter=' '
+                letters.append(letter);mapped.append(span)
+            decoded=''.join(letters);spans=mapped
+        cursor=0
+        while True:
+            pos=decoded.find(before,cursor)
+            if pos<0:break
+            finish=pos+len(before)
+            if (pos==0 or spans[pos-1][1]<=spans[pos][0]) and (finish==len(spans) or spans[finish-1][1]<=spans[finish][0]):matches.append(spans[pos:finish])
+            cursor=pos+1
+    return matches
+
+
 def plan_changes(text,entries,changes,single_page=False,page_count=None,employee_save=False):
     if not isinstance(changes,list) or not 1<=len(changes)<=100:raise CorrectionInputError('수정할 항목을 선택하세요.')
     by_id={x['id']:x for x in entries};ranges=TextRanges(text).ranges;patches=[];seen=set()
@@ -178,18 +207,9 @@ def plan_changes(text,entries,changes,single_page=False,page_count=None,employee
         if not isinstance(before,str) or not before.strip() or len(before)>50000 or not isinstance(after,str) or len(after)>50000 or (not after.strip() and change.get('delete') is not True):raise CorrectionInputError('현재 문장과 수정문을 입력하세요. 삭제는 별도로 선택해야 합니다.')
         if change.get('delete') is True and after.strip():raise CorrectionInputError('이 문구만 삭제하려면 고칠 문장을 비워 주세요. 대체 문구와 삭제를 동시에 선택할 수 없습니다.')
         if before==after:raise CorrectionInputError('수정 전후가 같습니다.')
-        matches=[]
-        for nodes in _text_groups(text,ranges,page,single_page):
-            decoded='';spans=[]
-            for start,end in nodes:
-                value,mapping=decoded_map(text[start:end]);decoded+=value;spans.extend((start+a,start+b) for a,b in mapping)
-            cursor=0
-            while True:
-                pos=decoded.find(before,cursor)
-                if pos<0:break
-                finish=pos+len(before)
-                if (pos==0 or spans[pos-1][1]<=spans[pos][0]) and (finish==len(spans) or spans[finish-1][1]<=spans[finish][0]):matches.append(spans[pos:finish])
-                cursor=pos+1
+        collapse_space=change.get('collapse_space') is True
+        if collapse_space:before=re.sub(r'\s+',' ',before)
+        matches=locate_text(text,before,page,single_page,ranges,collapse_space)
         occurrence=change.get('occurrence')
         if occurrence is not None and (type(occurrence) is not int or not 1<=occurrence<=len(matches)):raise Blocked('반복 문구의 순번을 확인하세요.')
         if len(matches)!=1 and not (type(occurrence) is int and 1<=occurrence<=len(matches)):

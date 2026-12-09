@@ -1,8 +1,10 @@
-test_missing_html_end_is_never_manufactured (test_a4_pages.A4Tests.test_missing_html_end_is_never_manufactured) ... ok
-test_unsplittable_table_row_is_preserved_and_reported (test_a4_pages.A4Tests.test_unsplittable_table_row_is_preserved_and_reported) ... ok
-test_wrong_screen_size_hidden_image_and_long_content_are_saved_automatically (test_a4_pages.A4Tests.test_wrong_screen_size_hidden_image_and_long_content_are_saved_automatically) ... ok
+test_can_run_is_not_pass_and_customer_has_no_recording_ui (test_report_view.ReportViewTests.test_can_run_is_not_pass_and_customer_has_no_recording_ui) ... ok
+test_failed_latest_attempt_does_not_relabel_previous_findings (test_report_view.ReportViewTests.test_failed_latest_attempt_does_not_relabel_previous_findings) ... ok
+test_image_absence_unresolved_and_visible_data_are_separate (test_report_view.ReportViewTests.test_image_absence_unresolved_and_visible_data_are_separate) ... ok
+test_reading_never_changes_saved_report_or_verification (test_report_view.ReportViewTests.test_reading_never_changes_saved_report_or_verification) ... ok
+test_same_employee_file_identity_and_legacy_hidden_structure (test_report_view.ReportViewTests.test_same_employee_file_identity_and_legacy_hidden_structure) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 6.130s
+Ran 5 tests in 1.044s
 
 OK

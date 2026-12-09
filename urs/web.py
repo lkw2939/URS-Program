@@ -68,9 +68,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 path = urlparse(self.path).path
                 if not post and re.fullmatch(r'/documents/[a-fA-F0-9]{32}/css/?',path):
                     self.reply(200,(STATIC / 'index.html').read_bytes(),'text/html; charset=utf-8');return
-                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js'):
-                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js'}[path]
-                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript'}[path]
+                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/report-text-edit.js'):
+                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/report-text-edit.js':'report-text-edit.js'}[path]
+                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/report-text-edit.js':'text/javascript'}[path]
                     self.reply(200, (STATIC / file).read_bytes(), kind + '; charset=utf-8')
                     return
                 body = {}
@@ -170,6 +170,15 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.flow import state as flow_state
                             data['flow']=flow_state(workspace,owner,document)
                             self.reply(200, data)
+                        elif not post and action=='text-edit-context':
+                            from urs.report_edits import context
+                            self.reply(200,context(workspace,owner,document))
+                        elif post and action=='text-edit-find':
+                            from urs.report_edits import find
+                            self.reply(200,find(workspace,owner,document,body))
+                        elif post and action=='text-edit-save':
+                            from urs.report_edits import save
+                            self.reply(200,save(workspace,owner,document,body))
                         elif post and action=='workflow-step':
                             from urs.flow import enter
                             self.reply(200,enter(workspace,owner,document,body['step'],body.get('revision')))
