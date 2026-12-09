@@ -40,6 +40,7 @@ function mountFlow(){
  if(index===2&&info.initial_review){const r=info.initial_review;$('view-verification').disabled=false;$('view-verification').onclick=()=>window.open(`/api/documents/${activeDoc.id}/target-result.html?target=${encodeURIComponent(r.target)}&stage=verify&attempt=${r.attempt}`,'_blank','noopener');$('verification-result-note').textContent=`보고서 버전 ${r.revision}`;}
  if(index===2&&info.review_completion)$('verification-result-note').textContent=info.review_completion.reason;
  $('edit-layout').disabled=$('edit-layout').disabled||!info.steps[1].can_enter;
+ $('flow-next').textContent=index===3?'직원 승인으로 →':'다음 단계 →';
  $('flow-back').disabled=index===0;$('flow-next').disabled=index===4||!info.steps[index].passed||!info.steps[index+1].can_enter;
  $('flow-state').textContent=info.steps[index].passed?'완료':info.steps[index].reason;$('flow-state').classList.toggle('passed',info.steps[index].passed);
  $('flow-report-link').hidden=!info.revision;if(info.revision){$('flow-report-link').href=`/api/documents/${activeDoc.id}/report.html?revision=${info.revision}`;$('flow-report-link').textContent=`사진 포함 보고서 열기 · 버전 ${info.revision}`;}

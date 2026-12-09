@@ -119,17 +119,24 @@ def result_html(workspace,owner,document,stage,attempt=None,revision=None):
         '<p>판정: '+escape({'PASS':'통과','FAIL':'오류 발견','NEEDS_REVIEW':'확인 필요'}.get(row['status'],row['status']))+'</p>']
     if attempts and row['id']!=attempts[0]['id'] and attempts[0]['revision']==rev:parts.append('<p class="note">같은 리비전의 이전 실행 결과입니다. 최근 실행 상태: '+escape(attempts[0]['state'])+'</p>')
     parts.append('<details><summary>상세 정보</summary><p>입력: 해당 리비전의 원본 PDF와 '+input_label+'. A4 별도 수정본·변환 PDF를 검토한 결과가 아닙니다.</p><p>수정 전후는 제안이며 실제 적용된 수정이 아닙니다.</p><p>검토 HTML SHA-256: '+escape(evidence.get('input_html_sha256','미기록'))+'</p><p>원본 PDF SHA-256: '+escape(evidence.get('input_pdf_sha256','미기록'))+'</p></details>')
-    for key,title in [('issues','발견 사항 · 오류 및 확인 필요'),('sections','주요 사양 · 설비와 공정'),('conflicts','충돌하는 조건'),('questions','고객에게 확인할 질문')]:
-        if key not in body:continue
-        parts.append('<h2>'+title+'</h2>')
-        if not body[key]:parts.append('<p>기록된 항목이 없습니다.</p>')
-        for n,item in enumerate(body[key],1):
-            parts.append(f'<article><h3>항목 {n}</h3>'+readable(item))
-            parts.append('</article>')
+    extra_css=''
+    if stage=='analyze':
+        from urs.technical_analysis import contents,navigation,CSS
+        parts.append(contents(body,workspace.original(owner,document)['pages'],document))
+        parts.append(navigation(document,rev))
+        extra_css=CSS
+    else:
+        for key,title in [('issues','발견 사항 · 오류 및 확인 필요'),('sections','주요 사양 · 설비와 공정'),('conflicts','충돌하는 조건'),('questions','고객에게 확인할 질문')]:
+            if key not in body:continue
+            parts.append('<h2>'+title+'</h2>')
+            if not body[key]:parts.append('<p>기록된 항목이 없습니다.</p>')
+            for n,item in enumerate(body[key],1):
+                parts.append(f'<article><h3>항목 {n}</h3>'+readable(item))
+                parts.append('</article>')
     if attempts:
         parts.append('<details><summary>이전 결과</summary><ul>')
         for old in attempts:
             url=f'/api/documents/{document}/{"review-verification.html" if stage=="verify" else "review-analysis.html"}?attempt={old["id"]}'
             parts.append('<li>'+ (f'<a href="{escape(url)}">실행 {old["id"]}</a>' if old['payload'] else f'실행 {old["id"]}')+f' · 리비전 {old["revision"]} · '+escape(old['state'])+' · '+escape(json.loads(old['evidence']).get('reason',''))+'</li>')
         parts.append('</ul></details>')
-    return ('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+NAMES[stage]+' 결과</title><style>body{font:16px/1.75 sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#233747}h1,h2,h3{color:#17496f}article{border:1px solid #ccd7df;padding:16px;margin:14px 0}dt{font-weight:bold}dd{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}.note{color:#8a4b00}a{color:#175a93}'+READABLE_CSS+'</style><main class="readable-document">'+''.join(parts)+'</main>'+'</html>').encode()
+    return ('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+NAMES[stage]+' 결과</title><style>body{font:16px/1.75 sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#233747}h1,h2,h3{color:#17496f}article{border:1px solid #ccd7df;padding:16px;margin:14px 0}dt{font-weight:bold}dd{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}.note{color:#8a4b00}a{color:#175a93}'+READABLE_CSS+extra_css+'</style><main class="readable-document">'+''.join(parts)+'</main>'+'</html>').encode()

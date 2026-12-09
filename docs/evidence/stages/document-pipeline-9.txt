@@ -17,6 +17,6 @@ test_both_page_quotes_and_uploaded_pdf_links_are_visible_without_details (test_r
 test_missing_quotes_are_not_fabricated_and_unquoted_pages_are_identified (test_review_presentation.VisibleSourceTests.test_missing_quotes_are_not_fabricated_and_unquoted_pages_are_identified) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 0.033s
+Ran 17 tests in 0.038s
 
 OK

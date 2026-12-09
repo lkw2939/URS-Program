@@ -32,3 +32,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - The employee path is report → CSS → one independent verification/corrections → technical analysis → employee approval (five screens). Do not restore a mandatory pre-CSS review plus a second final review.
 - Employee completion is distinct from AI PASS. Saving a correction or choosing no change must never rewrite the model's stored verdict. Keep re-verification optional and explicit; recommend it for changed numbers, units, model codes or obligation/condition meaning. Never auto-run a paid call.
 - Free browser layout checks may block onward navigation for overflow/hidden photos, but preserve the employee's correction as a new version. CSS-only validated descendants can retain review context. Unrelated generations or later failed reviews cannot inherit an old completion.
+
+## Technical analysis: original URS and understandable reasoning
+
+- Technical analysis must independently examine the original URS dimensions, tolerances, ranges, units, conditions, interfaces, responsibility and ambiguities. Independent-verification handoff questions supplement that review; they are not its entire scope.
+- Explain in Korean what the source requires, what is unclear, why it matters to design/quotation/acceptance, the exact customer question, the needed answer/drawing/conditions, and what decision depends on the answer. Separate English evidence below. Never fabricate missing reasoning for historical results.
+- Technical result pages must link directly to the same report's employee-approval screen, subject to current-version/latest-attempt/server prerequisites. Entering that screen is not approval, and neither navigation nor opening a result may call a paid model.

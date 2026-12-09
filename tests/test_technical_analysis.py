@@ -1,0 +1,48 @@
+"""Technical source review and exact-context navigation, with zero real API calls."""
+import base64,copy,io,json,os,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from urs.ai import OpenAI,review_text
+from urs.workspace import Workspace
+from urs.technical_analysis import contents,navigation
+from urs.review_policy import analysis_body,decision
+
+class TechnicalAnalysisTests(unittest.TestCase):
+ def test_real_request_contains_source_pdf_and_source_led_depth_instructions(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   w=Workspace(Path(tmp)/'fixture.sqlite');ai=OpenAI(w.workflow,'fixture-only')
+   response={'status':'completed','usage':{'input_tokens':10,'output_tokens':10},'output':[{'content':[{'type':'output_text','text':json.dumps({'status':'PASS','issues':[],'questions':[],'sections':[],'conflicts':[]})}]}]}
+   env={'URS_OPENAI_API_KEY':'MOCK-ONLY','URS_OPENAI_MODEL':'fixture-model','URS_AI_BUDGET_USD':'10','URS_AI_INPUT_USD_PER_MILLION':'1','URS_AI_OUTPUT_USD_PER_MILLION':'5'}
+   html='<html><body><p>검토 사양 120 mm</p></body></html>'
+   with patch.dict(os.environ,env,clear=True),patch('urs.costing.count_input_tokens',return_value=100),patch('urllib.request.urlopen',return_value=io.BytesIO(json.dumps(response).encode())) as wire:
+    ai.review_pdf('technical_analysis',b'%PDF-source-fixture','fixture.pdf',html)
+   request=json.loads(wire.call_args.args[0].data);parts=request['input'][0]['content']
+   self.assertEqual(base64.b64decode(parts[0]['file_data'].split(',')[1]),b'%PDF-source-fixture')
+   self.assertIn('이관 질문이 없어도 원본의 모든 쪽',parts[1]['text'])
+   self.assertIn('내측/외측 치수',parts[1]['text']);self.assertIn('추정·추가 확인을 분리',parts[1]['text'])
+   self.assertIn('expected_answer_ko',parts[1]['text']);self.assertIn('decision_effect_ko',parts[1]['text']);self.assertEqual(parts[2]['text'],html)
+   self.assertEqual(request['max_output_tokens'],5000);self.assertIsNone(wire.call_args.kwargs['timeout'])
+ def test_independent_verification_still_has_its_own_purpose(self):
+  text=review_text('independent_verify');self.assertIn('Independently compare',text);self.assertNotIn('expected_answer_ko',text)
+ def test_explanation_impact_question_and_evidence_are_in_reading_order(self):
+  body={'questions':[{'page':1,'pages':[1,2],'title_ko':'상자의 내측·외측 치수 기준이 불명확합니다','requirement_ko':'상자 폭 120 mm','concern_ko':'내측인지 외측인지 명시하지 않았습니다.','why_ko':'그리퍼가 잡을 수 있는 폭을 결정하는 기준입니다.','impact_ko':'외측 치수보다 좁게 선정하면 상자를 잡지 못할 수 있습니다.','question_ko':'120 mm는 내측인가요, 외측인가요?','expected_answer_ko':'측정 위치와 공차가 표시된 상자 도면을 요청합니다.','decision_effect_ko':'확인한 외측 최대 폭으로 그리퍼 허용 범위를 정합니다.','source_en':'Box width: 120 mm','evidence':[{'page':2,'source_en':'Foam gripper SKU-5'}]}]}
+  before=copy.deepcopy(body);html=contents(body,2,'a'*32)
+  words=['상자 폭 120 mm','내측인지 외측인지','그리퍼가 잡을','외측 치수보다','120 mm는 내측','측정 위치와 공차','확인한 외측 최대','Box width: 120 mm']
+  self.assertEqual([html.index(w) for w in words],sorted(html.index(w) for w in words));self.assertIn('1쪽 · 2쪽',html)
+  self.assertIn('SKU-5',html);self.assertEqual(body,before);self.assertIn('original?inline=1#page=2',html)
+ def test_old_results_do_not_invent_missing_explanations_or_empty_boxes(self):
+  html=contents({'sections':[{'page':1,'text':'사양 120 mm','why_ko':'','impact_ko':'','source_en':'   '}],'questions':[]})
+  self.assertIn('사양 120 mm',html);self.assertNotIn('왜 중요한가요?',html);self.assertNotIn('technical-source',html);self.assertNotIn('미기록</p>',html)
+ def test_unexpected_details_and_unsafe_text_are_preserved_as_escaped_text(self):
+  html=contents({'conflicts':[{'title_ko':'<script>bad</script>','text':'120 mm < 125 mm','extra_measurement':{'model':'SKU-5','range':'120–125 mm'}}]})
+  self.assertNotIn('<script>',html);self.assertIn('&lt;script&gt;',html);self.assertIn('120 mm &lt; 125 mm',html);self.assertIn('SKU-5',html)
+ def test_duplicate_handoff_question_gets_recorded_reason_without_rewriting_saved_model_output(self):
+  findings=decision({'status':'NEEDS_REVIEW','issues':[{'page':1,'issue_type':'customer','question_ko':'치수의 기준은 무엇인가요?','reason':'원문에 측정 기준이 없습니다.'}]})['customer_findings']
+  body={'questions':[{'question_ko':'치수의 기준은 무엇인가요?','reason_ko':''}]};before=copy.deepcopy(body)
+  merged=analysis_body(body,findings);self.assertEqual(len(merged['questions']),1);self.assertEqual(merged['questions'][0]['reason_ko'],'원문에 측정 기준이 없습니다.');self.assertEqual(body,before)
+ def test_nonempty_model_reason_is_not_replaced_by_handoff(self):
+  findings=decision({'status':'NEEDS_REVIEW','issues':[{'page':1,'issue_type':'customer','question_ko':'기준은?','reason':'이관 근거'}]})['customer_findings']
+  self.assertEqual(analysis_body({'questions':[{'question_ko':'기준은?','reason_ko':'이번 분석 근거'}]},findings)['questions'][0]['reason_ko'],'이번 분석 근거')
+ def test_navigation_is_report_specific_and_safe_before_live_state_check(self):
+  html=navigation('a'*32,3,'displayed:'+'a'*32+':3',5)
+  self.assertIn('id="analysis-next" disabled',html);self.assertIn('step=4',html);self.assertIn('"revision": 3',html);self.assertIn('"attempt": 5',html);self.assertIn('/analysis.js',html)

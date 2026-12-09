@@ -183,7 +183,15 @@ def result_html(workspace,owner,document,target,stage,attempt):
         body=analysis_body(body,transferred)
     if latest['id']!=attempt:s+='<p class="note">이전 실행 결과</p>'
     meta+='<p>보고서 본문은 수정하지 않았습니다. 수정 전후는 제안이며 실제 적용되지 않았습니다.</p>'
-    for key,title in [('issues','발견 사항'),('sections','주요 사양'),('conflicts','조건 충돌'),('questions','고객 질문과 필요한 이유')]:
-        if body.get(key):s+='<h2>'+title+'</h2>'+readable(body[key])
-    s+='<details class="technical"><summary>상세 정보</summary>'+meta+'</details>'
-    return ('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+label+' '+NAMES[stage]+'</title><style>body{font:16px/1.7 sans-serif;max-width:1000px;margin:32px auto;padding:24px;color:#21405a}dt{font-weight:bold}dd{margin-bottom:16px;white-space:pre-wrap;overflow-wrap:anywhere}'+READABLE_CSS+'</style><main class="readable-document">'+s+'</main></html>').encode()
+    extra_css=''
+    if stage=='analyze':
+        from urs.technical_analysis import contents,navigation,CSS
+        s+=contents(body,original['pages'],document)
+        s+='<details class="technical"><summary>상세 정보</summary>'+meta+'</details>'
+        s+=navigation(document,target_row['parent_revision'],target,attempt)
+        extra_css=CSS
+    else:
+        for key,title in [('issues','발견 사항'),('sections','주요 사양'),('conflicts','조건 충돌'),('questions','고객 질문과 필요한 이유')]:
+            if body.get(key):s+='<h2>'+title+'</h2>'+readable(body[key])
+        s+='<details class="technical"><summary>상세 정보</summary>'+meta+'</details>'
+    return ('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+label+' '+NAMES[stage]+'</title><style>body{font:16px/1.7 sans-serif;max-width:1000px;margin:32px auto;padding:24px;color:#21405a}dt{font-weight:bold}dd{margin-bottom:16px;white-space:pre-wrap;overflow-wrap:anywhere}'+READABLE_CSS+extra_css+'</style><main class="readable-document">'+s+'</main></html>').encode()

@@ -1,4 +1,5 @@
 """Five server-enforced screens: report, CSS, one review, analysis, approval."""
+import json
 from urs.workflow import Blocked
 from urs.review_state import assessment,layout
 
@@ -13,9 +14,14 @@ def state(workspace,owner,document):
     with workspace.workflow.connect() as db:
         analysis=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(f'displayed:{document}:{revision}',)).fetchone() if selected else None
     analyzed=bool(checked['complete'] and analysis and analysis['state']=='finished' and analysis['status']=='PASS')
+    analysis_reason='현재 보고서의 기술분석을 실행하세요.'
+    if analysis:
+        if analysis['state']=='running':analysis_reason='기술분석 실행 중입니다. 결과가 저장될 때까지 기다리세요.'
+        elif analysis['state']=='failed':analysis_reason='기술분석 실행 실패: '+json.loads(analysis['evidence']).get('reason','실패 기록을 확인하세요.')
+        elif analysis['status']!='PASS':analysis_reason='기술분석 판정이 '+{'FAIL':'오류 발견','NEEDS_REVIEW':'확인 필요'}.get(analysis['status'],'확인 전')+'입니다. 결과의 오류·확인 필요 사항을 확인하세요. 현재 조건에서는 직원 승인으로 이동할 수 없습니다.'
     legacy=workspace.status(owner,document)
     done=[bool(selected),css,checked['complete'],analyzed,bool(legacy['approved'])]
-    reasons=['먼저 HTML 보고서를 생성해 저장하세요.','현재 배치를 확인하고 이 배치로 진행을 누르세요. 필요하면 CSS·배치 다듬기를 실행하세요.',checked['reason'],'현재 보고서의 기술분석을 실행하고 남은 항목을 확인하세요.',legacy.get('qualification',{}).get('blocked') or '최종 보고서 확인과 직원 승인이 필요합니다.']
+    reasons=['먼저 HTML 보고서를 생성해 저장하세요.','현재 배치를 확인하고 이 배치로 진행을 누르세요. 필요하면 CSS·배치 다듬기를 실행하세요.',checked['reason'],analysis_reason,legacy.get('qualification',{}).get('blocked') or '최종 보고서 확인과 직원 승인이 필요합니다.']
     steps=[];reachable=True
     for i,title in enumerate(TITLES):
         steps.append({'index':i,'title':title,'passed':done[i],'can_enter':reachable,'reason':'' if done[i] else reasons[i]})

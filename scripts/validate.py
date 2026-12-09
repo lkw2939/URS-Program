@@ -31,6 +31,7 @@ def main():
               ('saved-review-browser',[sys.executable,'tests/browser_saved_reviews.py'],'final-saved-review-browser.txt'),
               ('simple-review-browser',[sys.executable,'tests/browser_simple_review.py'],'final-simple-review-browser.txt'),
               ('workflow-browser',[sys.executable,'tests/browser_workflow.py'],'final-workflow-browser.txt'),
+              ('technical-analysis-browser',[sys.executable,'tests/browser_technical_analysis.py'],'final-technical-analysis-browser.txt'),
               ('html-artifacts',[sys.executable,'tests/html_smoke.py'],'final-html.txt')]
     runs=[]
     for name,command,filename in commands:

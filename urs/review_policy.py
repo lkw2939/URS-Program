@@ -46,7 +46,7 @@ def context_part(findings):
 
 def analysis_body(body,findings):
     """Render carried questions once even if the model omitted them; preserve raw model JSON."""
-    result=dict(body);questions=list(body.get('questions',[]))
+    result=dict(body);questions=[dict(q) if isinstance(q,dict) else q for q in body.get('questions',[])]
     def key(value):
         text=value.get('question_ko',value.get('question','')) if isinstance(value,dict) else str(value)
         return ''.join(str(text).split()).rstrip('?.。')
@@ -56,6 +56,12 @@ def analysis_body(body,findings):
         q={'page':item['page'],'question_ko':question,'reason_ko':item['why'] or item['problem'],'origin':'독립검증에서 이관 · 고객 답변 미확인'}
         if item['references']:q['evidence']=item['references']
         if item['source_en']:q['source_en']=item['source_en']
+        if item.get('pages'):q['pages']=list(item['pages'])
         if key(q) not in seen:questions.append(q);seen.add(key(q))
+        else:
+            index=next(i for i,value in enumerate(questions) if key(value)==key(q))
+            if isinstance(questions[index],dict):
+                for field,value in q.items():
+                    if not questions[index].get(field) and value:questions[index][field]=value
     result['questions']=questions
     return result
