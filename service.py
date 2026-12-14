@@ -146,7 +146,7 @@ class Service:
                 while not stopping and not self.disabled.exists():
                     started=time.monotonic()
                     child=subprocess.Popen([str(self.python),'-m','urs','--data',str(self.runtime/'workspace.sqlite'),'serve','--port',str(self.port)],
-                        cwd=self.root,stdin=subprocess.DEVNULL,close_fds=True)
+                        cwd=self.root,stdin=subprocess.DEVNULL,close_fds=True,env={**os.environ,'URS_AUTO_RELOAD':'1','URS_SERVICE_ROOT':str(self.root)})
                     temporary=self.state.with_suffix('.tmp')
                     temporary.write_text(json.dumps({'supervisor_pid':os.getpid(),'server_pid':child.pid,'port':self.port}))
                     temporary.chmod(0o600);temporary.replace(self.state)

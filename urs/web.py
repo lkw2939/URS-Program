@@ -61,16 +61,22 @@ def make_app(workspace, port=8795, secure_cookie=False):
             self.dispatch(False)
 
         def do_POST(self):
-            self.dispatch(True)
+            with self.server.patch_lock:
+                if self.server.draining:
+                    self.reply(503,{'error':'업데이트 적용 대기 중입니다. 진행 중인 작업이 끝나면 자동 재시작합니다. 잠시 후 다시 시도하세요.'});return
+                self.server.writes+=1
+            try:self.dispatch(True)
+            finally:
+                with self.server.patch_lock:self.server.writes-=1
 
         def dispatch(self, post):
             try:
                 path = urlparse(self.path).path
                 if not post and re.fullmatch(r'/documents/[a-fA-F0-9]{32}/css/?',path):
                     self.reply(200,(STATIC / 'index.html').read_bytes(),'text/html; charset=utf-8');return
-                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/report-text-edit.js'):
-                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/analysis-email.js':'analysis-email.js','/report-text-edit.js':'report-text-edit.js'}[path]
-                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/analysis-email.js':'text/javascript','/report-text-edit.js':'text/javascript'}[path]
+                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/server-status.js', '/report-text-edit.js'):
+                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/analysis-email.js':'analysis-email.js','/server-status.js':'server-status.js','/report-text-edit.js':'report-text-edit.js'}[path]
+                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/analysis-email.js':'text/javascript','/server-status.js':'text/javascript','/report-text-edit.js':'text/javascript'}[path]
                     self.reply(200, (STATIC / file).read_bytes(), kind + '; charset=utf-8')
                     return
                 body = {}
@@ -97,6 +103,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 owner, csrf = workspace.session(token)
                 if post and not hmac.compare_digest(self.headers.get('X-CSRF-Token', ''), csrf):
                     raise AccessDenied('요청 인증에 실패했습니다.')
+                if not post and path == '/api/server-status':
+                    self.reply(200,self.server.patch_status());return
                 if not post and path == '/api/me':
                     self.reply(200, {'username': owner, 'csrf': csrf})
                 elif post and path == '/api/logout':
@@ -378,4 +386,5 @@ def make_app(workspace, port=8795, secure_cookie=False):
             except sqlite3.Error:
                 self.reply(503, {'error': '저장소 작업에 실패했습니다. 잠시 후 다시 시도해 주세요.'})
 
-    return ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    from urs.patch_server import PatchServer
+    return PatchServer(('127.0.0.1', port),Handler,workspace,tasks,target_tasks)

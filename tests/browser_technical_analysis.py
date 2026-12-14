@@ -42,6 +42,15 @@ def main():
    with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);context=browser.new_context(viewport={'width':1280,'height':1100});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));base=f'http://127.0.0.1:{server.server_port}'
     page.goto(base);page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible')
+    update={'automatic_restart':True,'update_pending':True,'loaded_commit':'fixture','loaded_version':'fixture-old','error':''}
+    page.route('**/api/server-status',lambda route:route.fulfill(json=update))
+    page.locator('#new-project input').fill('작성 중인 프로젝트')
+    page.wait_for_function("()=>document.querySelector('#server-update').textContent.includes('업데이트 대기 중')",timeout=12000)
+    update.update(update_pending=False,loaded_version='fixture-new')
+    page.wait_for_function("()=>document.querySelector('#server-update').textContent.includes('업데이트 적용 완료')",timeout=12000)
+    assert page.locator('#new-project input').input_value()=='작성 중인 프로젝트'
+    page.screenshot(path=str(ROOT/'docs/evidence/workflow-server-update.png'),full_page=True)
+
     page.goto(base+f'/?document={doc}&step=4');page.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='4'&&document.querySelector('#review').getAttribute('aria-busy')==='false'")
     assert page.locator('#flow-next').inner_text()=='직원 승인으로 →' and page.locator('#flow-next').is_disabled();assert page.locator('.flow-panel').count()==1
     page.get_by_role('button',name='기술 분석 실행',exact=True).click();page.locator('#confirm-review-run').click();page.wait_for_function("()=>document.querySelector('#message').textContent==='처리를 완료했습니다.'")

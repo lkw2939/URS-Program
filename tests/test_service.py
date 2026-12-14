@@ -194,4 +194,44 @@ class ServiceTests(unittest.TestCase):
         self.assertIn('종료할 URS 서버가 없습니다',output.getvalue())
         self.assertNotIn('웹을 종료했습니다',output.getvalue())
 
+    def test_received_patch_restarts_once_and_preserves_data(self):
+        self.assertEqual(self.command('start').returncode,0)
+        old=json.loads(self.service.state.read_text())['server_pid']
+        before=self.w.verification_record('fixture',self.doc)['record_sha256']
+        folder=self.root/'prompts';folder.mkdir();(folder/'fixture.txt').write_text('fixture patch')
+        def updated():
+            try:return json.loads(self.service.state.read_text())['server_pid']!=old and self.service.healthy()
+            except (OSError,ValueError):return False
+        self.wait(updated);pid=json.loads(self.service.state.read_text())['server_pid'];time.sleep(2)
+        self.assertEqual(json.loads(self.service.state.read_text())['server_pid'],pid)
+        self.assertEqual(self.w.verification_record('fixture',self.doc)['record_sha256'],before)
+        self.assertEqual(self.w.session(self.token)[0],'fixture')
+
+    def test_patch_drain_waits_for_jobs_and_rejects_new_writes(self):
+        from unittest.mock import patch
+        from urs.web import make_app
+        import threading,urllib.request,urllib.error
+        with patch.dict(os.environ,{'URS_AUTO_RELOAD':'1','URS_SERVICE_ROOT':str(self.root)}):server=make_app(self.w,0)
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        self.addCleanup(server.server_close);self.addCleanup(thread.join,10);self.addCleanup(server.shutdown)
+        server.tasks.tasks[(self.doc,'report')]={'state':'running'}
+        folder=self.root/'prompts';folder.mkdir();(folder/'fixture.txt').write_text('fixture patch')
+        self.wait(lambda:server.draining)
+        self.assertTrue(thread.is_alive());self.assertFalse(server.closing)
+        request=urllib.request.Request(f'http://127.0.0.1:{server.server_port}/api/login',data=b'{}',headers={'Content-Type':'application/json'})
+        with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(request)
+        self.assertEqual(caught.exception.code,503)
+        with server.tasks.lock:server.tasks.tasks[(self.doc,'report')]={'state':'finished'}
+        self.wait(lambda:not thread.is_alive());self.assertTrue(server.closing)
+
+    def test_invalid_patch_keeps_server_and_explicit_stop_remains_stopped(self):
+        from unittest.mock import patch
+        from urs.web import make_app
+        import threading
+        with patch.dict(os.environ,{'URS_AUTO_RELOAD':'1','URS_SERVICE_ROOT':str(self.root)}):server=make_app(self.w,0)
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        self.addCleanup(server.server_close);self.addCleanup(thread.join,10);self.addCleanup(server.shutdown)
+        (self.root/'service.py').write_text('invalid python !!!')
+        self.wait(lambda:bool(server.patch_error));self.assertFalse(server.draining);self.assertTrue(thread.is_alive())
+
 if __name__=='__main__':unittest.main()

@@ -1,4 +1,4 @@
-> Linux/Codespaces 실행을 단일 서비스 관리 경로로 통일했습니다. `git pull && python start.py`로 적용합니다. 터미널 종료 후 유지, 서버 종료/연속 HTTP 실패 복구, 수동 종료 상태 보존을 지원합니다. [실행 안내](GITHUB-START.md). 실제 사용자 환경의 외부 접속은 별도 확인이 필요합니다.
+> Linux/Codespaces는 서비스로 실행합니다. 기존 서버에는 최초 1회 작업이 없을 때 `git pull && python service.py restart`로 자동 패치 재시작을 설치하세요. 이후에는 `git pull`로 코드가 바뀌면 진행 중인 작업 완료 후 같은 포트로 자동 재시작합니다. 웹 적용 안내 후 새로고침하세요. [실행 안내](GITHUB-START.md). 운영 설치·외부 접속은 별도 확인이 필요합니다.
 
 # URS AI REPORT SYSTEM — 직접 HTML 보고서
 

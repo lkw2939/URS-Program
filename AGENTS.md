@@ -58,3 +58,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Technical-result pages must offer selectable recorded customer questions and an editable email draft with the fixed 우도산기 greeting. Keep title/body copy actions obvious; do not send email or call a model to compose it.
 - Include independent-review handoff questions, deduplicate recorded questions and preserve valid original-page references. Never turn internal reasoning or an uncertain requirement into an invented customer answer.
 - Question selection/copying must not modify reports, verdicts or customer-answer records. Preserve manually edited draft text when selection changes until the user explicitly rebuilds it.
+
+## Automatic restart after locally received patches
+
+- Service-managed web servers automatically detect stable code/static/prompt-file patches after git pull. Do not auto-pull GitHub, reset user changes, install dependencies or retry paid jobs.
+- Drain new writes, wait without a forced timeout for report/review/CSS jobs and accepted writes to finish, then restart on the same port. Preserve manual stop, database, sessions and history.
+- Show pending/completed update status in the web UI without auto-reloading unsaved forms. Existing installations need one explicit supervisor restart to bootstrap this capability; never claim it is deployed without access.

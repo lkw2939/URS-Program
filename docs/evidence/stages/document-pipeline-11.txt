@@ -15,6 +15,6 @@ test_two_navigation_positions_use_one_context_and_preserve_guards (test_technica
 test_unexpected_details_and_unsafe_text_are_preserved_as_escaped_text (test_technical_analysis.TechnicalAnalysisTests.test_unexpected_details_and_unsafe_text_are_preserved_as_escaped_text) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.163s
+Ran 15 tests in 0.147s
 
 OK
