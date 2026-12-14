@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urs.ai import OpenAI,review_text
 from urs.workspace import Workspace
-from urs.technical_analysis import contents,navigation
+from urs.technical_analysis import contents,navigation,validate_report
 from urs.review_policy import analysis_body,decision
 
 class TechnicalAnalysisTests(unittest.TestCase):
@@ -45,4 +45,20 @@ class TechnicalAnalysisTests(unittest.TestCase):
   self.assertEqual(analysis_body({'questions':[{'question_ko':'기준은?','reason_ko':'이번 분석 근거'}]},findings)['questions'][0]['reason_ko'],'이번 분석 근거')
  def test_navigation_is_report_specific_and_safe_before_live_state_check(self):
   html=navigation('a'*32,3,'displayed:'+'a'*32+':3',5)
-  self.assertIn('id="analysis-next" disabled',html);self.assertIn('step=4',html);self.assertIn('"revision": 3',html);self.assertIn('"attempt": 5',html);self.assertIn('/analysis.js',html)
+  self.assertIn('id="analysis-next" data-analysis-next disabled',html);self.assertIn('step=4',html);self.assertIn('"revision": 3',html);self.assertIn('"attempt": 5',html);self.assertIn('/analysis.js',html)
+
+ def test_narrative_report_keeps_paragraphs_and_missing_questions_without_cards(self):
+  body={'report':{'introduction_ko':'전체 검토의 배경입니다.','sections':[{'title_ko':'치수 기준과 선정의 관계','paragraphs_ko':['상자 폭 120 mm의 측정 기준을 확인합니다.','외측 공차가 그리퍼 선정 범위에 영향을 줍니다.'],'pages':[1],'evidence':[{'page':1,'source_en':'Width 120 mm'}]}],'conclusion_ko':'설계 전에 측정 기준을 합의해야 합니다.'},'questions':[{'question_ko':'시험 조건은 무엇인가요?','reason_ko':'검수 기준을 정하기 위해 필요합니다.'}],'issues':[]}
+  before=copy.deepcopy(body);validate_report(body);html=contents(body,1,'a'*32)
+  texts=['전체 검토의 배경','치수 기준과 선정','상자 폭 120 mm','외측 공차','설계 전에','시험 조건은 무엇인가요?']
+  self.assertEqual([html.index(t) for t in texts],sorted(html.index(t) for t in texts));self.assertEqual(body,before)
+  self.assertNotIn('technical-item',html);self.assertNotIn('왜 중요한가요?',html);self.assertIn('narrative-report',html)
+ def test_new_empty_or_malformed_report_is_not_complete(self):
+  from urs.workflow import Blocked
+  for report in (None,{}, {'sections':[{'paragraphs_ko':[]}]},{'sections':[{'paragraphs_ko':[12]}]}):
+   with self.subTest(report=report),self.assertRaises(Blocked):validate_report({'report':report})
+  validate_report({'sections':[]}) # existing saved structured results are still readable
+ def test_two_navigation_positions_use_one_context_and_preserve_guards(self):
+  html=navigation('a'*32,3,'displayed:'+'a'*32+':3',5)+navigation('a'*32,3,bottom=True)
+  self.assertEqual(html.count('id="analysis-context"'),1);self.assertEqual(html.count('data-analysis-next disabled'),2)
+  self.assertIn('다음: 직원 승인',html);self.assertIn('상태 다시 확인',html)

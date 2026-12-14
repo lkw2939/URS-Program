@@ -149,6 +149,9 @@ class Processing:
         if result['status']=='PASS' and result['issues'] and (kind!='verification' or decision(result)['blocking_count']):raise ValueError('검토 상태와 오류 목록이 모순됩니다.')
         if kind=='analysis' and any(not isinstance(result.get(k),list) for k in ('sections','conflicts','questions')):
             raise ValueError('기술 분석 형식이 올바르지 않습니다.')
+        if kind=='analysis':
+            from urs.technical_analysis import validate_report
+            validate_report(result)
         if persist:self.put(document,revision,kind,result)
         bindings=self.get(document,'image-bindings',revision)
         status=Status.NEEDS_REVIEW if bindings['unresolved'] else Status(decision(result)['status'] if kind=='verification' else result['status'])

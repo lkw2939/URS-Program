@@ -46,3 +46,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Words repeated in the document need original page/context/occurrence selection; whole-document changes require explicit “모두 바꾸기”. Empty replacement never implies deletion.
 - Edit only body text, preserve HTML tags/CSS/image src, and append a new report version. Refresh view/download and give visible save feedback. Reject stale report hashes and deduplicate retries.
 - Free edits must never call OpenAI, count input tokens, reserve budget or start automatic revalidation/CSS work. Previous approvals/reviews remain historical; do not present them as current-version approval. New explicit revalidation/approval may subsequently apply to the edited version.
+
+## Narrative technical report and visible onward navigation
+
+- Present technical analysis as a connected, detailed Korean report with useful paragraph spacing and only necessary topic headings. Do not turn each reason, effect and question into a separate repeated field/card. Keep English evidence and structured records folded below the Korean prose.
+- New explicitly requested analysis must return meaningful narrative paragraphs; never invent missing reasoning or silently regenerate historical results. Preserve handoff questions and unresolved issues.
+- Place the same-report ‘다음: 직원 승인 →’ above and below the result, with real server prerequisites and visible blocking reasons. A free status refresh or navigation never calls a model or grants approval.

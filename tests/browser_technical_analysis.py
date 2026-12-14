@@ -23,6 +23,8 @@ BODY={'status':'PASS','issues':[],
  'conflicts':[{'page':1,'title_ko':'서로 다른 치수 기준일 가능성이 있습니다','text':'두 수치가 같은 측정 기준인지 먼저 확인합니다.','reason':'적용 대상이 다른 수치를 임의로 오류라고 단정하면 불필요한 설계 변경이 생깁니다.'}],
  'sections':[{'page':1,'title_ko':'그리퍼 선정 기준','text':'치수, 공차와 제품 방향을 함께 비교해야 합니다. 모델 SKU-5는 원문 표기를 보존합니다.'}]}
 
+BODY['report']={'introduction_ko':'이 보고서는 상자와 그리퍼의 치수 기준이 설계와 검수에 어떤 영향을 주는지 검토합니다. 모델 SKU-5의 실제 선정 가능 여부는 원문의 치수와 측정 조건을 함께 보아야 판단할 수 있습니다.', 'sections':[{'title_ko':'치수 기준을 먼저 합의해야 하는 이유','paragraphs_ko':[WHY,IMPACT,QUESTION+' '+ANSWER,EFFECT],'pages':[1],'evidence':[{'page':1,'source_en':'Carton width: 120 mm. Gripper: 125 mm.'}]}], 'conclusion_ko':'따라서 수치 차이를 곧바로 설계 오류라고 단정하기보다 같은 측정 기준의 도면을 확보한 뒤 선정 범위와 시험 조건을 확정해야 합니다.'}
+
 def main():
  env={'URS_OPENAI_API_KEY':'MOCK-ONLY','URS_OPENAI_MODEL':'mock-terra','URS_AI_BUDGET_USD':'10','URS_AI_INPUT_USD_PER_MILLION':'1','URS_AI_OUTPUT_USD_PER_MILLION':'5'}
  with tempfile.TemporaryDirectory() as tmp,patch.dict('os.environ',env,clear=True),patch('urllib.request.urlopen',side_effect=AssertionError('Real API forbidden')),patch('urs.costing.count_input_tokens',return_value=12000):
@@ -47,21 +49,35 @@ def main():
     with context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
     result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
     for text in [QUESTION,IMPACT,ANSWER,EFFECT,'인수 시험 시간의 기준은 무엇인가요?','SKU-5']:assert text in result.locator('main').inner_text(),text
-    assert result.locator('.technical-summary').inner_text().startswith('고객 질문 2건')
+    assert '고객 질문 2건' in result.locator('.technical-summary').inner_text()
     assert abs(result.locator('main').bounding_box()['width']-210*96/25.4)<2
-    assert result.locator('.technical-section h2').all_text_contents()[0]=='고객 질문과 필요한 이유'
+    assert result.locator('.technical-section h2').all_text_contents()[0]=='치수 기준을 먼저 합의해야 하는 이유'
     assert not result.locator('.technical-source').first.evaluate('(e)=>e.open');result.locator('.technical-source summary').first.click();assert 'Carton width: 120 mm' in result.locator('.technical-source').first.inner_text();result.locator('.technical-source summary').first.click()
+    assert result.locator('.narrative-report .readable-text').count()>=6
+    assert result.locator('[data-analysis-next]').count()==2 and result.locator('#analysis-next-bottom').is_enabled()
+    assert result.locator('.narrative-report dl:visible').count()==0
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-detailed.png'),full_page=True)
+    result.set_viewport_size({'width':390,'height':844});assert result.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
+    result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-mobile.png'),full_page=True)
+    result.set_viewport_size({'width':1280,'height':1100})
     printed=PdfReader(io.BytesIO(result.pdf(prefer_css_page_size=True,print_background=True)));assert all(abs(float(n.mediabox.width)-595.276)<2 and abs(float(n.mediabox.height)-841.89)<2 for n in printed.pages)
     text=''.join(''.join(n.extract_text() for n in printed.pages).split());assert all(''.join(t.split()) in text for t in [QUESTION,IMPACT,ANSWER,EFFECT,'SKU-5'])
     with w.workflow.connect() as db:
      row=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(target,)).fetchone();attempt=row['id'];saved_payload=row['payload'];saved_evidence=row['evidence'];assert json.loads(saved_payload)==BODY
-    result.locator('#analysis-next').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='5'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert f'document={doc}' in result.url and result.locator('.flow-panel').count()==1
+    result.locator('#analysis-next-bottom').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='5'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert f'document={doc}' in result.url and result.locator('.flow-panel').count()==1
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-next.png'),full_page=True)
     assert result.locator('#approve-document').is_disabled(),'Real expert qualification is still required; do not approve fixtures'
     # Main-stage arrow reaches that same approval screen, with no model call.
     page.locator('#flow-next').click();page.wait_for_function("()=>document.querySelector('#review').dataset.currentStep==='5'");assert calls==['technical_analysis']
     result_url=base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={attempt}'
+    result.goto(result_url);result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
+    result.locator('[data-analysis-refresh]').first.click();result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
+    result.locator('#analysis-next').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='5'");assert calls==['technical_analysis']
+    # An empty new narrative is a failed attempt, never a saved complete report; old JSON remains.
+    with patch.object(provider,'review_pdf',return_value={**copy.deepcopy(BODY),'report':{'sections':[]}}):targets.run(w,'fixture',doc,target,'analyze')
+    with w.workflow.connect() as db:
+     old=db.execute('SELECT payload,evidence FROM target_reviews WHERE id=?',(attempt,)).fetchone();assert old['payload']==saved_payload and old['evidence']==saved_evidence
+     failed=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(target,)).fetchone();assert failed['state']=='failed' and '본문이 비어' in json.loads(failed['evidence'])['reason']
     # A new NEEDS_REVIEW result never inherits the old PASS or silently becomes PASS.
     pending={**copy.deepcopy(BODY),'status':'NEEDS_REVIEW','issues':[{'page':1,'severity':'확인 필요','reason':'그리퍼 허용 범위의 근거 확인 필요'}]}
     with patch.object(provider,'review_pdf',return_value=pending):targets.run(w,'fixture',doc,target,'analyze')
@@ -73,6 +89,6 @@ def main():
     with w.workflow.connect() as db:
      old=db.execute('SELECT payload,evidence FROM target_reviews WHERE id=?',(attempt,)).fetchone();assert old['payload']==saved_payload and old['evidence']==saved_evidence
     assert not errors,errors;browser.close()
-    print('PASS: actual login/technical button with fixture response; source-led dimension review and independent handoff shown together; reasons, impact, expected answers, decision effects and English evidence separated; A4 print text complete; result next button and main arrow open approval for the same report without selecting a file or another API call; qualification preserved; NEEDS_REVIEW and old results blocked with reasons; original HTML and prior JSON/evidence unchanged. Zero real API calls.')
+    print('PASS: actual login/technical button with fixture response; source-led dimension review and independent handoff shown together; connected Korean narrative with spacious paragraphs and folded source evidence; A4 print text complete; result next button and main arrow open approval for the same report without selecting a file or another API call; qualification preserved; NEEDS_REVIEW and old results blocked with reasons; original HTML and prior JSON/evidence unchanged. Zero real API calls.')
   finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()

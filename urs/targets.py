@@ -118,6 +118,9 @@ def run(workspace,owner,document,target,stage):
             if not isinstance(result,dict) or result.get('status') not in ('PASS','FAIL','NEEDS_REVIEW') or not isinstance(result.get('issues'),list):raise ValueError('검토 JSON의 status/issues 형식이 올바르지 않습니다.')
             if result['status']=='PASS' and result['issues'] and (stage!='verify' or decision(result)['blocking_count']):raise ValueError('PASS와 오류 목록이 모순됩니다.')
             if stage=='analyze' and any(not isinstance(result.get(k),list) for k in ('sections','conflicts','questions')):raise ValueError('분석 JSON의 sections/conflicts/questions 목록이 필요합니다.')
+            if stage=='analyze':
+                from urs.technical_analysis import validate_report
+                validate_report(result)
             status=decision(result)['status'] if stage=='verify' else result['status'];state='finished'
             if stage=='verify':evidence['acceptance_policy']={k:v for k,v in decision(result).items() if k!='customer_findings'}
         except Exception as exc:
@@ -186,9 +189,10 @@ def result_html(workspace,owner,document,target,stage,attempt):
     extra_css=''
     if stage=='analyze':
         from urs.technical_analysis import contents,navigation,CSS
+        s+=navigation(document,target_row['parent_revision'],target,attempt)
         s+=contents(body,original['pages'],document)
         s+='<details class="technical"><summary>상세 정보</summary>'+meta+'</details>'
-        s+=navigation(document,target_row['parent_revision'],target,attempt)
+        s+=navigation(document,target_row['parent_revision'],target,attempt,bottom=True)
         extra_css=CSS
     else:
         for key,title in [('issues','발견 사항'),('sections','주요 사양'),('conflicts','조건 충돌'),('questions','고객 질문과 필요한 이유')]:

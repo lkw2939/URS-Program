@@ -122,8 +122,9 @@ def result_html(workspace,owner,document,stage,attempt=None,revision=None):
     extra_css=''
     if stage=='analyze':
         from urs.technical_analysis import contents,navigation,CSS
-        parts.append(contents(body,workspace.original(owner,document)['pages'],document))
         parts.append(navigation(document,rev))
+        parts.append(contents(body,workspace.original(owner,document)['pages'],document))
+        parts.append(navigation(document,rev,bottom=True))
         extra_css=CSS
     else:
         for key,title in [('issues','발견 사항 · 오류 및 확인 필요'),('sections','주요 사양 · 설비와 공정'),('conflicts','충돌하는 조건'),('questions','고객에게 확인할 질문')]:
