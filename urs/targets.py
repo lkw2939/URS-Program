@@ -175,7 +175,7 @@ def result_html(workspace,owner,document,target,stage,attempt):
     label='저장 리비전' if target_row['kind'] in ('stored_revision','stored_final') else 'A4'
     input_note=('화면에서 열람한 URS 최종 HTML(사진 포함)과 원본 PDF를 사용했습니다. 별도 A4 파일은 사용하지 않았습니다.' if target_row['kind']=='stored_final' else '선택 리비전의 원본 PDF + 저장 Terra 원본 HTML을 사용했습니다. 별도 A4 파일은 사용하지 않았습니다.') if target_row['kind'] in ('stored_revision','stored_final') else '원본 PDF + 등록 A4 HTML을 사용했습니다. 기존 Terra 원본 HTML의 검토 결과가 아닙니다.'
     verdict=for_row(row) if stage=='verify' else row['status']
-    s='<header><h1>'+NAMES[stage]+' 결과</h1><p>'+escape(original['name'])+' · 보고서 버전 '+str(target_row['parent_revision'])+'</p><p class="result-verdict">'+escape({'PASS':'완료','FAIL':'오류 발견','NEEDS_REVIEW':'확인 필요'}.get(verdict,verdict))+'</p></header>'
+    s='<header><h1>'+('기술 검토 보고서' if stage=='analyze' else NAMES[stage]+' 결과')+'</h1><p>'+escape(original['name'])+' · 보고서 버전 '+str(target_row['parent_revision'])+'</p><p class="result-verdict">'+escape({'PASS':'완료','FAIL':'오류 발견','NEEDS_REVIEW':'확인 필요'}.get(verdict,verdict))+'</p></header>'
     meta='<p>대상: '+escape(target_row['name'])+' · 부모 리비전 '+str(target_row['parent_revision'])+'</p><p>'+input_note+'</p><p>입력 HTML SHA-256: '+escape(ev.get('input_html_sha256','미기록'))+'</p><p>판정: '+escape(verdict)+'</p>'
     if stage=='analyze':
         transferred=ev.get('customer_handoff',{}).get('findings',[])

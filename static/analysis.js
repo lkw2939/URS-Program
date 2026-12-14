@@ -22,7 +22,7 @@
     explain('현재 보고서의 최신 기술분석 결과가 아닙니다. 기술분석 단계로 돌아가 현재 상태를 확인하세요.');return;
    }
    ready=!!flow.steps[4]?.can_enter;disable(!ready||navigating);
-   explain(ready?'결과를 확인했다면 ‘검토 마치고 다음’을 누르세요. 확인 필요·오류 판정은 그대로 보존하며, 다음 화면 이동은 최종 승인이 아닙니다.':flow.steps.slice(0,4).find(s=>!s.passed)?.reason||'다음 단계의 실행 조건을 확인하세요.');
+   explain(ready?'결과 확인 후 다음 단계로 이동할 수 있습니다.':flow.steps.slice(0,4).find(s=>!s.passed)?.reason||'다음 단계의 실행 조건을 확인하세요.');
   }catch(error){explain(error.message);}finally{refreshes.forEach(b=>b.disabled=false);}
  }
  for(const button of buttons)button.onclick=async()=>{

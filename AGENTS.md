@@ -70,3 +70,10 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Show essential technical analysis prose, page references, source evidence and uncovered Korean findings without requiring disclosure clicks. Optional raw/internal records may remain folded. Preserve stored results and do not fabricate absent explanations.
 - A normally stored current technical result permits moving to employee approval even when its AI verdict is NEEDS_REVIEW or FAIL. Use “검토 마치고 다음 →”, retain the actual verdict/unresolved findings, and record navigation without claiming source checks or granting approval.
 - Failed/running/missing/stale results and unfinished earlier stages remain blocked with specific reasons. Keep final approval safeguards (including technical PASS) separate and explain their actual requirements on the approval screen.
+
+## Actual model schemas: do not hide prose in raw-field disclosures
+
+- The real customer result used fields such as finding_ko outside the prompted FIELDS list. Treat unfamiliar and nested prose as visible report content, not “추가 근거 기록”. Never use only prompt-shaped mock responses as evidence of compatibility.
+- Preserve and display substantive text, numbers and model codes in arbitrary saved fields. Suppress only known internal IDs/status/reference metadata from the reading document; original JSON stays immutable. A title with genuinely no saved text must explicitly say the body is missing, never invent an analysis.
+- Keep original-page references to one compact linked line. Do not repeat the page list as “N쪽 PDF” for every page. Keep technical controls separate from report prose and avoid repeated system explanations.
+- Customer-uploaded text is private. Test observed schema names with anonymized fixtures in the public repository, and verify supplied passages locally without publishing customer data or claiming the hidden JSON/operating deployment was inspected.

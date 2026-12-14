@@ -43,7 +43,7 @@ CSS='''
 .analysis-nav-top{position:static;background:#fff;border-top:0;border-bottom:1px solid #e1e8ed;padding:18px 0;margin:14px 0 32px}
 .analysis-destination{display:flex;flex-direction:column;gap:8px}.analysis-destination span{font-size:13px;color:#657d89}
 .analysis-nav-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.analysis-nav .analysis-refresh{background:none;color:#456575;padding:4px;font-size:14px;text-decoration:underline}
-.analysis-nav p{font-size:14px}.analysis-nav-bottom{margin-top:50px}
+.analysis-nav p:empty{display:none}.analysis-nav p{font-size:14px}.analysis-nav-bottom{margin-top:50px}
 @media(max-width:680px){.analysis-nav-top{position:static}.analysis-nav-actions{gap:12px}.technical-narrative .readable-text{font-size:16px;line-height:1.95}.technical-narrative h2{font-size:21px}}
 @media print{.technical-narrative .readable-text{font-size:11pt;line-height:1.85;margin-bottom:14pt}.technical-narrative .readable-entry{margin:0 0 18pt}h2,h3{break-after:avoid}.analysis-nav,.analysis-screen-only{display:none!important}.technical-summary{background:#fff}.technical-item h3{break-after:avoid}.technical-source{break-inside:auto}}
 '''
@@ -68,6 +68,32 @@ def validate_report(body):
     if not any(p.strip() for p in paragraphs):raise Blocked('기술보고서 본문이 비어 있어 완료로 저장할 수 없습니다.')
 
 
+# Model output is not a fixed database schema. Keep every substantive field visible.
+_METADATA={'id','ids','question_id','question_ids','issue_id','issue_ids','conflict_id','section_id','related_question_ids','related_issue_ids','evidence_id','evidence_ids','priority','severity','status','category','issue_type','origin','origin_ko','page','pages','page_number','page_numbers','source_page','source_pages','original_page','original_pages'}
+_ENGLISH={'source_en','question_en','english','en','original_en','quote_en'}
+_TITLES=('title_ko','title','heading_ko','heading','topic_ko','topic')
+
+def prose_texts(value,top=True):
+    """Read unfamiliar/nested model fields as prose, never as hidden raw-key boxes."""
+    values=[]
+    if isinstance(value,str):
+        if value.strip():values.append(value.strip())
+    elif isinstance(value,(list,tuple)):
+        for item in value:values.extend(prose_texts(item,False))
+    elif isinstance(value,dict):
+        # Keep the established meaning -> reason -> question order for familiar fields.
+        ordered=[k for aliases,_ in FIELDS[:7] for k in aliases if k in value]
+        ordered+= [k for k in value if k not in ordered]
+        for key in ordered:
+            if key in _METADATA or key in _ENGLISH or (top and key in _TITLES):continue
+            if key in ('source','original') and isinstance(value[key],str):continue
+            child=value[key]
+            if type(child) in (int,float):values.append(str(key).replace('_',' ')+': '+str(child))
+            else:values.extend(prose_texts(child,False))
+    elif type(value) in (int,float):values.append(str(value))
+    return values
+
+
 def contents(body,page_count=None,document=None):
     """Flowing prose; never create new technical claims from old saved fields."""
     from urs.reviews import readable
@@ -83,52 +109,53 @@ def contents(body,page_count=None,document=None):
         for n in item.get('pages',[]) if isinstance(item.get('pages'),list) else []:add(n)
         for ref in item.get('evidence',[]) if isinstance(item.get('evidence'),list) else []:
             if isinstance(ref,dict):add(ref.get('page'))
-        page_text=' · '.join(str(n)+'쪽' for n in pages)
         result='<div class="technical-source">'
         if pages:
-            result+='<p class="technical-page">관련 원문 '+escape(page_text)
-            if document:
-                for n in pages:result+=' · <a target="_blank" rel="noopener" href="/api/documents/'+escape(document,quote=True)+'/original?inline=1#page='+str(n)+'">'+str(n)+'쪽 PDF</a>'
-            result+='</p>'
+            links=[('<a target="_blank" rel="noopener" href="/api/documents/'+escape(document,quote=True)+'/original?inline=1#page='+str(n)+'">'+str(n)+'</a>') if document else str(n) for n in pages]
+            result+='<p class="technical-page">원문 '+' · '.join(links)+'쪽</p>'
         quotes=[]
-        for key in ('source_en','question_en','english','en','source','original'):
-            if isinstance(item.get(key),str) and present(item[key]):quotes.append(item[key])
-        for evidence in item.get('evidence',[]) if isinstance(item.get('evidence'),list) else []:
-            if isinstance(evidence,dict) and isinstance(evidence.get('source_en'),str) and present(evidence['source_en']):quotes.append(evidence['source_en'])
+        def collect_quotes(value):
+            if isinstance(value,dict):
+                for key,child in value.items():
+                    if key in _ENGLISH|{'source','original'} and isinstance(child,str) and present(child):quotes.append(child)
+                    elif isinstance(child,(dict,list)):collect_quotes(child)
+            elif isinstance(value,list):
+                for child in value:collect_quotes(child)
+        collect_quotes(item)
         if not quotes:return result.removeprefix('<div class="technical-source">') if pages else ''
         for quote in quotes:
             marker=(norm(quote),tuple(pages))
             if marker not in shown_quotes:
                 shown_quotes.add(marker);result+='<blockquote class="technical-quote">'+escape(quote)+'</blockquote>'
         return result+'</div>' if pages or quotes else ''
-    def old_items(values):
+    def old_items(values,covered=''):
         output=''
-        for i,item in enumerate(values,1):
-            if not isinstance(item,dict):output+=paragraphs(item);continue
-            title=item.get('title_ko') or item.get('title') or ''
-            used={'title_ko','title','page','pages'};seen={norm(title)};groups=[[],[]]
-            for index,(keys,_) in enumerate(FIELDS):
-                for key in keys:
-                    if not present(item.get(key)):continue
-                    if index>=7:continue
-                    used.add(key);value=item[key]
-                    marker=norm(value)
-                    if marker in seen:continue
-                    seen.add(marker)
-                    if isinstance(value,str):groups[0 if index<4 else 1].append(value)
-                    else:groups[0 if index<4 else 1].append(str(value))
+        for item in values:
+            if not isinstance(item,dict):
+                for text in prose_texts(item):
+                    if norm(text) not in covered:output+=paragraphs(text)
+                continue
+            title=next((item[k] for k in _TITLES if isinstance(item.get(k),str) and item[k].strip()),'')
+            seen={norm(title)};texts=[]
+            for text in prose_texts(item):
+                marker=norm(text)
+                if marker in seen or (covered and marker in covered):continue
+                seen.add(marker);texts.append(text)
+            if not texts:
+                if covered:continue
+                texts=['저장된 본문 설명이 없습니다.']
             output+='<section class="technical-prose-section readable-entry">'
-            if title:output+='<h3>'+escape(str(title))+'</h3>'
-            for group in groups:
-                if group:output+=paragraphs(' '.join(group))
-            output+=source(item)
-            extras={k:v for k,v in item.items() if k not in used and k not in ('source_en','question_en','english','en','evidence','source','original') and present(v)}
-            if extras:output+='<details class="technical-source"><summary>추가 근거 기록</summary>'+readable(extras)+'</details>'
-            output+='</section>'
+            if title:output+='<h3>'+escape(title)+'</h3>'
+            for text in texts:output+=paragraphs(text)
+            output+=source(item)+'</section>'
         return output
     groups=[('sections','검토 배경과 주요 사양'),('conflicts','기술적 쟁점 검토'),('questions','고객 확인이 필요한 사항'),('issues','미해결 사항')]
-    report=body.get('report');has_report=isinstance(report,dict) and any(isinstance(s,dict) and any(isinstance(p,str) and p.strip() for p in s.get('paragraphs_ko',[])) for s in report.get('sections',[]))
+    report=body.get('report');report_sections=report.get('sections',[]) if isinstance(report,dict) and isinstance(report.get('sections'),list) else []
+    has_report=bool(report_sections) and all(isinstance(s,dict) and isinstance(s.get('paragraphs_ko'),list) and all(isinstance(p,str) for p in s['paragraphs_ko']) for s in report_sections) and any(p.strip() for s in report_sections for p in s['paragraphs_ko'])
     result='<div class="technical-narrative"><p class="technical-summary">기술 검토 보고서 · 고객 질문 '+str(len(body.get('questions',[])))+'건 · 조건 충돌·모호성 '+str(len(body.get('conflicts',[])))+'건</p>'
+    other={k:v for k,v in body.items() if k not in ('sections','conflicts','questions','issues') and k not in _METADATA and not (k=='report' and has_report)}
+    if has_report:other.update({k:v for k,v in report.items() if k not in ('introduction_ko','conclusion_ko','sections')})
+    for text in prose_texts(other,False):result+=paragraphs(text)
     if has_report:
         result+='<div class="narrative-report">'+paragraphs(report.get('introduction_ko'))
         for section in report['sections']:
@@ -143,16 +170,11 @@ def contents(body,page_count=None,document=None):
         if missing:result+='<section class="technical-section"><h2>추가로 확인할 사항</h2>'+old_items(missing)+'</section>'
         if body.get('issues'):result+='<section class="technical-section"><h2>미해결 사항</h2>'+old_items(body['issues'])+'</section>'
         records={k:body[k] for k,_ in groups if body.get(k)}
-        # Only add individual Korean statements absent from the prose, not the entire repeated item.
         for key,title in groups:
             if key=='issues':continue
-            uncovered=[]
-            for item in records.get(key,[]):
-                if not isinstance(item,dict) or (key=='questions' and item in missing):continue
-                fields={field:item[field] for keys,_ in FIELDS[:7] for field in keys if isinstance(item.get(field),str) and present(item[field]) and norm(item[field]) not in report_text}
-                if fields:uncovered.append({**{k:v for k,v in item.items() if k in ('title_ko','title','page','pages','source_en','evidence')},**fields})
-            if uncovered:result+='<section class="technical-section"><h2>'+title+'</h2>'+old_items(uncovered)+'</section>'
-        if records:result+='<details class="technical-source technical-records"><summary>검토 항목·원문 근거 기록</summary>'+readable(records)+'</details>'
+            values=[item for item in records.get(key,[]) if not (key=='questions' and item in missing)]
+            extra=old_items(values,report_text)
+            if extra:result+='<section class="technical-section"><h2>'+title+'</h2>'+extra+'</section>'
     else:
         for key,title in groups:
             values=body.get(key,[])
@@ -162,7 +184,8 @@ def contents(body,page_count=None,document=None):
 
 def navigation(document,revision,target=None,attempt=None,bottom=False):
     suffix='-bottom' if bottom else ''
-    nav='<nav class="analysis-nav'+(' analysis-nav-bottom' if bottom else ' analysis-nav-top')+'" aria-label="다음 단계 이동"><div class="analysis-destination"><strong>다음 단계 · 직원 승인</strong><span>기술분석 4단계 → 직원 승인 5단계</span></div><div class="analysis-nav-actions"><button type="button" id="analysis-next'+suffix+'" data-analysis-next disabled>검토 마치고 다음 →</button><a href="#customer-email">고객 문의 이메일</a><a href="/?document='+escape(document,quote=True)+'&amp;step=4">기술분석 단계로 돌아가기</a><button type="button" class="analysis-refresh" data-analysis-refresh>상태 다시 확인</button></div><p id="analysis-next-reason'+suffix+'" data-analysis-reason role="status">다음 단계 이동은 로그인한 URS 웹에서 가능합니다.</p></nav>'
+    nav='<nav class="analysis-nav'+(' analysis-nav-bottom' if bottom else ' analysis-nav-top')+'" aria-label="다음 단계 이동"><div class="analysis-nav-actions"><button type="button" id="analysis-next'+suffix+'" data-analysis-next disabled>검토 마치고 다음 →</button><a href="#customer-email">고객 문의 이메일</a><a href="/?document='+escape(document,quote=True)+'&amp;step=4">기술분석 단계로 돌아가기</a><button type="button" class="analysis-refresh" data-analysis-refresh>상태 다시 확인</button></div><p id="analysis-next-reason'+suffix+'" data-analysis-reason role="status">로그인 상태를 확인 중입니다.</p></nav>'
+
     if bottom:return nav
     data=json.dumps({'document':document,'revision':revision,'target':target,'attempt':attempt},ensure_ascii=False).replace('<','\\u003c')
-    return nav+'<script type="application/json" id="analysis-context">'+data+'</script><script defer src="/analysis.js?v=readable-review-3"></script>'
+    return nav+'<script type="application/json" id="analysis-context">'+data+'</script><script defer src="/analysis.js?v=visible-prose-4"></script>'

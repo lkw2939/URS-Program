@@ -115,7 +115,7 @@ def result_html(workspace,owner,document,stage,attempt=None,revision=None):
         from urs.review_policy import analysis_body
         body=analysis_body(body,evidence.get('customer_handoff',{}).get('findings',[]))
     input_label='직원 수정이 반영된 최종 HTML' if evidence.get('input_html_kind')=='report.html' else 'Terra 원본 HTML'
-    parts=[f'<h1>{NAMES[stage]} 결과</h1>',f'<p><strong>보고서 리비전 {rev}</strong> · 현재 리비전 {current} · '+('이전 결과 — 최신 결과가 아닙니다' if rev!=current else '현재 리비전 결과')+'</p>',
+    parts=[('<h1>기술 검토 보고서</h1>' if stage=='analyze' else f'<h1>{NAMES[stage]} 결과</h1>'),f'<p><strong>보고서 리비전 {rev}</strong> · 현재 리비전 {current} · '+('이전 결과 — 최신 결과가 아닙니다' if rev!=current else '현재 리비전 결과')+'</p>',
         '<p>판정: '+escape({'PASS':'통과','FAIL':'오류 발견','NEEDS_REVIEW':'확인 필요'}.get(row['status'],row['status']))+'</p>']
     if attempts and row['id']!=attempts[0]['id'] and attempts[0]['revision']==rev:parts.append('<p class="note">같은 리비전의 이전 실행 결과입니다. 최근 실행 상태: '+escape(attempts[0]['state'])+'</p>')
     parts.append('<details><summary>상세 정보</summary><p>입력: 해당 리비전의 원본 PDF와 '+input_label+'. A4 별도 수정본·변환 PDF를 검토한 결과가 아닙니다.</p><p>수정 전후는 제안이며 실제 적용된 수정이 아닙니다.</p><p>검토 HTML SHA-256: '+escape(evidence.get('input_html_sha256','미기록'))+'</p><p>원본 PDF SHA-256: '+escape(evidence.get('input_pdf_sha256','미기록'))+'</p></details>')

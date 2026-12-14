@@ -118,7 +118,7 @@ def main():
     # A new NEEDS_REVIEW result never inherits the old PASS or silently becomes PASS.
     pending={**copy.deepcopy(BODY),'status':'NEEDS_REVIEW','issues':[{'page':1,'severity':'확인 필요','reason':'그리퍼 허용 범위의 근거 확인 필요'}]}
     with patch.object(provider,'review_pdf',return_value=pending):targets.run(w,'fixture',doc,target,'analyze')
-    latest=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt'];result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={latest}');result.wait_for_function("()=>document.querySelector('#analysis-next-reason').textContent.includes('확인 필요')");assert result.locator('#analysis-next').is_enabled()
+    latest=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt'];result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={latest}');result.wait_for_function("()=>document.querySelector('#analysis-next-reason').textContent.includes('다음 단계')");assert result.locator('#analysis-next').is_enabled()
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-blocked.png'),full_page=True)
     result.locator('#analysis-next').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='5'")
     assert result.locator('#approve-document').is_disabled() and 'PASS' in result.locator('#approval-reason').inner_text()
@@ -135,6 +135,17 @@ def main():
      except Blocked as error:assert '기술분석' in str(error)
      else:raise AssertionError('Advancing must not bypass final approval')
     result.goto(result_url);result.wait_for_function("()=>document.querySelector('#analysis-next-reason').textContent.includes('최신')");assert result.locator('#analysis-next').is_disabled()
+    # Real response schemas may contain arbitrary prose keys absent from the original prompt.
+    varied={'status':'NEEDS_REVIEW','report_unused':{'overview_ko':'현장 조건과 범위를 먼저 검토합니다.'},'sections':[{'title_ko':'설비 구성 및 공급 범위','summary_ko':'공급 범위를 확정해야 설비 견적을 산정할 수 있습니다.','details':[{'analysis_ko':'재사용 범위와 새 장비 공급 범위를 구분해야 합니다.'}],'pages':[1]}],'conflicts':[{'id':'C06','finding_ko':'제품 높이 12 mm와 설비 최소 높이 18 mm가 서로 다릅니다.','question_id':8,'page':1}],'questions':[{'question_ko':'어느 구성을 사용할 계획인가요?','purpose_ko':'선정 기준을 확정하기 위해 필요합니다.','page':1}],'issues':[]}
+    with patch.object(provider,'review_pdf',return_value=varied):targets.run(w,'fixture',doc,target,'analyze')
+    varied_attempt=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt']
+    result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={varied_attempt}');result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
+    visible=result.locator('.technical-narrative').inner_text()
+    for text in ('공급 범위를 확정해야','재사용 범위와 새 장비','제품 높이 12 mm','선정 기준을 확정하기','현장 조건과 범위'):assert text in visible,text
+    for raw in ('finding_ko','question_id','C06','추가 근거 기록','쪽 PDF'):assert raw not in visible,raw
+    assert result.locator('.technical-narrative details').count()==0
+    result.locator('.technical-narrative').screenshot(path=str(ROOT/'docs/evidence/technical-readable-variable-fields.png'))
+    with w.workflow.connect() as db:assert json.loads(db.execute('SELECT payload FROM target_reviews WHERE id=?',(varied_attempt,)).fetchone()['payload'])==varied
     # Same report with newer analysis PASS: the old result still cannot navigate as latest.
     assert w.report_html('fixture',doc,revision=1)==original and w.status('fixture',doc)['revision']==1
     with w.workflow.connect() as db:
