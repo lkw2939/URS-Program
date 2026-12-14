@@ -52,3 +52,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Present technical analysis as a connected, detailed Korean report with useful paragraph spacing and only necessary topic headings. Do not turn each reason, effect and question into a separate repeated field/card. Keep English evidence and structured records folded below the Korean prose.
 - New explicitly requested analysis must return meaningful narrative paragraphs; never invent missing reasoning or silently regenerate historical results. Preserve handoff questions and unresolved issues.
 - Place the same-report ‘다음: 직원 승인 →’ above and below the result, with real server prerequisites and visible blocking reasons. A free status refresh or navigation never calls a model or grants approval.
+
+## Customer email from technical findings
+
+- Technical-result pages must offer selectable recorded customer questions and an editable email draft with the fixed 우도산기 greeting. Keep title/body copy actions obvious; do not send email or call a model to compose it.
+- Include independent-review handoff questions, deduplicate recorded questions and preserve valid original-page references. Never turn internal reasoning or an uncertain requirement into an invented customer answer.
+- Question selection/copying must not modify reports, verdicts or customer-answer records. Preserve manually edited draft text when selection changes until the user explicitly rebuilds it.

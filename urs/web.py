@@ -68,9 +68,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 path = urlparse(self.path).path
                 if not post and re.fullmatch(r'/documents/[a-fA-F0-9]{32}/css/?',path):
                     self.reply(200,(STATIC / 'index.html').read_bytes(),'text/html; charset=utf-8');return
-                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/report-text-edit.js'):
-                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/report-text-edit.js':'report-text-edit.js'}[path]
-                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/report-text-edit.js':'text/javascript'}[path]
+                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/report-text-edit.js'):
+                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/analysis-email.js':'analysis-email.js','/report-text-edit.js':'report-text-edit.js'}[path]
+                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/analysis-email.js':'text/javascript','/report-text-edit.js':'text/javascript'}[path]
                     self.reply(200, (STATIC / file).read_bytes(), kind + '; charset=utf-8')
                     return
                 body = {}

@@ -62,3 +62,21 @@ class TechnicalAnalysisTests(unittest.TestCase):
   html=navigation('a'*32,3,'displayed:'+'a'*32+':3',5)+navigation('a'*32,3,bottom=True)
   self.assertEqual(html.count('id="analysis-context"'),1);self.assertEqual(html.count('data-analysis-next disabled'),2)
   self.assertIn('다음: 직원 승인',html);self.assertIn('상태 다시 확인',html)
+
+ def test_email_collects_only_recorded_questions_and_merges_source_pages(self):
+  from urs.analysis_email import questions
+  body={'questions':[{'page':1,'question_ko':'치수 기준은 무엇인가요?'},{'pages':[2,900],'question_ko':'치수 기준은 무엇인가요?'}],'conflicts':[{'page':2,'question_ko':'시험 시간은 얼마인가요?'},{'reason':'이 내부 설명만으로 질문을 만들어서는 안 됩니다.'}],'sections':[]}
+  before=copy.deepcopy(body);items=questions(body,2)
+  self.assertEqual(items,[{'text':'치수 기준은 무엇인가요?','pages':[1,2]},{'text':'시험 시간은 얼마인가요?','pages':[2]}]);self.assertEqual(body,before)
+ def test_email_template_escapes_existing_questions_and_has_fixed_company_greeting(self):
+  from urs.analysis_email import composer
+  html=composer({'questions':[{'page':1,'question_ko':'120 mm < 125 mm인가요? <script>bad</script>'}]},'상자 URS.pdf',1)
+  self.assertIn('안녕하세요. 우도산기입니다.',html);self.assertIn('URS 검토 중 궁금한 점이 있어 연락드립니다.',html)
+  self.assertIn('&lt;script&gt;bad&lt;/script&gt;',html);self.assertNotIn('<script>bad',html);self.assertIn('이메일 본문 복사',html);self.assertIn('id="email-copy" disabled',html)
+ def test_empty_question_record_does_not_invent_email_content(self):
+  from urs.analysis_email import composer
+  html=composer({'questions':[{'why_ko':'고객에게 문의해야 합니다.'}],'issues':[]})
+  self.assertIn('고객 질문이 없습니다',html);self.assertNotIn('id="email-body"',html)
+ def test_email_legacy_question_alias_and_explicit_questions_in_other_groups(self):
+  from urs.analysis_email import questions
+  self.assertEqual(questions({'questions':['원문의 수량은 무엇인가요?'],'issues':[{'question':'검수 기준은 무엇인가요?','page':'2'}],'sections':[{'source_en':'Never invent a question from this source.'}]}),[{'text':'원문의 수량은 무엇인가요?','pages':[]},{'text':'검수 기준은 무엇인가요?','pages':[2]}])

@@ -56,6 +56,33 @@ def main():
     assert result.locator('.narrative-report .readable-text').count()>=6
     assert result.locator('[data-analysis-next]').count()==2 and result.locator('#analysis-next-bottom').is_enabled()
     assert result.locator('.narrative-report dl:visible').count()==0
+    # The customer draft uses existing questions, with no new provider calls or stored-result edits.
+    context.grant_permissions(['clipboard-read','clipboard-write'],origin=base)
+    choices=result.locator('[data-email-question]');assert choices.count()==2
+    assert result.locator('#email-copy').is_disabled()
+    choices.nth(0).check();assert QUESTION in result.locator('#email-body').input_value()
+    assert '인수 시험 시간의 기준은 무엇인가요?' not in result.locator('#email-body').input_value()
+    result.locator('#email-copy').click();result.wait_for_function("()=>document.querySelector('#email-feedback').textContent.includes('복사했습니다')")
+    clip=result.evaluate('navigator.clipboard.readText()');assert QUESTION in clip and '안녕하세요. 우도산기입니다.' in clip and not clip.startswith('제목:')
+    result.locator('#email-subject-copy').click();result.wait_for_function("()=>document.querySelector('#email-feedback').textContent.includes('제목을 복사했습니다')")
+    assert result.evaluate('navigator.clipboard.readText()')==result.locator('#email-subject').input_value()
+    result.locator('#email-body').fill(result.locator('#email-body').input_value()+'\n담당자 확인 요청을 추가했습니다.')
+    choices.nth(1).check();assert '담당자 확인 요청' in result.locator('#email-body').input_value() and result.locator('#email-copy').is_disabled()
+    result.locator('#email-rebuild').click();assert '인수 시험 시간의 기준은 무엇인가요?' in result.locator('#email-body').input_value()
+    assert result.locator('#email-selection-count').inner_text()=='2개 선택'
+    result.locator('#email-body').fill(result.locator('#email-body').input_value()+'\n회신 가능 일정도 부탁드립니다.')
+    result.locator('#email-copy').click();result.wait_for_function("()=>document.querySelector('#email-feedback').textContent.includes('복사했습니다')")
+    assert '회신 가능 일정도' in result.evaluate('navigator.clipboard.readText()') and calls==['technical_analysis']
+    result.locator('#customer-email').scroll_into_view_if_needed();result.locator('#customer-email').screenshot(path=str(ROOT/'docs/evidence/technical-readable-email.png'))
+    result.locator('[data-email-select="none"]').click();assert result.locator('#email-copy').is_disabled()
+    result.locator('#email-rebuild').click();assert QUESTION not in result.locator('#email-body').input_value()
+    result.locator('[data-email-select="all"]').click();assert result.locator('#email-selection-count').inner_text()=='2개 선택'
+    # Clipboard permission failure is visible, and a manual selection remains available.
+    result.evaluate("window.savedClipboard=navigator.clipboard;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}});document.execCommand=()=>false")
+    result.locator('#email-copy').click();result.wait_for_function("()=>document.querySelector('#email-feedback').textContent.includes('Ctrl+C')")
+    assert result.locator('#email-body').evaluate('(e)=>e.selectionEnd-e.selectionStart')>0
+    result.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:window.savedClipboard})")
+    result.evaluate('window.scrollTo(0,0)')
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-detailed.png'),full_page=True)
     result.set_viewport_size({'width':390,'height':844});assert result.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-mobile.png'),full_page=True)
@@ -89,6 +116,6 @@ def main():
     with w.workflow.connect() as db:
      old=db.execute('SELECT payload,evidence FROM target_reviews WHERE id=?',(attempt,)).fetchone();assert old['payload']==saved_payload and old['evidence']==saved_evidence
     assert not errors,errors;browser.close()
-    print('PASS: actual login/technical button with fixture response; source-led dimension review and independent handoff shown together; connected Korean narrative with spacious paragraphs and folded source evidence; A4 print text complete; result next button and main arrow open approval for the same report without selecting a file or another API call; qualification preserved; NEEDS_REVIEW and old results blocked with reasons; original HTML and prior JSON/evidence unchanged. Zero real API calls.')
+    print('PASS: actual login/technical button with fixture response; source-led dimension review and independent handoff shown together; connected Korean narrative with spacious paragraphs and folded source evidence; A4 print text complete; result next button and main arrow open approval for the same report without selecting a file or another API call; qualification preserved; NEEDS_REVIEW and old results blocked with reasons; customer question selection, editable fixed-greeting email, actual clipboard copy and permission-denied fallback; original HTML and prior JSON/evidence unchanged. Zero real API calls.')
   finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()

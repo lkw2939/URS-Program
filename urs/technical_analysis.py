@@ -40,7 +40,7 @@ CSS='''
 .technical-narrative .readable-text{font-size:17px;line-height:1.95;margin:0 0 28px;word-break:normal}
 .technical-narrative h2{font-size:23px;line-height:1.6;margin:46px 0 22px}.technical-narrative h3{font-size:19px;line-height:1.7;margin:32px 0 18px}
 .technical-narrative .technical-source{border:0;margin:14px 0 32px;padding:0}.technical-records{margin-top:40px}
-.analysis-nav-top{position:sticky;top:0;z-index:5;background:#fff;border-top:0;border-bottom:1px solid #e1e8ed;padding:18px 0;margin:14px 0 32px}
+.analysis-nav-top{position:static;background:#fff;border-top:0;border-bottom:1px solid #e1e8ed;padding:18px 0;margin:14px 0 32px}
 .analysis-destination{display:flex;flex-direction:column;gap:8px}.analysis-destination span{font-size:13px;color:#657d89}
 .analysis-nav-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.analysis-nav .analysis-refresh{background:none;color:#456575;padding:4px;font-size:14px;text-decoration:underline}
 .analysis-nav p{font-size:14px}.analysis-nav-bottom{margin-top:50px}
@@ -141,7 +141,7 @@ def contents(body,page_count=None,document=None):
 
 def navigation(document,revision,target=None,attempt=None,bottom=False):
     suffix='-bottom' if bottom else ''
-    nav='<nav class="analysis-nav'+(' analysis-nav-bottom' if bottom else ' analysis-nav-top')+'" aria-label="다음 단계 이동"><div class="analysis-destination"><strong>다음 단계 · 직원 승인</strong><span>기술분석 4단계 → 직원 승인 5단계</span></div><div class="analysis-nav-actions"><button type="button" id="analysis-next'+suffix+'" data-analysis-next disabled>다음: 직원 승인 →</button><a href="/?document='+escape(document,quote=True)+'&amp;step=4">기술분석 단계로 돌아가기</a><button type="button" class="analysis-refresh" data-analysis-refresh>상태 다시 확인</button></div><p id="analysis-next-reason'+suffix+'" data-analysis-reason role="status">다음 단계 이동은 로그인한 URS 웹에서 가능합니다.</p></nav>'
+    nav='<nav class="analysis-nav'+(' analysis-nav-bottom' if bottom else ' analysis-nav-top')+'" aria-label="다음 단계 이동"><div class="analysis-destination"><strong>다음 단계 · 직원 승인</strong><span>기술분석 4단계 → 직원 승인 5단계</span></div><div class="analysis-nav-actions"><button type="button" id="analysis-next'+suffix+'" data-analysis-next disabled>다음: 직원 승인 →</button><a href="#customer-email">고객 문의 이메일</a><a href="/?document='+escape(document,quote=True)+'&amp;step=4">기술분석 단계로 돌아가기</a><button type="button" class="analysis-refresh" data-analysis-refresh>상태 다시 확인</button></div><p id="analysis-next-reason'+suffix+'" data-analysis-reason role="status">다음 단계 이동은 로그인한 URS 웹에서 가능합니다.</p></nav>'
     if bottom:return nav
     data=json.dumps({'document':document,'revision':revision,'target':target,'attempt':attempt},ensure_ascii=False).replace('<','\\u003c')
     return nav+'<script type="application/json" id="analysis-context">'+data+'</script><script defer src="/analysis.js?v=narrative-report-2"></script>'

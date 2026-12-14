@@ -189,11 +189,13 @@ def result_html(workspace,owner,document,target,stage,attempt):
     extra_css=''
     if stage=='analyze':
         from urs.technical_analysis import contents,navigation,CSS
+        from urs.analysis_email import composer,CSS as EMAIL_CSS
         s+=navigation(document,target_row['parent_revision'],target,attempt)
         s+=contents(body,original['pages'],document)
+        s+=composer(body,original['name'],original['pages'])
         s+='<details class="technical"><summary>상세 정보</summary>'+meta+'</details>'
         s+=navigation(document,target_row['parent_revision'],target,attempt,bottom=True)
-        extra_css=CSS
+        extra_css=CSS+EMAIL_CSS
     else:
         for key,title in [('issues','발견 사항'),('sections','주요 사양'),('conflicts','조건 충돌'),('questions','고객 질문과 필요한 이유')]:
             if body.get(key):s+='<h2>'+title+'</h2>'+readable(body[key])
