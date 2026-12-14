@@ -189,7 +189,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             self.reply(200,save(workspace,owner,document,body))
                         elif post and action=='workflow-step':
                             from urs.flow import enter
-                            self.reply(200,enter(workspace,owner,document,body['step'],body.get('revision')))
+                            self.reply(200,enter(workspace,owner,document,body['step'],body.get('revision'),record_advance=True))
                         elif not post and action=='saved-reviews.html':
                             from urs.review_archive import history_html
                             self.reply(200,history_html(workspace,owner,document),'text/html; charset=utf-8',review=True)

@@ -49,9 +49,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 
 ## Narrative technical report and visible onward navigation
 
-- Present technical analysis as a connected, detailed Korean report with useful paragraph spacing and only necessary topic headings. Do not turn each reason, effect and question into a separate repeated field/card. Keep English evidence and structured records folded below the Korean prose.
+- Present technical analysis as a connected, detailed Korean report with useful paragraph spacing and only necessary topic headings. Do not turn each reason, effect and question into a separate repeated field/card. Show relevant English evidence below the Korean prose; only internal structured records may remain folded.
 - New explicitly requested analysis must return meaningful narrative paragraphs; never invent missing reasoning or silently regenerate historical results. Preserve handoff questions and unresolved issues.
-- Place the same-report ‘다음: 직원 승인 →’ above and below the result, with real server prerequisites and visible blocking reasons. A free status refresh or navigation never calls a model or grants approval.
+- Place the same-report ‘검토 마치고 다음 →’ above and below the result, with real server prerequisites and visible blocking reasons. A free status refresh or navigation never calls a model or grants approval.
 
 ## Customer email from technical findings
 
@@ -64,3 +64,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Service-managed web servers automatically detect stable code/static/prompt-file patches after git pull. Do not auto-pull GitHub, reset user changes, install dependencies or retry paid jobs.
 - Drain new writes, wait without a forced timeout for report/review/CSS jobs and accepted writes to finish, then restart on the same port. Preserve manual stop, database, sessions and history.
 - Show pending/completed update status in the web UI without auto-reloading unsaved forms. Existing installations need one explicit supervisor restart to bootstrap this capability; never claim it is deployed without access.
+
+## Technical report reading and onward navigation
+
+- Show essential technical analysis prose, page references, source evidence and uncovered Korean findings without requiring disclosure clicks. Optional raw/internal records may remain folded. Preserve stored results and do not fabricate absent explanations.
+- A normally stored current technical result permits moving to employee approval even when its AI verdict is NEEDS_REVIEW or FAIL. Use “검토 마치고 다음 →”, retain the actual verdict/unresolved findings, and record navigation without claiming source checks or granting approval.
+- Failed/running/missing/stale results and unfinished earlier stages remain blocked with specific reasons. Keep final approval safeguards (including technical PASS) separate and explain their actual requirements on the approval screen.

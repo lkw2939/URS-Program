@@ -1,37 +1,10 @@
 [
   {
-    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
-    "reused_successful_runners": 1,
-    "rerun_start": "chromium",
-    "changed_tests_only": [
-      "tests/browser_pipeline.py"
-    ],
-    "all_current_production_source_hashes_unchanged": true
-  },
-  {
-    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
-    "reused_successful_runners": 1,
-    "rerun_start": "chromium",
-    "changed_tests_only": [
-      "tests/browser_pipeline.py"
-    ],
-    "all_current_production_source_hashes_unchanged": true
-  },
-  {
-    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
+    "reason": "One existing browser test now waits for the asynchronous eligibility refresh after the result link appears. No production code changed after the full run; successful earlier runners are retained only with matching source and evidence hashes.",
     "reused_successful_runners": 4,
     "rerun_start": "correction-browser",
     "changed_tests_only": [
       "tests/browser_correction_flow.py"
-    ],
-    "all_current_production_source_hashes_unchanged": true
-  },
-  {
-    "reason": "Browser fixtures updated for CSS-before-one-verification, five-screen indices and optional recheck labels; production source hashes unchanged since completed 293-test unit/HTTP run.",
-    "reused_successful_runners": 11,
-    "rerun_start": "layout-editor-browser",
-    "changed_tests_only": [
-      "tests/browser_layout_edit.py"
     ],
     "all_current_production_source_hashes_unchanged": true
   }

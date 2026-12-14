@@ -52,7 +52,7 @@ def main():
     page.screenshot(path=str(ROOT/'docs/evidence/workflow-server-update.png'),full_page=True)
 
     page.goto(base+f'/?document={doc}&step=4');page.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='4'&&document.querySelector('#review').getAttribute('aria-busy')==='false'")
-    assert page.locator('#flow-next').inner_text()=='직원 승인으로 →' and page.locator('#flow-next').is_disabled();assert page.locator('.flow-panel').count()==1
+    assert page.locator('#flow-next').inner_text()=='검토 마치고 다음 →' and page.locator('#flow-next').is_disabled();assert page.locator('.flow-panel').count()==1
     page.get_by_role('button',name='기술 분석 실행',exact=True).click();page.locator('#confirm-review-run').click();page.wait_for_function("()=>document.querySelector('#message').textContent==='처리를 완료했습니다.'")
     assert calls==['technical_analysis'] and page.locator('#flow-next').is_enabled()
     with context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
@@ -61,10 +61,10 @@ def main():
     assert '고객 질문 2건' in result.locator('.technical-summary').inner_text()
     assert abs(result.locator('main').bounding_box()['width']-210*96/25.4)<2
     assert result.locator('.technical-section h2').all_text_contents()[0]=='치수 기준을 먼저 합의해야 하는 이유'
-    assert not result.locator('.technical-source').first.evaluate('(e)=>e.open');result.locator('.technical-source summary').first.click();assert 'Carton width: 120 mm' in result.locator('.technical-source').first.inner_text();result.locator('.technical-source summary').first.click()
+    assert result.locator('.technical-source').first.is_visible() and 'Carton width: 120 mm' in result.locator('.technical-source').first.inner_text()
     assert result.locator('.narrative-report .readable-text').count()>=6
     assert result.locator('[data-analysis-next]').count()==2 and result.locator('#analysis-next-bottom').is_enabled()
-    assert result.locator('.narrative-report dl:visible').count()==0
+    assert result.locator('.narrative-report .technical-source').first.is_visible()
     # The customer draft uses existing questions, with no new provider calls or stored-result edits.
     context.grant_permissions(['clipboard-read','clipboard-write'],origin=base)
     choices=result.locator('[data-email-question]');assert choices.count()==2
@@ -93,6 +93,7 @@ def main():
     result.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:window.savedClipboard})")
     result.evaluate('window.scrollTo(0,0)')
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-detailed.png'),full_page=True)
+    result.locator('.technical-narrative').screenshot(path=str(ROOT/'docs/evidence/technical-readable-report.png'))
     result.set_viewport_size({'width':390,'height':844});assert result.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-mobile.png'),full_page=True)
     result.set_viewport_size({'width':1280,'height':1100})
@@ -117,14 +118,28 @@ def main():
     # A new NEEDS_REVIEW result never inherits the old PASS or silently becomes PASS.
     pending={**copy.deepcopy(BODY),'status':'NEEDS_REVIEW','issues':[{'page':1,'severity':'확인 필요','reason':'그리퍼 허용 범위의 근거 확인 필요'}]}
     with patch.object(provider,'review_pdf',return_value=pending):targets.run(w,'fixture',doc,target,'analyze')
-    latest=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt'];result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={latest}');result.wait_for_function("()=>document.querySelector('#analysis-next-reason').textContent.includes('확인 필요')");assert result.locator('#analysis-next').is_disabled()
+    latest=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt'];result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={latest}');result.wait_for_function("()=>document.querySelector('#analysis-next-reason').textContent.includes('확인 필요')");assert result.locator('#analysis-next').is_enabled()
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-blocked.png'),full_page=True)
+    result.locator('#analysis-next').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='5'")
+    assert result.locator('#approve-document').is_disabled() and 'PASS' in result.locator('#approval-reason').inner_text()
+    with w.workflow.connect() as db:
+     row=db.execute('SELECT status FROM target_reviews WHERE id=?',(latest,)).fetchone();assert row['status']=='NEEDS_REVIEW'
+     event=db.execute("SELECT detail FROM events WHERE job=? AND action='technical_review_advanced' ORDER BY id DESC LIMIT 1",(doc,)).fetchone();assert json.loads(event['detail'])['ai_status']=='NEEDS_REVIEW'
+    with patch.object(provider,'review_pdf',return_value={**copy.deepcopy(pending),'status':'FAIL'}):targets.run(w,'fixture',doc,target,'analyze')
+    fail_attempt=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt']
+    result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={fail_attempt}');result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
+    result.locator('#analysis-next').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='5'")
+    from urs.workflow import Blocked
+    with patch('urs.evaluation.require',return_value={'blocked':None}):
+     try:w.approve_document('fixture',doc,1,'fixture review only',['report.html'])
+     except Blocked as error:assert '기술분석' in str(error)
+     else:raise AssertionError('Advancing must not bypass final approval')
     result.goto(result_url);result.wait_for_function("()=>document.querySelector('#analysis-next-reason').textContent.includes('최신')");assert result.locator('#analysis-next').is_disabled()
     # Same report with newer analysis PASS: the old result still cannot navigate as latest.
     assert w.report_html('fixture',doc,revision=1)==original and w.status('fixture',doc)['revision']==1
     with w.workflow.connect() as db:
      old=db.execute('SELECT payload,evidence FROM target_reviews WHERE id=?',(attempt,)).fetchone();assert old['payload']==saved_payload and old['evidence']==saved_evidence
     assert not errors,errors;browser.close()
-    print('PASS: actual login/technical button with fixture response; source-led dimension review and independent handoff shown together; connected Korean narrative with spacious paragraphs and folded source evidence; A4 print text complete; result next button and main arrow open approval for the same report without selecting a file or another API call; qualification preserved; NEEDS_REVIEW and old results blocked with reasons; customer question selection, editable fixed-greeting email, actual clipboard copy and permission-denied fallback; original HTML and prior JSON/evidence unchanged. Zero real API calls.')
+    print('PASS: actual login/technical button with fixture response; source-led dimension review and independent handoff shown together; connected Korean narrative with spacious paragraphs and folded source evidence; A4 print text complete; result next button and main arrow open approval for the same report without selecting a file or another API call; qualification preserved; NEEDS_REVIEW can advance without changing the verdict or granting approval; old/failed results remain blocked; customer question selection, editable fixed-greeting email, actual clipboard copy and permission-denied fallback; original HTML and prior JSON/evidence unchanged. Zero real API calls.')
   finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()

@@ -13,12 +13,12 @@ def state(workspace,owner,document):
     css=layout(workspace,owner,document,revision)['prepared'] if selected else False
     with workspace.workflow.connect() as db:
         analysis=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(f'displayed:{document}:{revision}',)).fetchone() if selected else None
-    analyzed=bool(checked['complete'] and analysis and analysis['state']=='finished' and analysis['status']=='PASS')
+    analyzed=bool(checked['complete'] and analysis and analysis['state']=='finished' and analysis['payload'] is not None)
     analysis_reason='현재 보고서의 기술분석을 실행하세요.'
     if analysis:
         if analysis['state']=='running':analysis_reason='기술분석 실행 중입니다. 결과가 저장될 때까지 기다리세요.'
         elif analysis['state']=='failed':analysis_reason='기술분석 실행 실패: '+json.loads(analysis['evidence']).get('reason','실패 기록을 확인하세요.')
-        elif analysis['status']!='PASS':analysis_reason='기술분석 판정이 '+{'FAIL':'오류 발견','NEEDS_REVIEW':'확인 필요'}.get(analysis['status'],'확인 전')+'입니다. 결과의 오류·확인 필요 사항을 확인하세요. 현재 조건에서는 직원 승인으로 이동할 수 없습니다.'
+        elif analysis['status']!='PASS':analysis_reason='결과 확인 후 다음으로 이동할 수 있습니다. 미해결 사항과 AI 판정은 그대로 남습니다.'
     legacy=workspace.status(owner,document)
     done=[bool(selected),css,checked['complete'],analyzed,bool(legacy['approved'])]
     reasons=['먼저 HTML 보고서를 생성해 저장하세요.','현재 배치를 확인하고 이 배치로 진행을 누르세요. 필요하면 CSS·배치 다듬기를 실행하세요.',checked['reason'],analysis_reason,legacy.get('qualification',{}).get('blocked') or '최종 보고서 확인과 직원 승인이 필요합니다.']
@@ -26,13 +26,19 @@ def state(workspace,owner,document):
     for i,title in enumerate(TITLES):
         steps.append({'index':i,'title':title,'passed':done[i],'can_enter':reachable,'reason':'' if done[i] else reasons[i]})
         reachable=reachable and done[i]
-    return {'document_name':original['name'],'initial_review':checked['source'],'review_completion':checked,'revision':revision,'steps':steps,'frontier':next((s['index'] for s in steps if not s['passed']),4),'text_note':checked['reason']}
+    return {'document_name':original['name'],'initial_review':checked['source'],'review_completion':checked,'revision':revision,'steps':steps,'frontier':next((s['index'] for s in steps if not s['passed']),4),'text_note':checked['reason'],'analysis':{'attempt':analysis['id'],'status':analysis['status'],'state':analysis['state']} if analysis else None}
 
-def enter(workspace,owner,document,index,revision):
+def enter(workspace,owner,document,index,revision,record_advance=False):
     info=state(workspace,owner,document)
     if type(index) is not int or not 0<=index<len(TITLES):raise ValueError('단계를 확인하세요.')
     if revision!=info['revision']:raise Blocked('보고서가 변경됐습니다. 현재 보고서 상태를 다시 확인하세요.')
     if not info['steps'][index]['can_enter']:
         missing=next(s for s in info['steps'][:index] if not s['passed'])
         raise Blocked(str(missing['index']+1)+'단계를 먼저 완료하세요. '+missing['reason'])
+    if record_advance and index==4:
+        detail={'owner':owner,'attempt':info['analysis']['attempt'],'ai_status':info['analysis']['status'],'action':'직원 승인 화면으로 이동','approval_granted':False}
+        with workspace.workflow.connect() as db:
+            latest=db.execute("SELECT id,state FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(f'displayed:{document}:{revision}',)).fetchone()
+            if not latest or latest['id']!=detail['attempt'] or latest['state']!='finished':raise Blocked('기술분석 결과가 바뀌었습니다. 현재 결과를 다시 확인하세요.')
+            workspace.workflow._event(db,document,revision,'technical_review_advanced',detail)
     return {**info,'active':index}

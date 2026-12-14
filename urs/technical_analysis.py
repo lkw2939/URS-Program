@@ -31,7 +31,7 @@ CSS='''
 .technical-item h3{font-size:20px;line-height:1.6;margin:8px 0 24px;color:#17496f}
 .technical-page{margin:0 0 10px;font-size:14px;color:#526e7e}.technical-item a{color:#175a93}
 .technical-source{padding-top:18px;border-top:1px solid #d6e2e9;margin-top:22px}
-.technical-source summary{cursor:pointer;color:#526e7e}.technical-source blockquote{margin:16px 0;padding:14px;background:#f4f7f9;white-space:pre-wrap;overflow-wrap:anywhere}
+.technical-quote{font-size:14px;line-height:1.75;border-left:2px solid #cbdce5;padding-left:16px!important;white-space:pre-wrap}.technical-source summary{cursor:pointer;color:#526e7e}.technical-source blockquote{margin:16px 0;padding:14px;background:#f4f7f9;white-space:pre-wrap;overflow-wrap:anywhere}
 .analysis-nav{margin:32px 0 12px;padding:24px 0;border-top:1px solid #ccd7df;display:flex;flex-wrap:wrap;gap:20px;align-items:center}
 .analysis-nav button{font:inherit;background:#176f79;color:#fff;border:0;border-radius:5px;padding:14px 22px;cursor:pointer}
 .analysis-nav button:disabled{background:#dde5e9;color:#536b78;cursor:default}.analysis-nav p{flex-basis:100%;margin:0;line-height:1.8}
@@ -73,6 +73,7 @@ def contents(body,page_count=None,document=None):
     from urs.reviews import readable
     def norm(value):return re.sub(r'\s+','',str(value))
     def paragraphs(value):return readable(value) if present(value) else ''
+    shown_quotes=set()
     def source(item):
         pages=[]
         def add(n):
@@ -82,13 +83,24 @@ def contents(body,page_count=None,document=None):
         for n in item.get('pages',[]) if isinstance(item.get('pages'),list) else []:add(n)
         for ref in item.get('evidence',[]) if isinstance(item.get('evidence'),list) else []:
             if isinstance(ref,dict):add(ref.get('page'))
-        src={k:v for k,v in item.items() if k in ('source_en','question_en','english','en','evidence','source','original') and present(v)}
-        if not src:return ''
-        page_text=' · '.join(str(n)+'쪽' for n in pages) or '쪽 미기록'
-        result='<details class="technical-source"><summary>영어 원문 근거 · 원문 '+escape(page_text)+'</summary>'
-        if document:
-            for n in pages:result+='<p><a target="_blank" rel="noopener" href="/api/documents/'+escape(document,quote=True)+'/original?inline=1#page='+str(n)+'">원문 '+str(n)+'쪽 PDF 보기</a></p>'
-        return result+readable(src)+'</details>'
+        page_text=' · '.join(str(n)+'쪽' for n in pages)
+        result='<div class="technical-source">'
+        if pages:
+            result+='<p class="technical-page">관련 원문 '+escape(page_text)
+            if document:
+                for n in pages:result+=' · <a target="_blank" rel="noopener" href="/api/documents/'+escape(document,quote=True)+'/original?inline=1#page='+str(n)+'">'+str(n)+'쪽 PDF</a>'
+            result+='</p>'
+        quotes=[]
+        for key in ('source_en','question_en','english','en','source','original'):
+            if isinstance(item.get(key),str) and present(item[key]):quotes.append(item[key])
+        for evidence in item.get('evidence',[]) if isinstance(item.get('evidence'),list) else []:
+            if isinstance(evidence,dict) and isinstance(evidence.get('source_en'),str) and present(evidence['source_en']):quotes.append(evidence['source_en'])
+        if not quotes:return result.removeprefix('<div class="technical-source">') if pages else ''
+        for quote in quotes:
+            marker=(norm(quote),tuple(pages))
+            if marker not in shown_quotes:
+                shown_quotes.add(marker);result+='<blockquote class="technical-quote">'+escape(quote)+'</blockquote>'
+        return result+'</div>' if pages or quotes else ''
     def old_items(values):
         output=''
         for i,item in enumerate(values,1):
@@ -126,11 +138,20 @@ def contents(body,page_count=None,document=None):
             result+=source(section)+'</section>'
         result+=paragraphs(report.get('conclusion_ko'))+'</div>'
         # Handoff questions must not disappear if a response omitted them from its narrative.
-        report_text=norm(json.dumps(report,ensure_ascii=False))
+        report_text=norm(' '.join([report.get('introduction_ko',''),report.get('conclusion_ko','')]+[p for section in report.get('sections',[]) for p in section.get('paragraphs_ko',[])]))
         missing=[q for q in body.get('questions',[]) if not norm(q.get('question_ko',q.get('question','')) if isinstance(q,dict) else q) in report_text]
         if missing:result+='<section class="technical-section"><h2>추가로 확인할 사항</h2>'+old_items(missing)+'</section>'
         if body.get('issues'):result+='<section class="technical-section"><h2>미해결 사항</h2>'+old_items(body['issues'])+'</section>'
         records={k:body[k] for k,_ in groups if body.get(k)}
+        # Only add individual Korean statements absent from the prose, not the entire repeated item.
+        for key,title in groups:
+            if key=='issues':continue
+            uncovered=[]
+            for item in records.get(key,[]):
+                if not isinstance(item,dict) or (key=='questions' and item in missing):continue
+                fields={field:item[field] for keys,_ in FIELDS[:7] for field in keys if isinstance(item.get(field),str) and present(item[field]) and norm(item[field]) not in report_text}
+                if fields:uncovered.append({**{k:v for k,v in item.items() if k in ('title_ko','title','page','pages','source_en','evidence')},**fields})
+            if uncovered:result+='<section class="technical-section"><h2>'+title+'</h2>'+old_items(uncovered)+'</section>'
         if records:result+='<details class="technical-source technical-records"><summary>검토 항목·원문 근거 기록</summary>'+readable(records)+'</details>'
     else:
         for key,title in groups:
@@ -141,7 +162,7 @@ def contents(body,page_count=None,document=None):
 
 def navigation(document,revision,target=None,attempt=None,bottom=False):
     suffix='-bottom' if bottom else ''
-    nav='<nav class="analysis-nav'+(' analysis-nav-bottom' if bottom else ' analysis-nav-top')+'" aria-label="다음 단계 이동"><div class="analysis-destination"><strong>다음 단계 · 직원 승인</strong><span>기술분석 4단계 → 직원 승인 5단계</span></div><div class="analysis-nav-actions"><button type="button" id="analysis-next'+suffix+'" data-analysis-next disabled>다음: 직원 승인 →</button><a href="#customer-email">고객 문의 이메일</a><a href="/?document='+escape(document,quote=True)+'&amp;step=4">기술분석 단계로 돌아가기</a><button type="button" class="analysis-refresh" data-analysis-refresh>상태 다시 확인</button></div><p id="analysis-next-reason'+suffix+'" data-analysis-reason role="status">다음 단계 이동은 로그인한 URS 웹에서 가능합니다.</p></nav>'
+    nav='<nav class="analysis-nav'+(' analysis-nav-bottom' if bottom else ' analysis-nav-top')+'" aria-label="다음 단계 이동"><div class="analysis-destination"><strong>다음 단계 · 직원 승인</strong><span>기술분석 4단계 → 직원 승인 5단계</span></div><div class="analysis-nav-actions"><button type="button" id="analysis-next'+suffix+'" data-analysis-next disabled>검토 마치고 다음 →</button><a href="#customer-email">고객 문의 이메일</a><a href="/?document='+escape(document,quote=True)+'&amp;step=4">기술분석 단계로 돌아가기</a><button type="button" class="analysis-refresh" data-analysis-refresh>상태 다시 확인</button></div><p id="analysis-next-reason'+suffix+'" data-analysis-reason role="status">다음 단계 이동은 로그인한 URS 웹에서 가능합니다.</p></nav>'
     if bottom:return nav
     data=json.dumps({'document':document,'revision':revision,'target':target,'attempt':attempt},ensure_ascii=False).replace('<','\\u003c')
-    return nav+'<script type="application/json" id="analysis-context">'+data+'</script><script defer src="/analysis.js?v=narrative-report-2"></script>'
+    return nav+'<script type="application/json" id="analysis-context">'+data+'</script><script defer src="/analysis.js?v=readable-review-3"></script>'

@@ -16,11 +16,13 @@
   refreshes.forEach(b=>b.disabled=true);
   try{
    const detail=await api(base+'/detail'),flow=detail.flow,current=detail.current_review,latest=current?.reviews?.analyze;
+   if(latest?.running){explain('기술분석 실행 중입니다. 결과 저장이 끝나면 다음 단계로 이동할 수 있습니다.');return;}
+   if(latest?.failure){explain('최근 기술분석 실행 실패: '+latest.failure+' 저장된 이전 결과는 보존됩니다.');return;}
    if(!data.target||flow?.revision!==data.revision||current?.id!==data.target||latest?.attempt!==data.attempt||latest?.older_attempt||latest?.failure||latest?.running){
     explain('현재 보고서의 최신 기술분석 결과가 아닙니다. 기술분석 단계로 돌아가 현재 상태를 확인하세요.');return;
    }
    ready=!!flow.steps[4]?.can_enter;disable(!ready||navigating);
-   explain(ready?'보고서 검토를 마쳤다면 ‘다음: 직원 승인’을 누르세요. 같은 보고서의 승인 화면으로 이동하며 자동 승인·유료 호출은 하지 않습니다.':flow.steps.slice(0,4).find(s=>!s.passed)?.reason||'다음 단계의 실행 조건을 확인하세요.');
+   explain(ready?'결과를 확인했다면 ‘검토 마치고 다음’을 누르세요. 확인 필요·오류 판정은 그대로 보존하며, 다음 화면 이동은 최종 승인이 아닙니다.':flow.steps.slice(0,4).find(s=>!s.passed)?.reason||'다음 단계의 실행 조건을 확인하세요.');
   }catch(error){explain(error.message);}finally{refreshes.forEach(b=>b.disabled=false);}
  }
  for(const button of buttons)button.onclick=async()=>{

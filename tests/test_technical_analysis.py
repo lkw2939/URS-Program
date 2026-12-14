@@ -61,7 +61,7 @@ class TechnicalAnalysisTests(unittest.TestCase):
  def test_two_navigation_positions_use_one_context_and_preserve_guards(self):
   html=navigation('a'*32,3,'displayed:'+'a'*32+':3',5)+navigation('a'*32,3,bottom=True)
   self.assertEqual(html.count('id="analysis-context"'),1);self.assertEqual(html.count('data-analysis-next disabled'),2)
-  self.assertIn('다음: 직원 승인',html);self.assertIn('상태 다시 확인',html)
+  self.assertIn('검토 마치고 다음',html);self.assertIn('상태 다시 확인',html)
 
  def test_email_collects_only_recorded_questions_and_merges_source_pages(self):
   from urs.analysis_email import questions
@@ -80,3 +80,14 @@ class TechnicalAnalysisTests(unittest.TestCase):
  def test_email_legacy_question_alias_and_explicit_questions_in_other_groups(self):
   from urs.analysis_email import questions
   self.assertEqual(questions({'questions':['원문의 수량은 무엇인가요?'],'issues':[{'question':'검수 기준은 무엇인가요?','page':'2'}],'sections':[{'source_en':'Never invent a question from this source.'}]}),[{'text':'원문의 수량은 무엇인가요?','pages':[]},{'text':'검수 기준은 무엇인가요?','pages':[2]}])
+
+ def test_saved_technical_report_shows_evidence_and_context_without_opening_details(self):
+  body={'questions':[{'page':2,'title_ko':'검수 기준','question_ko':'시험 시간은 어느 조건인가요?','reason_ko':'검수 시간에 따라 시험 비용이 달라집니다.','source_en':'Test duration 4 hours.'}]}
+  html=contents(body,3,'a'*32)
+  self.assertIn('원문 2쪽',html);self.assertIn('Test duration 4 hours.',html);self.assertNotIn('<details',html)
+
+ def test_multiline_narrative_reason_is_not_repeated_from_question_records(self):
+  reason='첫 번째 판단 근거입니다.\n\n두 번째 실무 영향입니다.'
+  html=contents({'report':{'sections':[{'paragraphs_ko':[reason,'어떤 기준인가요?']}]},'questions':[{'why_ko':reason,'question_ko':'어떤 기준인가요?'}]})
+  visible=html.split('<details class="technical-source technical-records">')[0]
+  self.assertEqual(visible.count('첫 번째 판단 근거입니다.'),1);self.assertEqual(visible.count('두 번째 실무 영향입니다.'),1)
