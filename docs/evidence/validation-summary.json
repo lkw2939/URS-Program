@@ -20,7 +20,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "foundation-1.txt",
-          "duration_seconds": 0.078
+          "duration_seconds": 0.106
         },
         {
           "command": [
@@ -37,7 +37,7 @@
           "exit_code": 0,
           "tests": 9,
           "log": "foundation-2.txt",
-          "duration_seconds": 0.906
+          "duration_seconds": 0.946
         },
         {
           "command": [
@@ -54,7 +54,7 @@
           "exit_code": 0,
           "tests": 1,
           "log": "foundation-3.txt",
-          "duration_seconds": 0.067
+          "duration_seconds": 0.073
         },
         {
           "command": [
@@ -71,14 +71,14 @@
           "exit_code": 0,
           "tests": 5,
           "log": "foundation-4.txt",
-          "duration_seconds": 0.14
+          "duration_seconds": 0.167
         }
       ]
     },
     {
       "id": "employee-original",
       "status": "PASS",
-      "tests": 44,
+      "tests": 50,
       "commands": [
         {
           "command": [
@@ -95,7 +95,24 @@
           "exit_code": 0,
           "tests": 16,
           "log": "employee-original-1.txt",
-          "duration_seconds": 4.673
+          "duration_seconds": 4.698
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_word_source.py",
+            "-v"
+          ],
+          "exit_code": 0,
+          "tests": 6,
+          "log": "employee-original-2.txt",
+          "duration_seconds": 3.743
         },
         {
           "command": [
@@ -111,8 +128,8 @@
           ],
           "exit_code": 0,
           "tests": 12,
-          "log": "employee-original-2.txt",
-          "duration_seconds": 13.684
+          "log": "employee-original-3.txt",
+          "duration_seconds": 11.744
         },
         {
           "command": [
@@ -128,8 +145,8 @@
           ],
           "exit_code": 0,
           "tests": 16,
-          "log": "employee-original-3.txt",
-          "duration_seconds": 48.33
+          "log": "employee-original-4.txt",
+          "duration_seconds": 48.446
         }
       ]
     },
@@ -153,7 +170,7 @@
           "exit_code": 0,
           "tests": 2,
           "log": "pdf-source-1.txt",
-          "duration_seconds": 0.311
+          "duration_seconds": 0.253
         },
         {
           "command": [
@@ -170,7 +187,7 @@
           "exit_code": 0,
           "tests": 2,
           "log": "pdf-source-2.txt",
-          "duration_seconds": 0.33
+          "duration_seconds": 0.312
         }
       ]
     },
@@ -194,7 +211,7 @@
           "exit_code": 0,
           "tests": 11,
           "log": "technical-meaning-guards-1.txt",
-          "duration_seconds": 0.072
+          "duration_seconds": 0.075
         },
         {
           "command": [
@@ -211,7 +228,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "technical-meaning-guards-2.txt",
-          "duration_seconds": 0.277
+          "duration_seconds": 0.252
         },
         {
           "command": [
@@ -228,7 +245,7 @@
           "exit_code": 0,
           "tests": 8,
           "log": "technical-meaning-guards-3.txt",
-          "duration_seconds": 1.028
+          "duration_seconds": 1.121
         },
         {
           "command": [
@@ -245,7 +262,7 @@
           "exit_code": 0,
           "tests": 10,
           "log": "technical-meaning-guards-4.txt",
-          "duration_seconds": 7.528
+          "duration_seconds": 7.952
         },
         {
           "command": [
@@ -262,7 +279,7 @@
           "exit_code": 0,
           "tests": 9,
           "log": "technical-meaning-guards-5.txt",
-          "duration_seconds": 9.1
+          "duration_seconds": 9.009
         },
         {
           "command": [
@@ -279,7 +296,7 @@
           "exit_code": 0,
           "tests": 4,
           "log": "technical-meaning-guards-6.txt",
-          "duration_seconds": 0.194
+          "duration_seconds": 0.387
         },
         {
           "command": [
@@ -296,7 +313,7 @@
           "exit_code": 0,
           "tests": 20,
           "log": "technical-meaning-guards-7.txt",
-          "duration_seconds": 2.648
+          "duration_seconds": 3.237
         }
       ]
     },
@@ -320,7 +337,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "document-pipeline-1.txt",
-          "duration_seconds": 21.019
+          "duration_seconds": 24.133
         },
         {
           "command": [
@@ -337,7 +354,7 @@
           "exit_code": 0,
           "tests": 14,
           "log": "document-pipeline-2.txt",
-          "duration_seconds": 20.99
+          "duration_seconds": 21.848
         },
         {
           "command": [
@@ -354,7 +371,7 @@
           "exit_code": 0,
           "tests": 13,
           "log": "document-pipeline-3.txt",
-          "duration_seconds": 10.776
+          "duration_seconds": 11.952
         },
         {
           "command": [
@@ -371,7 +388,7 @@
           "exit_code": 0,
           "tests": 10,
           "log": "document-pipeline-4.txt",
-          "duration_seconds": 18.121
+          "duration_seconds": 20.109
         },
         {
           "command": [
@@ -388,7 +405,7 @@
           "exit_code": 0,
           "tests": 16,
           "log": "document-pipeline-5.txt",
-          "duration_seconds": 32.222
+          "duration_seconds": 32.114
         },
         {
           "command": [
@@ -405,7 +422,7 @@
           "exit_code": 0,
           "tests": 15,
           "log": "document-pipeline-6.txt",
-          "duration_seconds": 36.573
+          "duration_seconds": 37.793
         },
         {
           "command": [
@@ -422,7 +439,7 @@
           "exit_code": 0,
           "tests": 29,
           "log": "document-pipeline-7.txt",
-          "duration_seconds": 146.599
+          "duration_seconds": 153.838
         },
         {
           "command": [
@@ -439,7 +456,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "document-pipeline-8.txt",
-          "duration_seconds": 37.497
+          "duration_seconds": 36.814
         },
         {
           "command": [
@@ -456,7 +473,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "document-pipeline-9.txt",
-          "duration_seconds": 7.261
+          "duration_seconds": 6.924
         },
         {
           "command": [
@@ -473,7 +490,7 @@
           "exit_code": 0,
           "tests": 17,
           "log": "document-pipeline-10.txt",
-          "duration_seconds": 0.232
+          "duration_seconds": 0.457
         },
         {
           "command": [
@@ -490,7 +507,7 @@
           "exit_code": 0,
           "tests": 24,
           "log": "document-pipeline-11.txt",
-          "duration_seconds": 0.48
+          "duration_seconds": 0.391
         },
         {
           "command": [
@@ -507,7 +524,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "document-pipeline-12.txt",
-          "duration_seconds": 1.13
+          "duration_seconds": 1.143
         },
         {
           "command": [
@@ -524,7 +541,7 @@
           "exit_code": 0,
           "tests": 3,
           "log": "document-pipeline-13.txt",
-          "duration_seconds": 6.571
+          "duration_seconds": 6.1
         },
         {
           "command": [
@@ -541,7 +558,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "document-pipeline-14.txt",
-          "duration_seconds": 29.488
+          "duration_seconds": 28.619
         },
         {
           "command": [
@@ -558,7 +575,7 @@
           "exit_code": 0,
           "tests": 11,
           "log": "document-pipeline-15.txt",
-          "duration_seconds": 45.429
+          "duration_seconds": 43.882
         }
       ]
     }
@@ -572,9 +589,9 @@
         "scripts/validate_unit_stages.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 503.789,
+      "duration_seconds": 518.687,
       "log": "final-tests.txt",
-      "tests": 332
+      "tests": 338
     },
     {
       "name": "chromium",
@@ -583,8 +600,18 @@
         "tests/browser_pipeline.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 12.151,
+      "duration_seconds": 13.088,
       "log": "final-browser.txt"
+    },
+    {
+      "name": "word-upload-browser",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tests/browser_word_upload.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 8.783,
+      "log": "final-word-upload-browser.txt"
     },
     {
       "name": "a4-target-browser",
@@ -593,7 +620,7 @@
         "tests/browser_targets.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 7.087,
+      "duration_seconds": 8.502,
       "log": "final-a4-target-browser.txt"
     },
     {
@@ -603,7 +630,7 @@
         "tests/browser_reviews.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 33.309,
+      "duration_seconds": 32.383,
       "log": "final-review-browser.txt"
     },
     {
@@ -613,7 +640,7 @@
         "tests/browser_correction_flow.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 14.161,
+      "duration_seconds": 14.886,
       "log": "final-correction-browser.txt"
     },
     {
@@ -623,7 +650,7 @@
         "tests/browser_costs.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 7.738,
+      "duration_seconds": 7.691,
       "log": "final-cost-browser.txt"
     },
     {
@@ -633,7 +660,7 @@
         "tests/browser_immediate_images.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 16.833,
+      "duration_seconds": 16.261,
       "log": "final-immediate-image-browser.txt"
     },
     {
@@ -643,7 +670,7 @@
         "tests/browser_report_timeout.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 6.836,
+      "duration_seconds": 6.914,
       "log": "final-report-timeout-browser.txt"
     },
     {
@@ -653,7 +680,7 @@
         "tests/browser_saved_reports.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 8.942,
+      "duration_seconds": 8.853,
       "log": "final-saved-html-browser.txt"
     },
     {
@@ -663,7 +690,7 @@
         "tests/browser_staff_report_view.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 5.216,
+      "duration_seconds": 5.021,
       "log": "final-staff-report-browser.txt"
     },
     {
@@ -673,7 +700,7 @@
         "tests/browser_a4_generation.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 11.819,
+      "duration_seconds": 13.862,
       "log": "final-a4-generation-browser.txt"
     },
     {
@@ -683,7 +710,7 @@
         "tests/browser_layout_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 10.138,
+      "duration_seconds": 11.209,
       "log": "final-layout-editor-browser.txt"
     },
     {
@@ -693,7 +720,7 @@
         "tests/browser_result_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 15.321,
+      "duration_seconds": 14.241,
       "log": "final-result-edit-browser.txt"
     },
     {
@@ -703,7 +730,7 @@
         "tests/browser_saved_reviews.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 15.379,
+      "duration_seconds": 14.675,
       "log": "final-saved-review-browser.txt"
     },
     {
@@ -713,7 +740,7 @@
         "tests/browser_simple_review.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 18.674,
+      "duration_seconds": 18.604,
       "log": "final-simple-review-browser.txt"
     },
     {
@@ -723,7 +750,7 @@
         "tests/browser_workflow.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 21.44,
+      "duration_seconds": 21.861,
       "log": "final-workflow-browser.txt"
     },
     {
@@ -733,7 +760,7 @@
         "tests/browser_technical_analysis.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 23.334,
+      "duration_seconds": 24.244,
       "log": "final-technical-analysis-browser.txt"
     },
     {
@@ -743,7 +770,7 @@
         "tests/browser_report_text_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 22.593,
+      "duration_seconds": 23.432,
       "log": "final-report-text-edit-browser.txt"
     },
     {
@@ -753,26 +780,26 @@
         "tests/html_smoke.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 2.623,
+      "duration_seconds": 2.995,
       "log": "final-html.txt"
     }
   ],
   "source_sha256": {
-    ".devcontainer/devcontainer.json": "9483b5bfef537adcb3eccb15bf74afa40b0b4353f267566f6b7ad1f60ca89abd",
+    ".devcontainer/devcontainer.json": "9f17eb4463cb1a9b313293c263015ce1cfffb68d81c9b5b6707e5e8e11d47c04",
     "prompts/user-report-ko-html.txt": "0dc8ca08ab3d927be4729e1fdf0a91a61ae69d2bd9c273ad4d71bc93bcc7f60a",
     "requirements.lock": "904673c14c6fe1ea7a5989ba43c7518bd8e246b5e82a3cc8600271a9bb5a7b52",
     "scripts/check_api_report.py": "ec535272818773f731cdd0e6f3504a936b14a06477492d09cb04326d84418dae",
     "scripts/inspect_ai_limits.py": "ab9fd730dc6e743706fc0a8414c7c8d7a8edb0e066e45cbb6d14ace942645e2a",
     "scripts/inspect_saved_html.py": "4c1f506969398b07592d9114cb70ac411afcc9e2ee836038bd09321fbb7898f0",
-    "scripts/validate.py": "089a87ee029c54fe47a7282ad2876e4d504d568290699af81a2cdc097c170ab1",
-    "scripts/validate_unit_stages.py": "b23aeaf8ef47e9de92d5704b814f5115662683f3a97ffff75c1566d4b26c87af",
+    "scripts/validate.py": "86f16891f42560ca0f91d0e09b74bfef503dd307dfc409ea6df25f6d270c4507",
+    "scripts/validate_unit_stages.py": "8baae7db0d8ed4f9b597f34a4ebe84c8eaa7b160bd26de7faa289db2449839b8",
     "service.py": "4ac489ae4217e2585c00aca00513bdfa2774798cabbd2008009de3d5e4bc1af9",
     "start.py": "a32d7c4a5d9b252ea34f7e0b9293fe9022e60d39652426de33b28ee9de2473d4",
     "static/analysis-email.js": "639395b072263b2fae10ce12d9595ef309dc42d163ff043878fa272e31e148c2",
     "static/analysis.js": "26fa604a3c10b38586a289d4ee38eccfd636e11dc973f227e5ac79a101e4d591",
     "static/app.css": "8554660c260cd4d52e4ff878e2d61ccd76e5e4aae466f8520c5bc30319f0065b",
-    "static/app.js": "7d34f82ae52ecf4c4ef7a7364a27770fa7295addf51f5caec2558be8f33c195c",
-    "static/index.html": "d263828afdea21872ee626d767f389f8b91a0a3ad6bb8be1489f57b7350d4ec7",
+    "static/app.js": "0db0dcd1f16f6da787aa463857b2eeb526afd387ce46a60ea5ff1a7e2c2f63f3",
+    "static/index.html": "219bdd5043e06b1321df16b08a851db8f8e4138a59ad0a4879f4e2092578af7e",
     "static/report-text-edit.js": "974a405a4ddfadbbaddc6b73e99a9b57e694fe794d5f5ddb6ee71a738684e794",
     "static/review.css": "42e4ea190c37d33711a7832c0fe76224cce21f5eddab81fd307decccd2fc29b4",
     "static/review.js": "04c826d021e19e3441fa4dc8931f688a148d4e836edd93f778042f7c5d8d3cd1",
@@ -782,7 +809,7 @@
     "tests/browser_costs.py": "e7f265bd3e24fd53eb2dd79f6800f2b5d7bfa7bb881159003c46a2a648d56a6f",
     "tests/browser_immediate_images.py": "8cee838375b63a8739b2f60dacea15c0a849f17eb970e8d0d42fb74a28c41c82",
     "tests/browser_layout_edit.py": "02e7e22c03050e02e7ee85eb9378501978b11643832b636097c8c1eee5537e6e",
-    "tests/browser_pipeline.py": "32fa16c85cbebb355d454d04893cafdbdb2f4b93528f041c2736543f77c661e0",
+    "tests/browser_pipeline.py": "887880290a0c4ff429f475a16a7eba5e22731fe40cde21c1edf864e2039f9308",
     "tests/browser_report_text_edit.py": "e6d065aa5118df8eb40273b46845417b0453e14d167ce1147c5ad520e0f22952",
     "tests/browser_report_timeout.py": "ddece68d9eb5d17145d659b095b58e775bcd66da2e7aeffffca091225456b29a",
     "tests/browser_result_edit.py": "2b4d8ca8ecf894b1f66a9a849245fbe3417d4005328b5ff90cd1a32853ca9cb9",
@@ -791,8 +818,9 @@
     "tests/browser_saved_reviews.py": "af00a5a12cdfb06d3483a4d7371393f5c5b837d2a40e6b8d08cfd75f3808a831",
     "tests/browser_simple_review.py": "c9a857e087eb3a532dacb4d585e005db7af3c41a798df037669e472a98dd5d41",
     "tests/browser_staff_report_view.py": "d4b30bd067ae273a13faa65f7139a99055f0f5636a3732cb210e0b40baf9fdee",
-    "tests/browser_targets.py": "81d4c0be19b42d424a696ae0ca7e8a538a37cfbfd2eedbc1d2c2768109b62113",
+    "tests/browser_targets.py": "1ba69afc09714a28763b8b9a4af01450134e1321c052e6ee737927d883b0fb22",
     "tests/browser_technical_analysis.py": "18097ecc615ac4106133643389e574d4c5aa2405da4a5cec7c2a40112b989f46",
+    "tests/browser_word_upload.py": "6ff21c0b396518349d1d2636922140eea9d771922f74500272dcef976b9e68c7",
     "tests/browser_workflow.py": "0b73e186e82a2bfc8f6363040063a4aa1d0c9f715a1aaa7d712fd0398b6d9aec",
     "tests/component_harness.py": "b63dbe1af744ad4cc4abe413f57bd51e73812630195ca4501806861702076147",
     "tests/fixtures.py": "821bc8a1d2b3c98ab1b7baf69d10691ce815dfce0d302699a7e4749240f2425f",
@@ -828,11 +856,13 @@
     "tests/test_technical_analysis.py": "b0f0b2c8b807ebd59979f2569dadcd9171718b94e3ebf6dfbe109df4bcedcec6",
     "tests/test_terminology.py": "21ae719e1e6e3653e069c89258813e9bcea8dc535c822d6bc76d0c9b2a37a241",
     "tests/test_verification.py": "54ca21aa792f6e80954492d41c5d9437345868a4633944ed6ead4a766ad587f1",
+    "tests/test_word_source.py": "d38f7e15052aac55c5c0795bd38ca5eaa5644f461804bd39803f1a25b5e1f662",
     "tests/test_workflow.py": "fa3955f6fece06c20a0deec03e75408f33e5aacf760e4eae784b0758ff95407c",
-    "tests/test_workspace.py": "389482d432debdcf1160eb8ff38ce710c3186892badc61a8a45252e5b8e25839",
+    "tests/test_workspace.py": "5d1d80248bf403c49b166ff034d18e1b7b60b7d5d47ba303b039f1e0526b23d8",
     "tests/vendor/pdfjs/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
     "tests/vendor/pdfjs/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
     "tests/vendor/pdfjs/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
+    "tests/word_fixtures.py": "2f3ef3c86ec93a72c5b4024731efe1ed5b287a9f2ef64f3989d9730d659536f4",
     "urs/__init__.py": "7bb470b921aaedbe3f3a0532b94a66b6977ad147af205097b58f796dfe3c5224",
     "urs/__main__.py": "944c7b6e1a1db3ac08edd7ef98af52aae7c3e47c15114637f299820943073067",
     "urs/a4_pages.py": "36933dc1b8bdd7e181543d054ecb4eefc20241217c03293ab871f8cd9b051a35",
@@ -840,7 +870,7 @@
     "urs/ai_settings.py": "1362cf47586309973ba9d1a31dff037edf38e654605fc03bba000ee60a6be80c",
     "urs/analysis_email.py": "ec8532771829c53d308708d7a64591464b7daa97efdb1aac77d82c8b851cfc2d",
     "urs/audit.py": "0312bfe9e814de47bfabafa8361df600686f571abfb060708ebb84ba222a005e",
-    "urs/backup.py": "d19ca817eea6969c23330900184c9d80124caa42ef89c571a7457d22ed8d382e",
+    "urs/backup.py": "ffae3fbf99f348948ac59a7cf1bd93556c6b1ddc8e4fd30e938f026e85b625f1",
     "urs/browser_setup.py": "9578ff5dd73724b2018b1ec3a7c45e9da475eeb1dbd278e419eb418b9b677b49",
     "urs/correction_context.py": "eb21e2d4c0391cbd9d16bd5f6a77101e3e79d689e7a748c3d873590e1ebad1c1",
     "urs/corrections.py": "ea188c8e30f83e24aa401873a3734fa62aae7ca5c505b8e84a6484ea52482c27",
@@ -877,105 +907,121 @@
     "urs/terminology.py": "8f7385954224b6ca004621d1b32ce5deec26653c282b963fc554fad910f011f7",
     "urs/usage_audit.py": "97900b3cf86640b6ede5318cf30b54bffb06ca7e132f120c7ef7ec253dd457d9",
     "urs/verification.py": "efa63924d6e96b44655017ac104d4827c9b4a0b9d204b13a9169e62f60d78f2c",
-    "urs/web.py": "ec578fdeba3453ce23c0787e390127b43a2b527dd3f201f8bd30c54cbc58a895",
+    "urs/web.py": "eff20235e4ca9a1a281854bb8aa5bf69aca2bb28c75b21acdfbbde10363aadc5",
+    "urs/word_source.py": "e4807905e357b1edeae171e0bbcf23caed2482f11aa1ae687ae4de028d1dc5bd",
     "urs/workflow.py": "de55d563bd04e5e71fd69cd7c728c87150352c9e460a05628a23adc0659408c3",
-    "urs/workspace.py": "489396ceff569c610b12db92d2a683d68940dfad8b7080c8f1f59e2da6894e9f"
+    "urs/workspace.py": "5703302d6c5e2299aab8a80102fec2ba2856e265ef9b84174014eb105aa45e56"
   },
   "evidence_sha256": {
-    "simple-review-done.png": "19d9dd816819383171711cdaf9b792bc734e80c3343e30afafb3985ec5431066",
-    "report-edit-mobile.png": "9c6e9ee9cadfc736d793695eccf3766bfe34b81f48d22022587ea09552eb144e",
-    "technical-readable-report.png": "08bf3dece20a5ea9d2232affb075baf43d4aa9fc41337c36f4ef1d59c7c10fb6",
-    "a4-generation-page23.png": "a3d3a4b9eca66879517b884863b89ae7f426fdf19ff6995313c8a0a94a9be034",
-    "html-request-contract.json": "959e2095d6f68bc2c5eb622a5c411a4cfdd9900ccac82c522c082a99e4cd7fe4",
-    "report-timeout-settings.png": "a13c6f3d070d2a0f078ede6c6cb63f2183f9f035bafad71b227148a992383c89",
-    "final-flow-policy-recheck.txt": "d5489ac50d3e8882be558f7386445585678da1bf3653d473d73946e2394c698f",
-    "final-review-browser.txt": "0113ee04c144091ddb978e5e4f07b6ef60984037975cf17ebd6e6525bce01f17",
-    "staff-report-hidden-page23.png": "526d81b3c953598ac67d22401e3852c9eade927427e8bb578f6653906e075d86",
-    "result-edit-remaining.png": "ba0934deefa99b86220c159670e5c8e6c787891643ade6a1a1b057ad62ebdfe4",
-    "final-report-text-edit-browser.txt": "fcc7935489d1a608a1ba829178a735a72d5e8dd62baac6bc5700c5d4976d79b3",
-    "ai-settings-desktop.png": "b39e1eee6267a4c0eeec4b0b00acbd8b78e94476fd48c2b8f233b3568a08d1c5",
-    "final-layout-editor-browser.txt": "420583b22b2dcd9e6251907744fe6ebcfe848809a2b296fc7bbad31bd8aeea5a",
-    "ai-settings-mobile.png": "e784120a9e5066a9335e31f57ca5019385b016aca1c959c6e3f60ff1036942ce",
-    "review-source-visible.png": "54b472c3240de80095b6e85441d868ecac7448e2c4005676dfb861ebb4d1804b",
-    "saved-review-history.png": "ab6fdf9261d903d3d333e4bc4577fe2884299d986383bc6961633c0e17bb55bf",
-    "final-a4-generation-browser.txt": "a0e373ed13e5050d2eee09919eee693c264d975ee098e79bdd562a933b3997c6",
-    "final-correction-browser.txt": "8f68bec3ac63107ac9843c23aca41731dcf9c1055285b896e8be0e6b264fa03a",
-    "review-result-a4-print.pdf": "480135564bb3a45f11e351c5d6c6212baa7c74117f783adc98297f805b97dafe",
-    "final-validation-resume.txt": "07da6004ff898c56cf2442eb9dd760ce200deb5197c0e9f5fdac593183920bc3",
-    "review-open-editor.png": "16895afe40be16a261f3dd0233f5baf04e6bb7b252906038af471c791f4a7da9",
-    "final-report-timeout-browser.txt": "21cfc323624ebb006af9cb387e924f4267991a8334e9f4df71ff15b1b0add348",
-    "final-a4-target-browser.txt": "57552efa06e16ee53c5fce6e180988d34b603e3d96d1cb94f77e1cdd5c8d1fea",
-    "immediate-original-images.png": "673f8b56b7c53259a1ad72051765c4a813e642b0889d3eba6f2ee7b9a5ff11c8",
-    "correction-result-before.png": "1fcebcf2ac2851cb0724ae3acd95c30e033224feed24a0fdcd01f8d13a3a68a3",
-    "saved-html-previous.png": "000d73b3d9f429c651ba048557437a08bcdff0e62ab977d849ac4c6bdc2832b4",
-    "final-result-edit-browser.txt": "8c2755c559dd1c86e5a3b711350c076ddc0df513c0c2387e2d6726448d55db16",
-    "final-immediate-image-browser.txt": "c45723d8a0cd01582bdbf80e8bc35328807949d9b54183916cf005dd02c88dd5",
-    "saved-review-easy-edit.png": "224c0e353302ac1ae264f6505ef59955b71fd2b0fde9f0e4f7215d0ce4b4b296",
-    "model-layout-before.html": "3ca0b8d5236bad58f61a770b75036ba0309e62832e78ad298648278ab8f300c4",
-    "synthetic-model-final.html": "5d41af839510b99202a599b52dae608cc2cab6ef7dec12a67e5bcbf6632f6f2c",
-    "final-correction-recheck.txt": "1f5271a03e24984fb7d27b199064cf9deae19b41173ba18a5734e4ef22f8fda6",
-    "cost-preview.png": "c7a65fb3bb9ba5b298a02f5cf0776e128dbeac6c504ce4b46a94ba2feab8a1ee",
-    "final-simple-review-browser.txt": "606ccd00463e4917b99c39e5f7ea7e8ff5a41b32908fc16d93f7264ece9517ad",
-    "workflow-css.png": "b349038749e6aa3c7e046dd113966c9b413763fdc55e422917d566f9ec34b119",
-    "correction-result-applied.png": "cadccc69c71ee9411cd7f386fb133c1ec4e50ce36c0bb00e7b7d287ffa37c429",
-    "model-layout-final.html": "097adcf5e900db31af0b7adfa1089752df2a79a62fb66df36df48a1eabeb1c1c",
-    "staff-report-pass-guide.png": "50e02be64c4f881474f983f3d857b545b65ee13c66842d22720ff1456e5908b7",
-    "saved-html-none.png": "e98ec05da51c34aeacea686bbbbe52918d733d81a0501c7d301c5787dc64ef4f",
-    "technical-readable-variable-fields.png": "dcbc480a1ea93aaa98ea770107d5f1302b8c99d34ab10db19b7abc9e88183449",
-    "layout-editor.png": "6ad682e32b2db36047a0e62b869961bf3cefb2e4b91a336793f362909bf2bf53",
-    "saved-html-end-check.png": "2d0d1b46bdf2e13adce6b5198df846363f6961862e4ee9f0f26e5948fb6aaf6b",
     "a4-generation-check.json": "f31bc69e364fef82afa108b62f36ea798836094cd4c10f82f10b980c2b19cddd",
-    "final-cost-browser.txt": "e1b71f2a6c3417d86381cf8e27cc17dd305846d7f48d931847a5017ad7b80fb9",
-    "technical-readable-mobile.png": "4300eaf4d213af8d2941d9c0f6b3bb27da1cf8347b17bd83a24d62ad140360bb",
-    "correction-result-mobile.png": "1d5051f472fbff020be0a2565cc9ffa226f8bc280727c60468dbe6b1895c26ca",
-    "staff-report-primary.png": "b7c873510ac8c0e9d450a25f1426cac83f2f4e77b20f1c4f2c5dde2e206c5c83",
-    "final-office.txt": "c0972375ff23124232bb122e0743bdd7ee309b516ef164e00bbab805a423ffcb",
-    "final-staff-report-browser.txt": "ceb7f951c51c6939176522579ac5063aceaf068b48e1a9a019776c4e296211eb",
-    "correction-result-reverified.png": "0f4a90a358c081c2c0d927e215516aa9a45c39a56b9056bb24340941352b5583",
-    "final-saved-review-recheck.txt": "c877484f173c1659e5c5d435904d299c46dec11ec33d04caa2f874b826c13865",
-    "review-result-buttons.png": "d00e73b86dea184510911526ca6c44cb9b6a8f0345d3dece215eae49cd1802ce",
-    "technical-readable-detailed.png": "591fc869a2df23c0c2c1d9467f310d0fe168593749473d00ee6f9c6aedda96a0",
-    "model-layout-page9.png": "3e5d62e4e19a7c67e4d790b35323a18267962a264baee6d582a82745798845fc",
-    "model-layout-page23.png": "dc50e3f771838b7fdc875d4ee765206055a4fbb431301304c62df9a46cd8e30c",
-    "workflow-mobile.png": "d6741a23f643e0b485dae869898a0cce70373ad35c5481190e6c8067ac5162e7",
-    "html-comparison.json": "9d2feaad9ade27fcd36e14b700447adeba1442832e079a96ef9fc5411cc6763f",
-    "report-edit-saved.png": "2989670d393882dde23fec36a76468b42295fcb6a1155216455a5bcb85a959b9",
+    "a4-generation-page23.png": "a3d3a4b9eca66879517b884863b89ae7f426fdf19ff6995313c8a0a94a9be034",
     "a4-generation-page9.png": "6c3e12943eb0f67662903f5fcbfbe8be663fed6adf6b0e197aca39e389398acc",
-    "report-edit-form.png": "2b31614ffef64cb2308d9ba2540d42e57eb1f90e64434699aee4499349ac72a9",
-    "workflow-css-direct.png": "c8cc39b6f8cc330c9d8d944c6d31169126aef1e1d9df77bbb0db225aff94a774",
-    "technical-readable-next.png": "334d3536dbca3f74eb56a4acfc683f19d4414612ae9814b28d76f4334541f59f",
-    "review-verification.png": "9d89e38c2a403b1a41a95e211866d30758bbea26ec4d5aa27215021a9b863373",
+    "a4-target-registration.png": "1dce19a1bca63946a9195496515fb3e8084d9d225e3cf0123f94e3650ac91848",
+    "ai-settings-desktop.png": "b39e1eee6267a4c0eeec4b0b00acbd8b78e94476fd48c2b8f233b3568a08d1c5",
+    "ai-settings-mobile.png": "e784120a9e5066a9335e31f57ca5019385b016aca1c959c6e3f60ff1036942ce",
     "correction-report-images.png": "50f6a24edd0ef8cd596b83564929b273376fbb9a888be6d0abf0030f5111f920",
-    "final-html.txt": "b1201bd2d4e9ce4be4abddead070970dd9142012d9f9e818fe676c26fa1615ea",
-    "html-report-mobile.png": "2848ebdba78fc874e8f604eb7e0e5a4c1b9292f14c752c456702b629d3ae3f99",
-    "final-workflow-browser.txt": "cafa5179b19b2d047ccf966ff9180b1d5a462f25e88148cbea0797767c2ddbea",
-    "simple-review-before.png": "043a5ea3edd0ad6644e7265080be5ee7bab463331b64d8051d9aec2aba5923a5",
-    "a4-target-registration.png": "554f08acd565c994a09c22d54e48f4d5e7522ba3a4b89fef5c438bd301cf123c",
-    "synthetic-model-original.html": "cf27f4f6173aa8aa5408022a03567e481be0e920a25d2ee5fd234b426d6908a7",
-    "technical-readable.png": "6e712582722803941a157a4fea4f6c7a8be2c6c3d27f26150d6dcac2f87a9c1d",
-    "final-tests.txt": "5778a3979bcd608045bd66746af179e8341ba665fad89233a750d6c33ef91bb0",
-    "html-report-desktop.png": "6e7afabc6a501503fa4e878e9f071f12311dd9d5fdd4827f67a3b0fd64cf91af",
-    "workflow-server-update.png": "658ac20ab38efe0da70eea1886bb463e1193e7e45a2de7633c13fcb7292487d6",
-    "final-saved-html-browser.txt": "7025b41ed981bbc1b74ace2ffa0bb633e1b5a47df68df1570162ca93be2648b9",
-    "final-result-edit-recheck.txt": "2428470ae5d0782ad3105480dcf9875e709d6700d2d41f4c15a4b7cabaf2b6eb",
-    "result-edit-applied.png": "1e7f435fbd8454867b8fa1dc59c36c3c515e1794579286c9fcf6f852369f1b71",
-    "technical-readable-email.png": "54fe395603ed099a2706ddddab1e5183c1815bb699907335c8aa3ca86c962e7e",
-    "model-layout-check.json": "cba389e454a0da987b4ec5d28559c5fd51f129a77a16705ff77e0bc099f135ed",
-    "workflow-css-entry.json": "7c05816908245b910cf583716be01387273985461a46c47fc595351b3921fdd0",
-    "review-analysis.png": "394b3b16fda720a87952feb0f353665c4b1162250251fd7af737d58c381d1c81",
-    "workflow-report.png": "fea8f15eb8281517dd079251cc5a1b66056f6da929b078a1484d20ad6feb101b",
-    "immediate-image-check.json": "e5795351397b5250ae30fc9d01b731a2b5fde4efa1c69c356fae8dbf9b1a585e",
-    "final-saved-review-browser.txt": "d700c91292398fc3304af43411f016e92884dab994a14b8f4541a15dd993b0ef",
-    "technical-readable-blocked.png": "382c0934d1c2fe335e059f23a07f73e3ce87d71348e12ade9633c2d790558496",
-    "final-technical-analysis-browser.txt": "0b1aea13872772d77116fb67cecd6727d2279f0363e78cf80eade021b3d503a3",
+    "correction-result-applied.png": "cadccc69c71ee9411cd7f386fb133c1ec4e50ce36c0bb00e7b7d287ffa37c429",
+    "correction-result-before.png": "1fcebcf2ac2851cb0724ae3acd95c30e033224feed24a0fdcd01f8d13a3a68a3",
+    "correction-result-mobile.png": "1d5051f472fbff020be0a2565cc9ffa226f8bc280727c60468dbe6b1895c26ca",
+    "correction-result-reverified.png": "0f4a90a358c081c2c0d927e215516aa9a45c39a56b9056bb24340941352b5583",
     "cost-ledger.png": "66f3c4e4db97a105f6c483d3bc18cf4f7b934ea0dc45ff5a2698fde338071db4",
+    "cost-preview.png": "c7a65fb3bb9ba5b298a02f5cf0776e128dbeac6c504ce4b46a94ba2feab8a1ee",
+    "final-a4-generation-browser.txt": "a0e373ed13e5050d2eee09919eee693c264d975ee098e79bdd562a933b3997c6",
+    "final-a4-target-browser.txt": "57552efa06e16ee53c5fce6e180988d34b603e3d96d1cb94f77e1cdd5c8d1fea",
     "final-browser.txt": "256c95b9b2fd3fc9e80ce17a6cda25a84425c45e5be2abee4238099949261dd7",
+    "final-correction-browser.txt": "8f68bec3ac63107ac9843c23aca41731dcf9c1055285b896e8be0e6b264fa03a",
+    "final-correction-recheck.txt": "1f5271a03e24984fb7d27b199064cf9deae19b41173ba18a5734e4ef22f8fda6",
+    "final-cost-browser.txt": "e1b71f2a6c3417d86381cf8e27cc17dd305846d7f48d931847a5017ad7b80fb9",
+    "final-flow-policy-recheck.txt": "d5489ac50d3e8882be558f7386445585678da1bf3653d473d73946e2394c698f",
+    "final-html.txt": "b1201bd2d4e9ce4be4abddead070970dd9142012d9f9e818fe676c26fa1615ea",
+    "final-immediate-image-browser.txt": "c45723d8a0cd01582bdbf80e8bc35328807949d9b54183916cf005dd02c88dd5",
+    "final-layout-editor-browser.txt": "420583b22b2dcd9e6251907744fe6ebcfe848809a2b296fc7bbad31bd8aeea5a",
+    "final-office.txt": "c0972375ff23124232bb122e0743bdd7ee309b516ef164e00bbab805a423ffcb",
+    "final-report-text-edit-browser.txt": "fcc7935489d1a608a1ba829178a735a72d5e8dd62baac6bc5700c5d4976d79b3",
+    "final-report-timeout-browser.txt": "21cfc323624ebb006af9cb387e924f4267991a8334e9f4df71ff15b1b0add348",
+    "final-result-edit-browser.txt": "8c2755c559dd1c86e5a3b711350c076ddc0df513c0c2387e2d6726448d55db16",
+    "final-result-edit-recheck.txt": "2428470ae5d0782ad3105480dcf9875e709d6700d2d41f4c15a4b7cabaf2b6eb",
+    "final-review-browser.txt": "0113ee04c144091ddb978e5e4f07b6ef60984037975cf17ebd6e6525bce01f17",
+    "final-saved-html-browser.txt": "7025b41ed981bbc1b74ace2ffa0bb633e1b5a47df68df1570162ca93be2648b9",
+    "final-saved-review-browser.txt": "d700c91292398fc3304af43411f016e92884dab994a14b8f4541a15dd993b0ef",
+    "final-saved-review-recheck.txt": "c877484f173c1659e5c5d435904d299c46dec11ec33d04caa2f874b826c13865",
+    "final-simple-review-browser.txt": "606ccd00463e4917b99c39e5f7ea7e8ff5a41b32908fc16d93f7264ece9517ad",
+    "final-staff-report-browser.txt": "ceb7f951c51c6939176522579ac5063aceaf068b48e1a9a019776c4e296211eb",
+    "final-technical-analysis-browser.txt": "0b1aea13872772d77116fb67cecd6727d2279f0363e78cf80eade021b3d503a3",
+    "final-tests.txt": "a3025c5a083a9510b6a5ab4923b3d56bd8676ec1ea914892b5afd1e6cd71e49b",
+    "final-validation-resume.txt": "3cde7bee40ab53daf76a19a2b270dce947f6a511959838cf98590ed6dd387bfa",
+    "final-word-upload-browser.txt": "9d735204c87b2f54dd0b5ac56f28bfc43386eb3b8a0d9314a184b7179ad74c98",
+    "final-workflow-browser.txt": "cafa5179b19b2d047ccf966ff9180b1d5a462f25e88148cbea0797767c2ddbea",
+    "html-comparison.json": "9d2feaad9ade27fcd36e14b700447adeba1442832e079a96ef9fc5411cc6763f",
+    "html-report-desktop.png": "6e7afabc6a501503fa4e878e9f071f12311dd9d5fdd4827f67a3b0fd64cf91af",
+    "html-report-mobile.png": "2848ebdba78fc874e8f604eb7e0e5a4c1b9292f14c752c456702b629d3ae3f99",
+    "html-request-contract.json": "5016ca532456bc036f05ab715edabd3f49faad9e153267e8e0a41c4a712e083c",
+    "immediate-image-check.json": "e5795351397b5250ae30fc9d01b731a2b5fde4efa1c69c356fae8dbf9b1a585e",
+    "immediate-original-images.png": "673f8b56b7c53259a1ad72051765c4a813e642b0889d3eba6f2ee7b9a5ff11c8",
+    "layout-editor.png": "6ad682e32b2db36047a0e62b869961bf3cefb2e4b91a336793f362909bf2bf53",
+    "model-layout-before.html": "3ca0b8d5236bad58f61a770b75036ba0309e62832e78ad298648278ab8f300c4",
+    "model-layout-check.json": "cba389e454a0da987b4ec5d28559c5fd51f129a77a16705ff77e0bc099f135ed",
+    "model-layout-final.html": "097adcf5e900db31af0b7adfa1089752df2a79a62fb66df36df48a1eabeb1c1c",
+    "model-layout-page23.png": "dc50e3f771838b7fdc875d4ee765206055a4fbb431301304c62df9a46cd8e30c",
+    "model-layout-page9.png": "3e5d62e4e19a7c67e4d790b35323a18267962a264baee6d582a82745798845fc",
+    "report-edit-form.png": "1d3398e1b650cb10f91cfe9b952fe0534ef69da9482f976d99539ee29534aee3",
+    "report-edit-mobile.png": "9c6e9ee9cadfc736d793695eccf3766bfe34b81f48d22022587ea09552eb144e",
+    "report-edit-saved.png": "a1dce46b2fe78b534151d89cd1ebe2c441c84d0f9e79fa51c4861c0e3d36266e",
+    "report-timeout-settings.png": "a13c6f3d070d2a0f078ede6c6cb63f2183f9f035bafad71b227148a992383c89",
+    "result-edit-applied.png": "1e7f435fbd8454867b8fa1dc59c36c3c515e1794579286c9fcf6f852369f1b71",
+    "result-edit-remaining.png": "ba0934deefa99b86220c159670e5c8e6c787891643ade6a1a1b057ad62ebdfe4",
+    "review-analysis.png": "394b3b16fda720a87952feb0f353665c4b1162250251fd7af737d58c381d1c81",
     "review-no-change.png": "350798e058643fef5f73a0edb8a06b507833e656da323408883aca377c478d8c",
-    "saved-html-current.png": "1ee6372c6008b17d83b4668606dd0ed4defc3da66ba3d7445583ae325c29b860",
-    "workflow-corrected.png": "7460d91789f58526acbd2275f34c77837939c96718651026e7793eca8cd1bbb6"
+    "review-open-editor.png": "16895afe40be16a261f3dd0233f5baf04e6bb7b252906038af471c791f4a7da9",
+    "review-result-a4-print.pdf": "b3d72dbe374cd6e9a743925718278d31b55ac4a3042025d9f223fcc38968c8d1",
+    "review-result-buttons.png": "d00e73b86dea184510911526ca6c44cb9b6a8f0345d3dece215eae49cd1802ce",
+    "review-source-visible.png": "54b472c3240de80095b6e85441d868ecac7448e2c4005676dfb861ebb4d1804b",
+    "review-verification.png": "9d89e38c2a403b1a41a95e211866d30758bbea26ec4d5aa27215021a9b863373",
+    "saved-html-current.png": "64c272da049bf17a69234341c76c68d374f9e305554a0408307e0c51ee3aa1b5",
+    "saved-html-end-check.png": "67e732d7bf8f41f529750f0b40cd0b479523d97095cd89be09a21866a64a85f5",
+    "saved-html-none.png": "b220f45aaecb8610a166e550f56296f2055f80a49a75c9c67a68f17429abe03b",
+    "saved-html-previous.png": "3c5e4ff539afc8831a604c2b0d7ba39a48840450b8b35a7c369ca397bcaa4c84",
+    "saved-review-easy-edit.png": "224c0e353302ac1ae264f6505ef59955b71fd2b0fde9f0e4f7215d0ce4b4b296",
+    "saved-review-history.png": "929693b0f8637f5813c63a7d8c27c095eada731aba7e923c3292cf8465e00dfa",
+    "simple-review-before.png": "043a5ea3edd0ad6644e7265080be5ee7bab463331b64d8051d9aec2aba5923a5",
+    "simple-review-done.png": "19d9dd816819383171711cdaf9b792bc734e80c3343e30afafb3985ec5431066",
+    "staff-report-hidden-page23.png": "526d81b3c953598ac67d22401e3852c9eade927427e8bb578f6653906e075d86",
+    "staff-report-pass-guide.png": "50e02be64c4f881474f983f3d857b545b65ee13c66842d22720ff1456e5908b7",
+    "staff-report-primary.png": "b7c873510ac8c0e9d450a25f1426cac83f2f4e77b20f1c4f2c5dde2e206c5c83",
+    "synthetic-model-final.html": "5d41af839510b99202a599b52dae608cc2cab6ef7dec12a67e5bcbf6632f6f2c",
+    "synthetic-model-original.html": "cf27f4f6173aa8aa5408022a03567e481be0e920a25d2ee5fd234b426d6908a7",
+    "technical-readable-blocked.png": "382c0934d1c2fe335e059f23a07f73e3ce87d71348e12ade9633c2d790558496",
+    "technical-readable-detailed.png": "591fc869a2df23c0c2c1d9467f310d0fe168593749473d00ee6f9c6aedda96a0",
+    "technical-readable-email.png": "54fe395603ed099a2706ddddab1e5183c1815bb699907335c8aa3ca86c962e7e",
+    "technical-readable-mobile.png": "4300eaf4d213af8d2941d9c0f6b3bb27da1cf8347b17bd83a24d62ad140360bb",
+    "technical-readable-next.png": "ddcb43928bfbd4d13846439b7d252c3fba30cbd90b89cde08c2da137cec02b8a",
+    "technical-readable-report.png": "08bf3dece20a5ea9d2232affb075baf43d4aa9fc41337c36f4ef1d59c7c10fb6",
+    "technical-readable-variable-fields.png": "dcbc480a1ea93aaa98ea770107d5f1302b8c99d34ab10db19b7abc9e88183449",
+    "technical-readable.png": "6e712582722803941a157a4fea4f6c7a8be2c6c3d27f26150d6dcac2f87a9c1d",
+    "workflow-corrected.png": "7460d91789f58526acbd2275f34c77837939c96718651026e7793eca8cd1bbb6",
+    "workflow-css-direct.png": "2bf9abaad354dd708b3c5c123dddf9f32125de834bcdf3db66b1f74861404090",
+    "workflow-css-entry.json": "7c05816908245b910cf583716be01387273985461a46c47fc595351b3921fdd0",
+    "workflow-css.png": "b349038749e6aa3c7e046dd113966c9b413763fdc55e422917d566f9ec34b119",
+    "workflow-mobile.png": "fcbfc124759e542bab866a40c95e6c422247c9c701c7372c167e25a77e75330b",
+    "workflow-report.png": "fea8f15eb8281517dd079251cc5a1b66056f6da929b078a1484d20ad6feb101b",
+    "workflow-server-update.png": "658ac20ab38efe0da70eea1886bb463e1193e7e45a2de7633c13fcb7292487d6",
+    "workflow-word-contract.json": "646049f06c44ecd993886639a7748e4d2be481f85647503daf0380f9a469df49",
+    "workflow-word-report.png": "8ecacdd85bc9a1cd8db656f51a8badb326498058784a3723a4fe1bde7f0a3008",
+    "workflow-word-upload.png": "aa64a40a7880e3bf5a9b6eeefd726a0441fede89eb884becc361c46125b4d610"
   },
   "real_openai_verified": false,
   "real_customer_urs_verified": false,
   "accuracy_99_demonstrated": false,
-  "all_requirements_completed": false
+  "all_requirements_completed": false,
+  "resumed_validation": [
+    {
+      "reason": "Existing A4 browser test replaced fixed 200ms timing and split focus/Enter on asynchronously recreated controls with enabled Playwright clicks and an explicit readiness wait. No production source changed after the full run; prior successful runners retained only with matching source and evidence hashes.",
+      "reused_successful_runners": 3,
+      "rerun_start": "a4-target-browser",
+      "changed_tests_only": [
+        "tests/browser_targets.py"
+      ],
+      "all_current_production_source_hashes_unchanged": true
+    }
+  ]
 }

@@ -1,17 +1,11 @@
-test_cli_backup_restore_and_nonzero_exit_for_overwrite (test_backup.BackupTests.test_cli_backup_restore_and_nonzero_exit_for_overwrite) ... ok
-test_consistent_snapshot_restores_original_history_and_requires_new_login (test_backup.BackupTests.test_consistent_snapshot_restores_original_history_and_requires_new_login) ... ok
-test_damaged_report_blocks_backup_and_restore (test_backup.BackupTests.test_damaged_report_blocks_backup_and_restore) ... ok
-test_damaged_source_crops_blocks_backup_and_restore (test_backup.BackupTests.test_damaged_source_crops_blocks_backup_and_restore) ... ok
-test_existing_target_and_original_are_never_overwritten (test_backup.BackupTests.test_existing_target_and_original_are_never_overwritten) ... ok
-test_invalid_database_does_not_create_output (test_backup.BackupTests.test_invalid_database_does_not_create_output) ... ok
-test_missing_report_blocks_backup_and_restore (test_backup.BackupTests.test_missing_report_blocks_backup_and_restore) ... ok
-test_missing_source_crops_blocks_backup_and_restore (test_backup.BackupTests.test_missing_source_crops_blocks_backup_and_restore) ... ok
-test_processed_html_and_source_crops_survive_restore (test_backup.BackupTests.test_processed_html_and_source_crops_survive_restore) ... ok
-test_restored_cli_server_serves_original_and_audit_after_relogin (test_backup.BackupTests.test_restored_cli_server_serves_original_and_audit_after_relogin) ... ok
-test_sqlite_backup_includes_committed_wal_changes (test_backup.BackupTests.test_sqlite_backup_includes_committed_wal_changes) ... ok
-test_tampered_evidence_blocks_backup (test_backup.BackupTests.test_tampered_evidence_blocks_backup) ... ok
+test_backup_restores_word_and_pdf_without_mutating_source (test_word_source.WordSourceTests.test_backup_restores_word_and_pdf_without_mutating_source) ... ok
+test_bad_word_missing_converter_timeout_failure_have_no_partial_document (test_word_source.WordSourceTests.test_bad_word_missing_converter_timeout_failure_have_no_partial_document) ... ok
+test_existing_pdf_remains_byte_identical (test_word_source.WordSourceTests.test_existing_pdf_remains_byte_identical) ... ok
+test_other_owner_rejected_before_conversion (test_word_source.WordSourceTests.test_other_owner_rejected_before_conversion) ... ok
+test_real_docx_conversion_preserves_table_text_image_and_pdf_route (test_word_source.WordSourceTests.test_real_docx_conversion_preserves_table_text_image_and_pdf_route) ... ok
+test_real_legacy_doc_is_converted_and_original_preserved (test_word_source.WordSourceTests.test_real_legacy_doc_is_converted_and_original_preserved) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 13.487s
+Ran 6 tests in 3.440s
 
 OK

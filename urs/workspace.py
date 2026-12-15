@@ -54,6 +54,9 @@ class Workspace:
             CREATE TABLE IF NOT EXISTS report_settings(owner TEXT,version INTEGER,prompt TEXT,PRIMARY KEY(owner,version));
             CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, owner TEXT, title TEXT);
             CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, project TEXT, name TEXT, original BLOB, sha256 TEXT, pages INTEGER);
+            CREATE TABLE IF NOT EXISTS word_sources(document TEXT PRIMARY KEY, name TEXT, payload BLOB, sha256 TEXT, format TEXT);
+            CREATE TRIGGER IF NOT EXISTS preserve_word_update BEFORE UPDATE ON word_sources BEGIN SELECT RAISE(ABORT, 'Word original is immutable'); END;
+            CREATE TRIGGER IF NOT EXISTS preserve_word_delete BEFORE DELETE ON word_sources BEGIN SELECT RAISE(ABORT, 'Word original is immutable'); END;
             CREATE TRIGGER IF NOT EXISTS preserve_original_update BEFORE UPDATE ON documents BEGIN SELECT RAISE(ABORT, 'original is immutable'); END;
             CREATE TRIGGER IF NOT EXISTS preserve_original_delete BEFORE DELETE ON documents BEGIN SELECT RAISE(ABORT, 'original is immutable'); END;
             ''')
@@ -148,17 +151,24 @@ class Workspace:
     def documents(self, owner, project):
         with self.workflow.connect() as db:
             self._project(db, owner, project)
-            return [dict(r) for r in db.execute('SELECT id,name,sha256,pages FROM documents WHERE project=? ORDER BY rowid', (project,))]
+            return [dict(r) for r in db.execute('SELECT d.id,d.name,d.sha256,d.pages,w.name AS source_name,w.format AS source_format,w.sha256 AS source_sha256 FROM documents d LEFT JOIN word_sources w ON w.document=d.id WHERE d.project=? ORDER BY d.rowid', (project,))]
 
     def upload(self, owner, project, name, payload):
         with self.workflow.connect() as db:
             self._project(db, owner, project)
-        if not isinstance(name, str) or not name.lower().endswith('.pdf') or len(name) > 240:
-            raise ValueError('PDF 파일만 등록할 수 있습니다.')
+        if not isinstance(name, str) or len(name) > 240 or Path(name).suffix.lower() not in {'.pdf', '.docx', '.doc'}:
+            raise ValueError('PDF 또는 Word(.docx, .doc) 파일을 선택해 주세요.')
         # Client filename is display metadata only; never used as a storage path.
         name = name.replace('\\', '/').split('/')[-1]
         if not isinstance(payload, bytes) or not 0 < len(payload) <= MAX_PDF:
-            raise ValueError('PDF 크기는 최대 20MB입니다.')
+            raise ValueError('등록 파일 크기는 최대 20MB입니다.')
+        word = None
+        suffix = Path(name).suffix.lower()
+        if suffix in {'.docx', '.doc'}:
+            from urs.word_source import to_pdf
+            word = (name, payload, hashlib.sha256(payload).hexdigest(), suffix[1:])
+            payload = to_pdf(payload, suffix)
+            name = Path(name).stem + '.pdf'
         if not payload.startswith(b'%PDF-'):
             raise ValueError('PDF 형식이 아닙니다.')
         try:
@@ -176,6 +186,9 @@ class Workspace:
         with self.workflow.connect() as db:
             self._project(db, owner, project)
             db.execute('INSERT INTO documents VALUES(?,?,?,?,?,?)', (document, project, name, payload, digest, pages))
+            if word:
+                db.execute('INSERT INTO word_sources VALUES(?,?,?,?,?)', (document, *word))
+                self.workflow._event(db, document, 1, 'word_converted', {'source_sha256': word[2], 'pdf_sha256': digest, 'format': word[3], 'actor': owner})
             db.execute('INSERT INTO jobs VALUES(?,1,?)', (document, content))
             self.workflow._event(db, document, 1, 'original_uploaded', {'sha256': digest, 'pages': pages, 'actor': owner})
         self.workflow.run(document, 'source', self.validators())
@@ -191,14 +204,30 @@ class Workspace:
                 raise ValueError('원본 무결성 검사에 실패했습니다.')
             return dict(row)
 
+    def uploaded_source(self, owner, document):
+        original = self.original(owner, document)
+        with self.workflow.connect() as db:
+            row = db.execute('SELECT * FROM word_sources WHERE document=?', (document,)).fetchone()
+        if row is None:
+            return {'name': original['name'], 'payload': original['original'], 'mime': 'application/pdf'}
+        if hashlib.sha256(row['payload']).hexdigest() != row['sha256']:
+            raise ValueError('Word 원본 무결성 검사에 실패했습니다.')
+        from urs.word_source import WORD_MIMES
+        return {'name': row['name'], 'payload': bytes(row['payload']), 'mime': WORD_MIMES['.' + row['format']]}
+
     def validators(self):
         def integrity(content):
             ref = json.loads(content)
             with self.workflow.connect() as db:
-                row = db.execute('SELECT original,sha256 FROM documents WHERE id=?', (ref['document'],)).fetchone()
+                row = db.execute('SELECT d.original,d.sha256,w.payload AS word_payload,w.sha256 AS word_sha256 FROM documents d LEFT JOIN word_sources w ON w.document=d.id WHERE d.id=?', (ref['document'],)).fetchone()
             actual = hashlib.sha256(row['original']).hexdigest() if row else None
             valid = row is not None and actual == row['sha256'] == ref['sha256']
-            return (Status.PASS if valid else Status.FAIL, {'expected': ref['sha256'], 'actual': actual})
+            evidence = {'expected': ref['sha256'], 'actual': actual}
+            if row is not None and row['word_payload'] is not None:
+                word_actual = hashlib.sha256(row['word_payload']).hexdigest()
+                valid = valid and word_actual == row['word_sha256']
+                evidence['word_original'] = {'expected': row['word_sha256'], 'actual': word_actual}
+            return (Status.PASS if valid else Status.FAIL, evidence)
         return {('source', 'integrity'): ('original-sha256', '1', integrity), **self.processing.validators()}
 
     def status(self, owner, document):

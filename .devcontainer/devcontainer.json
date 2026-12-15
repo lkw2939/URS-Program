@@ -11,6 +11,6 @@
       "protocol": "http"
     }
   },
-  "postCreateCommand": "python -m venv .venv && .venv/bin/python -m pip install -r requirements.lock && .venv/bin/python -m pip check && .venv/bin/python -m playwright install --with-deps chromium",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-noto-cjk && python -m venv .venv && .venv/bin/python -m pip install -r requirements.lock && .venv/bin/python -m pip check && .venv/bin/python -m playwright install --with-deps chromium",
   "postStartCommand": ".venv/bin/python service.py autostart"
 }

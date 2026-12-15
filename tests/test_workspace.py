@@ -219,7 +219,7 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(req(f'/api/documents/{doc}/verification.html')[0],403)
         self.assertEqual(req(path)[0], 403)
         self.assertEqual(req('/')[0], 200)
-        self.assertIn('고객 원본 PDF'.encode(), req('/')[1])
+        self.assertIn('고객 원본 PDF · Word'.encode(), req('/')[1])
         self.assertEqual(req('/app.js')[0], 200)
         self.assertEqual(req('/app.css')[0], 200)
 

@@ -48,7 +48,7 @@ def main():
                 page.wait_for_function("() => document.getElementById('prompt-version').textContent.includes('1')")
                 page.get_by_label('새 프로젝트 이름').fill('HTML 생성 검증 · 합성 자료')
                 page.get_by_role('button',name='프로젝트 만들기').click()
-                page.get_by_label('고객 원본 PDF',exact=True).set_input_files({'name':'synthetic.pdf','mimeType':'application/pdf','buffer':visual_pdf()})
+                page.get_by_label('고객 원본 PDF · Word',exact=True).set_input_files({'name':'synthetic.pdf','mimeType':'application/pdf','buffer':visual_pdf()})
                 page.get_by_role('button',name='원본 등록',exact=True).click()
                 page.get_by_role('button',name='보고서 검토',exact=True).click()
                 page.get_by_role('button',name='HTML 보고서 비용 확인 (무료)',exact=True).click();page.wait_for_function("() => ![...document.querySelectorAll('#process-buttons button')].find(b=>b.textContent==='보고서 생성').disabled");page.get_by_role('button',name='보고서 생성',exact=True).click()

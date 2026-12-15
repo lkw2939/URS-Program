@@ -17,6 +17,7 @@ def main():
     # The browser runner uses host Playwright; document checks reopen unchanged HTML.
     commands=[('unit-http',[python,'scripts/validate_unit_stages.py'],'final-tests.txt'),
               ('chromium',[sys.executable,'tests/browser_pipeline.py'],'final-browser.txt'),
+              ('word-upload-browser',[sys.executable,'tests/browser_word_upload.py'],'final-word-upload-browser.txt'),
               ('a4-target-browser',[sys.executable,'tests/browser_targets.py'],'final-a4-target-browser.txt'),
               ('review-browser',[sys.executable,'tests/browser_reviews.py'],'final-review-browser.txt'),
               ('correction-browser',[sys.executable,'tests/browser_correction_flow.py'],'final-correction-browser.txt'),

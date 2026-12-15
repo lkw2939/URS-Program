@@ -2,7 +2,7 @@
 
 # URS AI REPORT SYSTEM — 직접 HTML 보고서
 
-최신 구현: 업로드한 원본 PDF와 웹 설정의 보고서 프롬프트 원문을 OpenAI의 기존 설정 모델에 전달하고, 받은 HTML의 이미지 주소만 원본 사진·도면으로 연결합니다. 텍스트 추출·블록 번역·고정 Word/PDF 제작 기능은 제거했습니다.
+최신 구현: PDF와 Word(.docx, .doc)를 등록할 수 있습니다. Word 원본은 불변 보관하고 로컬 LibreOffice로 변환한 PDF를 번역·사진·도면·검증 입력으로 사용합니다. PDF 등록은 원본 바이트를 그대로 유지합니다. [Word 지원·설치](docs/word-upload.md). 업로드한 원본 PDF(Word는 변환 PDF)와 웹 설정의 보고서 프롬프트 원문을 OpenAI의 기존 설정 모델에 전달하고, 받은 HTML의 이미지 주소만 원본 사진·도면으로 연결합니다. 텍스트 추출·블록 번역·고정 Word/PDF 제작 기능은 제거했습니다.
 
 [현재 동작/검증 범위](docs/direct-html-report.md) · [최신 진행 상태](docs/PROGRESS.md) · [Codespaces 실행 안내](GITHUB-START.md)
 

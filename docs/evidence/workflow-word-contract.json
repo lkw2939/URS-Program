@@ -1,0 +1,10 @@
+{
+  "scope": "real local Word conversion; synthetic source; mocked Terra; no paid API",
+  "word_preserved": true,
+  "converted_pdf_sent": true,
+  "saved_prompt_preserved": true,
+  "visible_photo_in_web_and_download": true,
+  "word_sha256": "88c6705e219f2d18c798837b59f8a189ad750b37815a68d1e4bc1e1c57fd09cc",
+  "pdf_sha256": "e70e28a48f1a391743b8253291cc2fdb00d8cdb21748879c8ce0a64bc827a4fe",
+  "report_sha256": "c3e5ceb7296217230b801cbe4c780b0f317dfdaddd3b31808dfe2a56cff139fe"
+}

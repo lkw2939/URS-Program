@@ -1,10 +1,10 @@
 [
   {
-    "reason": "One existing browser test now waits for the asynchronous eligibility refresh after the result link appears. No production code changed after the full run; successful earlier runners are retained only with matching source and evidence hashes.",
-    "reused_successful_runners": 4,
-    "rerun_start": "correction-browser",
+    "reason": "Existing A4 browser test replaced fixed 200ms timing and split focus/Enter on asynchronously recreated controls with enabled Playwright clicks and an explicit readiness wait. No production source changed after the full run; prior successful runners retained only with matching source and evidence hashes.",
+    "reused_successful_runners": 3,
+    "rerun_start": "a4-target-browser",
     "changed_tests_only": [
-      "tests/browser_correction_flow.py"
+      "tests/browser_targets.py"
     ],
     "all_current_production_source_hashes_unchanged": true
   }

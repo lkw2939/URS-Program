@@ -20,6 +20,9 @@ def inspect_database(path):
             if not REQUIRED.issubset(tables):raise ValueError('URS 작업 DB 형식이 아닙니다.')
             for payload,digest in db.execute('SELECT original,sha256 FROM documents'):
                 if hashlib.sha256(payload).hexdigest()!=digest:raise ValueError('보관된 PDF 원본 해시가 일치하지 않습니다.')
+            if 'word_sources' in tables:
+                for payload,digest in db.execute('SELECT payload,sha256 FROM word_sources'):
+                    if hashlib.sha256(payload).hexdigest()!=digest:raise ValueError('보관된 Word 원본 해시가 일치하지 않습니다.')
             for job,revision,evidence,digest in db.execute('SELECT job,revision,evidence,digest FROM results'):
                 if hashlib.sha256(evidence.encode()).hexdigest()!=digest:raise ValueError('검증 결과의 근거 해시가 일치하지 않습니다.')
                 for kind,expected in json.loads(evidence).get('outputs',{}).items():

@@ -43,7 +43,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
             if cookie:
                 self.send_header('Set-Cookie', cookie)
             if attachment:
-                self.send_header('Content-Disposition', 'attachment; filename="' + attachment + '"')
+                from urllib.parse import quote
+                self.send_header('Content-Disposition', "attachment; filename*=UTF-8''" + quote(attachment, safe=''))
             self.end_headers()
             try:self.wfile.write(data)
             except (BrokenPipeError,ConnectionResetError):pass  # User closed/switched a preview; not an AI failure.
@@ -106,7 +107,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 if not post and path == '/api/server-status':
                     self.reply(200,self.server.patch_status());return
                 if not post and path == '/api/me':
-                    self.reply(200, {'username': owner, 'csrf': csrf})
+                    from urs.word_source import capabilities
+                    self.reply(200, {'username': owner, 'csrf': csrf, 'uploads': capabilities()})
                 elif post and path == '/api/logout':
                     workspace.logout(token)
                     self.reply(200, {'ok': True}, cookie=self.cookie('', True))
@@ -126,7 +128,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                     if len(parts) == 4 and parts[:2] == ['api', 'projects'] and parts[3] == 'documents':
                         if post:
                             if set(body) != {'name', 'content'} or not isinstance(body['content'], str):
-                                raise ValueError('PDF 이름과 데이터가 필요합니다.')
+                                raise ValueError('원본 파일 이름과 데이터가 필요합니다.')
                             payload = base64.b64decode(body['content'], validate=True)
                             self.reply(201, {'id': workspace.upload(owner, parts[2], body['name'], payload)})
                         else:
@@ -138,6 +140,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urllib.parse import parse_qs
                             inline=parse_qs(urlparse(self.path).query).get('view')==['1']
                             self.reply(200, original['original'], 'application/pdf', attachment=None if inline else document + '.pdf')
+                        elif not post and action == 'uploaded-source':
+                            source = workspace.uploaded_source(owner, document)
+                            self.reply(200, source['payload'], source['mime'], attachment=source['name'])
                         elif not post and action == 'status':
                             self.reply(200, workspace.status(owner, document))
                         elif not post and action in ('verification.json','verification.html'):
