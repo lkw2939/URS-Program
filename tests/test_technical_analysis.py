@@ -31,7 +31,7 @@ class TechnicalAnalysisTests(unittest.TestCase):
   self.assertEqual([html.index(w) for w in words],sorted(html.index(w) for w in words));self.assertIn('원문 1 · 2쪽',__import__('re').sub('<[^>]+>','',html))
   self.assertIn('SKU-5',html);self.assertEqual(body,before);self.assertIn('original?inline=1#page=2',html)
  def test_old_results_do_not_invent_missing_explanations_or_empty_boxes(self):
-  html=contents({'sections':[{'page':1,'text':'사양 120 mm','why_ko':'','impact_ko':'','source_en':'   '}],'questions':[]})
+  html=contents({'conflicts':[{'page':1,'text':'사양 120 mm','why_ko':'','impact_ko':'','source_en':'   '}],'questions':[]})
   self.assertIn('사양 120 mm',html);self.assertNotIn('왜 중요한가요?',html);self.assertNotIn('technical-source',html);self.assertNotIn('미기록</p>',html)
  def test_unexpected_details_and_unsafe_text_are_preserved_as_escaped_text(self):
   html=contents({'conflicts':[{'title_ko':'<script>bad</script>','text':'120 mm < 125 mm','extra_measurement':{'model':'SKU-5','range':'120–125 mm'}}]})
@@ -50,7 +50,8 @@ class TechnicalAnalysisTests(unittest.TestCase):
  def test_narrative_report_keeps_paragraphs_and_missing_questions_without_cards(self):
   body={'report':{'introduction_ko':'전체 검토의 배경입니다.','sections':[{'title_ko':'치수 기준과 선정의 관계','paragraphs_ko':['상자 폭 120 mm의 측정 기준을 확인합니다.','외측 공차가 그리퍼 선정 범위에 영향을 줍니다.'],'pages':[1],'evidence':[{'page':1,'source_en':'Width 120 mm'}]}],'conclusion_ko':'설계 전에 측정 기준을 합의해야 합니다.'},'questions':[{'question_ko':'시험 조건은 무엇인가요?','reason_ko':'검수 기준을 정하기 위해 필요합니다.'}],'issues':[]}
   before=copy.deepcopy(body);validate_report(body);html=contents(body,1,'a'*32)
-  texts=['전체 검토의 배경','치수 기준과 선정','상자 폭 120 mm','외측 공차','설계 전에','시험 조건은 무엇인가요?']
+  texts=['치수 기준과 선정','상자 폭 120 mm','외측 공차','시험 조건은 무엇인가요?']
+  self.assertNotIn('전체 검토의 배경',html);self.assertNotIn('설계 전에 측정 기준',html)
   self.assertEqual([html.index(t) for t in texts],sorted(html.index(t) for t in texts));self.assertEqual(body,before)
   self.assertNotIn('technical-item',html);self.assertNotIn('왜 중요한가요?',html);self.assertIn('narrative-report',html)
  def test_new_empty_or_malformed_report_is_not_complete(self):
@@ -93,20 +94,37 @@ class TechnicalAnalysisTests(unittest.TestCase):
   self.assertEqual(visible.count('첫 번째 판단 근거입니다.'),1);self.assertEqual(visible.count('두 번째 실무 영향입니다.'),1)
 
  def test_unfamiliar_and_nested_model_fields_are_prose_not_hidden_records(self):
-  body={'sections':[{'title_ko':'검토의 배경','summary_ko':'현장 조건과 설계 기준을 함께 확인해야 합니다.','details':[{'analysis_ko':'검수 범위가 달라지면 공급 비용이 달라집니다.'}],'pages':[2,3]}],'conflicts':[{'id':'C06','finding_ko':'제품 높이 12 mm와 설비 최소 높이 18 mm를 비교해야 합니다.','question_id':8}],'questions':[{'question_ko':'어느 구성을 사용할 계획인가요?','purpose_ko':'설비 선정 기준을 확정하기 위해 필요합니다.'}]}
+  body={'conflicts':[{'title_ko':'검토할 조건','summary_ko':'현장 조건과 설계 기준을 함께 확인해야 합니다.','details':[{'analysis_ko':'검수 범위가 달라지면 공급 비용이 달라집니다.'}],'pages':[2,3]},{'id':'C06','finding_ko':'제품 높이 12 mm와 설비 최소 높이 18 mm를 비교해야 합니다.','question_id':8}],'questions':[{'question_ko':'어느 구성을 사용할 계획인가요?','purpose_ko':'설비 선정 기준을 확정하기 위해 필요합니다.'}]}
   before=copy.deepcopy(body);html=contents(body,4,'a'*32)
   for text in ('현장 조건과 설계 기준','검수 범위가 달라지면','제품 높이 12 mm','선정 기준을 확정'):
    self.assertIn(text,html)
   for unwanted in ('<details','추가 근거 기록','finding_ko','question_id','C06','쪽 PDF'):self.assertNotIn(unwanted,html)
   self.assertEqual(body,before)
  def test_unknown_nested_numbers_models_and_english_evidence_are_not_lost(self):
-  html=contents({'sections':[{'title_ko':'선정 조건','additional_data':{'model':'MODEL-X','허용 높이 mm':18,'observations':[{'finding_ko':'최소 조건을 확인합니다.','source_en':'Minimum height 18 mm'}]}}]})
+  html=contents({'conflicts':[{'title_ko':'선정 조건','additional_data':{'model':'MODEL-X','허용 높이 mm':18,'observations':[{'finding_ko':'최소 조건을 확인합니다.','source_en':'Minimum height 18 mm'}]}}]})
   for text in ('MODEL-X','허용 높이 mm: 18','최소 조건을 확인','Minimum height 18 mm'):self.assertIn(text,html)
   self.assertNotIn('additional_data',html);self.assertNotIn('<details',html)
  def test_title_without_saved_prose_says_missing_without_fabrication(self):
-  html=contents({'sections':[{'title_ko':'측정 기준','pages':[2]}]})
+  html=contents({'conflicts':[{'title_ko':'측정 기준','pages':[2]}]})
   self.assertIn('저장된 본문 설명이 없습니다.',html);self.assertNotIn('추가 근거 기록',html)
 
- def test_historical_nonstandard_report_object_keeps_its_prose(self):
+ def test_historical_nonstandard_background_is_not_shown_as_a_finding(self):
   html=contents({'report':{'sections':{'summary_ko':'기존 저장 형식의 종합 판단을 보존합니다.'}},'sections':[]})
-  self.assertIn('기존 저장 형식의 종합 판단을 보존합니다.',html);self.assertNotIn('<details',html)
+  self.assertNotIn('기존 저장 형식의 종합 판단을 보존합니다.',html);self.assertNotIn('<details',html)
+
+ def test_background_removed_numbered_findings_preserve_data_and_business_model_codes(self):
+  body={'report':{'introduction_ko':'배경 인사말','sections':[{'title_ko':'검토 배경과 주요 사양','paragraphs_ko':['표시하지 않을 일반 개요']}]},'sections':[{'title_ko':'검토 배경과 주요 사양','text':'표시하지 않을 일반 개요'}],'conflicts':[{'finding_ko':'첫 번째 조건이 서로 다릅니다. 적용 범위를 확인해야 합니다.','related_conflicts':['C01'],'related_model':'C06'},{'finding_ko':'두 번째 조건이 불명확합니다.'},{'title_ko':'2.5 mm 높이 조건','finding_ko':'소수 치수는 그대로 보존합니다.'}],'questions':[{'question_ko':'어떤 기준을 적용하나요?'}]}
+  before=copy.deepcopy(body);html=contents(body)
+  self.assertNotIn('표시하지 않을 일반 개요',html);self.assertNotIn('검토 배경과 주요 사양',html)
+  self.assertIn('technical-number">1.',html);self.assertIn('technical-number">2.',html)
+  self.assertNotIn('C01',html);self.assertIn('C06',html);self.assertEqual(body,before)
+  self.assertNotIn('배경 인사말',html);self.assertIn('3. 2.5 mm 높이 조건',__import__('re').sub('<[^>]+>','',html))
+ def test_wire_instruction_focuses_detailed_numbered_issues_without_background(self):
+  text=review_text('technical_analysis')
+  for required in ('기술 쟁점과 고객에게 확인할 사항만','프로그램이 쟁점마다 1, 2, 3번','설계·부품 선정·견적·일정·검수','근거가 없는 수치·책임·영향을 만들어 넣지 마세요'):
+   self.assertIn(required,text)
+
+ def test_explicit_no_findings_response_can_be_saved_without_filler_background(self):
+  body={'status':'PASS','report':{'introduction_ko':'','sections':[],'conclusion_ko':''},'sections':[],'conflicts':[],'questions':[],'issues':[]}
+  validate_report(body);html=contents(body)
+  self.assertIn('저장된 기술 쟁점이 없습니다.',html);self.assertNotIn('검토 배경',html)

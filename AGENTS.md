@@ -77,3 +77,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Preserve and display substantive text, numbers and model codes in arbitrary saved fields. Suppress only known internal IDs/status/reference metadata from the reading document; original JSON stays immutable. A title with genuinely no saved text must explicitly say the body is missing, never invent an analysis.
 - Keep original-page references to one compact linked line. Do not repeat the page list as “N쪽 PDF” for every page. Keep technical controls separate from report prose and avoid repeated system explanations.
 - Customer-uploaded text is private. Test observed schema names with anonymized fixtures in the public repository, and verify supplied passages locally without publishing customer data or claiming the hidden JSON/operating deployment was inspected.
+
+## Focus technical analysis on numbered issues
+
+- Latest UI preference: omit “검토 배경과 주요 사양”, general introductions and overview/specification lists from the reading view. Retain stored data; show technical issues, relevant customer confirmations/unresolved checks, email drafting/copy and onward navigation.
+- Render issue entries with explicit decimal headings 1., 2., 3. and useful paragraph spacing, not bullet markers or an unnumbered stream. Preserve technical decimals (e.g. 2.5 mm) when formatting headings.
+- Future explicit technical-analysis calls must explain source conditions, the discrepancy, why it affects design/quotation/acceptance and what answer is needed, in sufficient Korean prose. Do not auto-regenerate old results or invent missing explanations. Empty PASS results may explicitly report no findings without fabricated background text.

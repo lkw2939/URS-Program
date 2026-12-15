@@ -23,7 +23,7 @@ BODY={'status':'PASS','issues':[],
  'conflicts':[{'page':1,'title_ko':'서로 다른 치수 기준일 가능성이 있습니다','text':'두 수치가 같은 측정 기준인지 먼저 확인합니다.','reason':'적용 대상이 다른 수치를 임의로 오류라고 단정하면 불필요한 설계 변경이 생깁니다.'}],
  'sections':[{'page':1,'title_ko':'그리퍼 선정 기준','text':'치수, 공차와 제품 방향을 함께 비교해야 합니다. 모델 SKU-5는 원문 표기를 보존합니다.'}]}
 
-BODY['report']={'introduction_ko':'이 보고서는 상자와 그리퍼의 치수 기준이 설계와 검수에 어떤 영향을 주는지 검토합니다. 모델 SKU-5의 실제 선정 가능 여부는 원문의 치수와 측정 조건을 함께 보아야 판단할 수 있습니다.', 'sections':[{'title_ko':'치수 기준을 먼저 합의해야 하는 이유','paragraphs_ko':[WHY,IMPACT,QUESTION+' '+ANSWER,EFFECT],'pages':[1],'evidence':[{'page':1,'source_en':'Carton width: 120 mm. Gripper: 125 mm.'}]}], 'conclusion_ko':'따라서 수치 차이를 곧바로 설계 오류라고 단정하기보다 같은 측정 기준의 도면을 확보한 뒤 선정 범위와 시험 조건을 확정해야 합니다.'}
+BODY['report']={'introduction_ko':'이 보고서는 상자와 그리퍼의 치수 기준이 설계와 검수에 어떤 영향을 주는지 검토합니다. 모델 SKU-5의 실제 선정 가능 여부는 원문의 치수와 측정 조건을 함께 보아야 판단할 수 있습니다.', 'sections':[{'title_ko':'치수 기준을 먼저 합의해야 하는 이유','paragraphs_ko':[WHY,IMPACT,'이 쟁점은 모델 SKU-5의 선정 기준에 관한 것입니다.',QUESTION+' '+ANSWER,EFFECT],'pages':[1],'evidence':[{'page':1,'source_en':'Carton width: 120 mm. Gripper: 125 mm.'}]}], 'conclusion_ko':'따라서 수치 차이를 곧바로 설계 오류라고 단정하기보다 같은 측정 기준의 도면을 확보한 뒤 선정 범위와 시험 조건을 확정해야 합니다.'}
 
 def main():
  env={'URS_OPENAI_API_KEY':'MOCK-ONLY','URS_OPENAI_MODEL':'mock-terra','URS_AI_BUDGET_USD':'10','URS_AI_INPUT_USD_PER_MILLION':'1','URS_AI_OUTPUT_USD_PER_MILLION':'5'}
@@ -58,9 +58,11 @@ def main():
     with context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
     result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
     for text in [QUESTION,IMPACT,ANSWER,EFFECT,'인수 시험 시간의 기준은 무엇인가요?','SKU-5']:assert text in result.locator('main').inner_text(),text
-    assert '고객 질문 2건' in result.locator('.technical-summary').inner_text()
+    assert result.locator('.technical-summary').count()==0
+    assert '검토 배경과 주요 사양' not in result.locator('.technical-narrative').inner_text()
+    assert result.locator('.technical-number').first.inner_text()=='1.'
     assert abs(result.locator('main').bounding_box()['width']-210*96/25.4)<2
-    assert result.locator('.technical-section h2').all_text_contents()[0]=='치수 기준을 먼저 합의해야 하는 이유'
+    assert result.locator('.technical-section h2').all_text_contents()[0]=='기술 쟁점'
     assert result.locator('.technical-source').first.is_visible() and 'Carton width: 120 mm' in result.locator('.technical-source').first.inner_text()
     assert result.locator('.narrative-report .readable-text').count()>=6
     assert result.locator('[data-analysis-next]').count()==2 and result.locator('#analysis-next-bottom').is_enabled()
@@ -141,9 +143,10 @@ def main():
     varied_attempt=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt']
     result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={varied_attempt}');result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
     visible=result.locator('.technical-narrative').inner_text()
-    for text in ('공급 범위를 확정해야','재사용 범위와 새 장비','제품 높이 12 mm','선정 기준을 확정하기','현장 조건과 범위'):assert text in visible,text
+    for text in ('제품 높이 12 mm','선정 기준을 확정하기'):assert text in visible,text
     for raw in ('finding_ko','question_id','C06','추가 근거 기록','쪽 PDF'):assert raw not in visible,raw
     assert result.locator('.technical-narrative details').count()==0
+    assert '공급 범위를 확정해야' not in visible and '현장 조건과 범위' not in visible
     result.locator('.technical-narrative').screenshot(path=str(ROOT/'docs/evidence/technical-readable-variable-fields.png'))
     with w.workflow.connect() as db:assert json.loads(db.execute('SELECT payload FROM target_reviews WHERE id=?',(varied_attempt,)).fetchone()['payload'])==varied
     # Same report with newer analysis PASS: the old result still cannot navigate as latest.

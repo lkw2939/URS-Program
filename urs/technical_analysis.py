@@ -11,8 +11,9 @@ INSTRUCTION='''Analyze equipment, processes, specification conflicts and custome
 수치가 흔하지 않다는 이유만으로 오류라고 단정하지 마세요. 서로 다른 제품·방향·운전 조건의 값을 무조건 충돌로 취급하지 마세요. 원문에 있는 근거와 분석자의 추정·추가 확인을 분리하세요. 직접 계산할 수 있는 관계를 제시할 때는 원문 값, 단위, 식, 가정을 적고 원문에 없는 값을 만들어 넣지 마세요. 판단 근거가 부족하면 '확인 필요'로 구분하세요.
 설명은 기술 지식이 많지 않은 직원도 이해할 수 있는 자연스러운 한국어로 작성하세요. 제목은 실제 문제를 구체적으로 나타내고 본문에서 그대로 반복하지 마세요. 원문 요구와 의심되는 점을 근거로 설명하고, 그것이 설계·견적·검수에 왜 중요한지와 고객에게 어떤 답변·자료를 받아 무엇을 결정할지를 하나의 연결된 논리로 서술하세요. '확인이 필요하다', '문제가 생길 수 있다'만 반복하지 마세요. 실제 설계·부품 선정·공급 범위·비용·납기·성능·검수와의 관계를 근거가 있는 범위에서 구체적으로 설명하세요. 긴 설명은 주제별 짧은 문단으로 나누되 중요한 조건을 생략하지 마세요.
 이미 설명할 근거가 없는 영향·원문 인용·결론을 만들어 채우지 마세요. 작은 글자나 불확실한 숫자는 추측하지 말고 확인할 위치를 적으세요. 고객 질문은 답변 가능한 구체적인 문장으로 작성하고 필요한 도면/치수표/시험조건 등의 답변 형태도 제시하세요. 중복 질문은 합치고 관련 원문 쪽을 모두 남기세요. 중요한 질문을 먼저 제시하세요. 고객이 답한 것처럼 쓰거나 보류 사항을 해결됐다고 간주하지 마세요. 독립검증 이관 사항과 이번 URS 자체 분석에서 발견한 사항의 출처를 origin_ko로 구분하세요.
-반드시 직원이 처음부터 끝까지 읽을 수 있는 자세한 서술형 기술 검토 보고서를 report에 작성하세요. 체크리스트·문답 카드·필드별 짧은 답변·과도한 글머리표로 본문을 대신하지 마세요. '왜 중요한가요 / 실무 영향 / 필요한 답변'을 항목마다 반복하는 서식도 쓰지 마세요. 전체적인 판단과 배경에서 시작해 주요 기술 쟁점을 근거와 함께 깊이 있게 설명하고, 고객에게 확인할 질문과 그 답변이 필요한 이유를 본문 흐름 속에 포함한 뒤 종합 의견으로 마무리하세요. 원문 수치·단위·조건을 보존하고, 근거 없는 확신이나 성의 있어 보이기 위한 감정 표현·분량 채우기는 넣지 마세요. 문단 하나에는 한 논점을 충분히 설명하고, 논점이 바뀌면 빈 줄로 구분하세요. 소제목은 필요한 주제 전환에만 사용하며 장수·문단 수를 기계적으로 맞추지 마세요. questions에 기록한 구체적인 질문은 report 본문에서도 같은 문구로 다루세요. 아래 구조화 목록은 근거 추적용이며 본문을 대신하지 않습니다.
-Return JSON {status:PASS|FAIL|NEEDS_REVIEW,report:{introduction_ko:"보고서의 배경과 전체 판단을 서술한 문단",sections:[{title_ko:"필요한 경우에만 쓰는 주제 소제목",paragraphs_ko:["근거와 실무적 의미를 연결한 충분한 길이의 문단","다음 논점을 설명하는 문단"],pages:[],evidence:[{page,source_en}]}],conclusion_ko:"고객 확인이 필요한 사항과 이후 판단을 연결한 종합 의견"},sections:[],conflicts:[],questions:[],issues:[]}. 각 항목의 기본 형식은 {page,pages,title_ko,requirement_ko,concern_ko,why_ko,impact_ko,question_ko,reason_ko,expected_answer_ko,decision_effect_ko,priority,origin_ko,source_en,evidence:[{page,source_en}]}입니다. 해당하지 않거나 근거가 없는 필드는 비워 두세요. sections는 주요 사양과 의미, conflicts는 원문 조건의 충돌/치수 이상/모호성, questions는 고객에게 물어볼 구체적인 질문과 실무적인 이유를 담습니다. issues에는 미해결 오류가 있으면 page,severity,reason을 포함하세요. PASS와 미해결 오류 issues를 동시에 반환하지 마세요. 확인되지 않은 사항을 PASS로 강제하지 마세요. 영어 원문은 source_en 또는 evidence에만 근거로 분리하고, 한국어 설명을 먼저 작성하세요. 기존 HTML·본문·수치·CSS·그림을 수정하지 마세요.'''
+기술 쟁점과 고객에게 확인할 사항만 자세히 작성하세요. 검토 배경, 주요 사양 나열, 설비/공정 개요, 일반적인 소개와 종합 인사말은 작성하지 마세요. 원본 전체를 검토하는 범위는 유지하되 결과는 실제 충돌·모호성·조건 누락·설계 적합성·고객 확인이 필요한 쟁점에 집중하세요.
+report.sections의 각 항목은 하나의 기술 쟁점입니다. 짧고 구체적인 title_ko와 충분한 설명을 담은 paragraphs_ko를 작성하세요. 제목에는 번호를 붙이지 마세요. 프로그램이 쟁점마다 1, 2, 3번을 붙입니다. 글머리표·기계적인 요약 목록으로 설명을 대신하지 마세요. 각 쟁점에서 원문은 어떤 조건과 수치·단위를 제시하는지, 서로 무엇이 충돌하거나 부족한지, 설계·부품 선정·견적·일정·검수에 왜 중요한지, 고객에게 무엇을 받아 어떤 판단을 해야 하는지를 연결된 한국어 문단으로 자세하게 설명하세요. 확정된 원문 사실과 가능한 영향·확인 전 판단을 구분하고, 원문 근거가 없는 수치·책임·영향을 만들어 넣지 마세요. 문단 하나에는 한 논점을 충분히 설명하고 논점이 바뀌면 문단을 나누세요. questions에는 이메일에 쓸 수 있는 구체적인 질문과 필요한 답변·자료를 기록하세요. introduction_ko와 conclusion_ko는 빈 문자열, 일반적인 주요 사양 목록인 sections는 빈 목록으로 반환하세요. 상세 분석은 report.sections, 충돌과 고객 질문 추적은 conflicts/questions에 남기세요. 실제 쟁점이 전혀 없다면 status:PASS와 빈 report.sections/sections/conflicts/questions/issues를 반환하고 빈자리를 채우기 위한 설명을 지어내지 마세요.
+Return JSON {status:PASS|FAIL|NEEDS_REVIEW,report:{introduction_ko:"",sections:[{title_ko:"한눈에 문제를 알 수 있는 기술 쟁점 제목",paragraphs_ko:["근거와 실무적 의미를 연결한 충분한 길이의 문단","다음 논점을 설명하는 문단"],pages:[],evidence:[{page,source_en}]}],conclusion_ko:""},sections:[],conflicts:[],questions:[],issues:[]}. 각 항목의 기본 형식은 {page,pages,title_ko,requirement_ko,concern_ko,why_ko,impact_ko,question_ko,reason_ko,expected_answer_ko,decision_effect_ko,priority,origin_ko,source_en,evidence:[{page,source_en}]}입니다. 해당하지 않거나 근거가 없는 필드는 비워 두세요. 일반 사양 목록 sections는 비워 두고, report.sections는 기술 쟁점별 상세 설명, conflicts는 원문 조건의 충돌/치수 이상/모호성, questions는 고객에게 물어볼 구체적인 질문과 실무적인 이유를 담습니다. issues에는 미해결 오류가 있으면 page,severity,reason을 포함하세요. PASS와 미해결 오류 issues를 동시에 반환하지 마세요. 확인되지 않은 사항을 PASS로 강제하지 마세요. 영어 원문은 source_en 또는 evidence에만 근거로 분리하고, 한국어 설명을 먼저 작성하세요. 기존 HTML·본문·수치·CSS·그림을 수정하지 마세요.'''
 
 FIELDS=[
  (('requirement_ko','requirement','specification'),'원문에서 요구하는 내용'),
@@ -39,7 +40,7 @@ CSS='''
 .technical-narrative .readable-entry{border:0;border-radius:0;background:none;padding:0;margin:0 0 36px}
 .technical-narrative .readable-text{font-size:17px;line-height:1.95;margin:0 0 28px;word-break:normal}
 .technical-narrative h2{font-size:23px;line-height:1.6;margin:46px 0 22px}.technical-narrative h3{font-size:19px;line-height:1.7;margin:32px 0 18px}
-.technical-narrative .technical-source{border:0;margin:14px 0 32px;padding:0}.technical-records{margin-top:40px}
+.technical-narrative .technical-source{border:0;margin:14px 0 32px;padding:0}.technical-records{margin-top:40px}.technical-issue-list{list-style:none;padding:0;margin:0}.technical-number{color:#176f79}.technical-issue-list>li{margin-bottom:42px!important}.technical-issue-list h3{font-size:20px;line-height:1.75}
 .analysis-nav-top{position:static;background:#fff;border-top:0;border-bottom:1px solid #e1e8ed;padding:18px 0;margin:14px 0 32px}
 .analysis-destination{display:flex;flex-direction:column;gap:8px}.analysis-destination span{font-size:13px;color:#657d89}
 .analysis-nav-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.analysis-nav .analysis-refresh{background:none;color:#456575;padding:4px;font-size:14px;text-decoration:underline}
@@ -65,6 +66,7 @@ def validate_report(body):
         if not isinstance(section,dict) or not isinstance(section.get('title_ko',''),str) or not isinstance(section.get('paragraphs_ko'),list):raise Blocked('기술보고서 본문 문단 형식을 확인하세요.')
         if any(not isinstance(v,str) for v in section['paragraphs_ko']):raise Blocked('기술보고서 본문은 문장이어야 합니다.')
         paragraphs.extend(section['paragraphs_ko'])
+    if report.get('sections')==[] and body.get('status')=='PASS' and all(body.get(k)==[] for k in ('conflicts','questions','issues')):return
     if not any(p.strip() for p in paragraphs):raise Blocked('기술보고서 본문이 비어 있어 완료로 저장할 수 없습니다.')
 
 
@@ -73,13 +75,14 @@ _METADATA={'id','ids','question_id','question_ids','issue_id','issue_ids','confl
 _ENGLISH={'source_en','question_en','english','en','original_en','quote_en'}
 _TITLES=('title_ko','title','heading_ko','heading','topic_ko','topic')
 
-def prose_texts(value,top=True):
+def prose_texts(value,top=True,key_hint=''):
+    reference=bool(re.search(r"ref|relat|conflict|question|issue",key_hint,re.I)) and not re.search(r"model|sku|part|product|equipment",key_hint,re.I)
     """Read unfamiliar/nested model fields as prose, never as hidden raw-key boxes."""
     values=[]
     if isinstance(value,str):
-        if value.strip():values.append(value.strip())
+        if value.strip() and not (reference and re.fullmatch(r'[CQIS]\d+',value.strip())):values.append(value.strip())
     elif isinstance(value,(list,tuple)):
-        for item in value:values.extend(prose_texts(item,False))
+        for item in value:values.extend(prose_texts(item,False,key_hint))
     elif isinstance(value,dict):
         # Keep the established meaning -> reason -> question order for familiar fields.
         ordered=[k for aliases,_ in FIELDS[:7] for k in aliases if k in value]
@@ -89,7 +92,7 @@ def prose_texts(value,top=True):
             if key in ('source','original') and isinstance(value[key],str):continue
             child=value[key]
             if type(child) in (int,float):values.append(str(key).replace('_',' ')+': '+str(child))
-            else:values.extend(prose_texts(child,False))
+            else:values.extend(prose_texts(child,False,str(key)))
     elif type(value) in (int,float):values.append(str(value))
     return values
 
@@ -128,13 +131,10 @@ def contents(body,page_count=None,document=None):
             if marker not in shown_quotes:
                 shown_quotes.add(marker);result+='<blockquote class="technical-quote">'+escape(quote)+'</blockquote>'
         return result+'</div>' if pages or quotes else ''
-    def old_items(values,covered=''):
-        output=''
+    def old_items(values,covered='',start=1):
+        output='';number=start
         for item in values:
-            if not isinstance(item,dict):
-                for text in prose_texts(item):
-                    if norm(text) not in covered:output+=paragraphs(text)
-                continue
+            item=item if isinstance(item,dict) else {'text':item}
             title=next((item[k] for k in _TITLES if isinstance(item.get(k),str) and item[k].strip()),'')
             seen={norm(title)};texts=[]
             for text in prose_texts(item):
@@ -144,41 +144,29 @@ def contents(body,page_count=None,document=None):
             if not texts:
                 if covered:continue
                 texts=['저장된 본문 설명이 없습니다.']
-            output+='<section class="technical-prose-section readable-entry">'
-            if title:output+='<h3>'+escape(title)+'</h3>'
+            # A saved first sentence can serve as the heading without inventing a new finding.
+            if not title:
+                lead=texts[0];cut=re.search(r'[.!?]\s+',lead)
+                title=lead[:cut.end()].strip() if cut else lead
+                rest=lead[len(title):].strip()
+                texts=([rest] if rest else [])+texts[1:]
+            title=re.sub(r'^\s*\d+[.)]\s+','',title)
+            output+='<li class="technical-prose-section readable-entry"><h3><span class="technical-number">'+str(number)+'.</span> '+escape(title)+'</h3>'
             for text in texts:output+=paragraphs(text)
-            output+=source(item)+'</section>'
-        return output
-    groups=[('sections','검토 배경과 주요 사양'),('conflicts','기술적 쟁점 검토'),('questions','고객 확인이 필요한 사항'),('issues','미해결 사항')]
-    report=body.get('report');report_sections=report.get('sections',[]) if isinstance(report,dict) and isinstance(report.get('sections'),list) else []
-    has_report=bool(report_sections) and all(isinstance(s,dict) and isinstance(s.get('paragraphs_ko'),list) and all(isinstance(p,str) for p in s['paragraphs_ko']) for s in report_sections) and any(p.strip() for s in report_sections for p in s['paragraphs_ko'])
-    result='<div class="technical-narrative"><p class="technical-summary">기술 검토 보고서 · 고객 질문 '+str(len(body.get('questions',[])))+'건 · 조건 충돌·모호성 '+str(len(body.get('conflicts',[])))+'건</p>'
-    other={k:v for k,v in body.items() if k not in ('sections','conflicts','questions','issues') and k not in _METADATA and not (k=='report' and has_report)}
-    if has_report:other.update({k:v for k,v in report.items() if k not in ('introduction_ko','conclusion_ko','sections')})
-    for text in prose_texts(other,False):result+=paragraphs(text)
-    if has_report:
-        result+='<div class="narrative-report">'+paragraphs(report.get('introduction_ko'))
-        for section in report['sections']:
-            result+='<section class="technical-section">'
-            if section.get('title_ko'):result+='<h2>'+escape(section['title_ko'])+'</h2>'
-            for paragraph in section.get('paragraphs_ko',[]):result+=paragraphs(paragraph)
-            result+=source(section)+'</section>'
-        result+=paragraphs(report.get('conclusion_ko'))+'</div>'
-        # Handoff questions must not disappear if a response omitted them from its narrative.
-        report_text=norm(' '.join([report.get('introduction_ko',''),report.get('conclusion_ko','')]+[p for section in report.get('sections',[]) for p in section.get('paragraphs_ko',[])]))
-        missing=[q for q in body.get('questions',[]) if not norm(q.get('question_ko',q.get('question','')) if isinstance(q,dict) else q) in report_text]
-        if missing:result+='<section class="technical-section"><h2>추가로 확인할 사항</h2>'+old_items(missing)+'</section>'
-        if body.get('issues'):result+='<section class="technical-section"><h2>미해결 사항</h2>'+old_items(body['issues'])+'</section>'
-        records={k:body[k] for k,_ in groups if body.get(k)}
-        for key,title in groups:
-            if key=='issues':continue
-            values=[item for item in records.get(key,[]) if not (key=='questions' and item in missing)]
-            extra=old_items(values,report_text)
-            if extra:result+='<section class="technical-section"><h2>'+title+'</h2>'+extra+'</section>'
-    else:
-        for key,title in groups:
-            values=body.get(key,[])
-            if values:result+='<section class="technical-section"><h2>'+title+'</h2>'+old_items(values if isinstance(values,list) else [values])+'</section>'
+            output+=source(item)+'</li>';number+=1
+        return ('<ol class="technical-issue-list" start="'+str(start)+'">'+output+'</ol>') if output else ''
+    report=body.get('report')
+    report_sections=report.get('sections',[]) if isinstance(report,dict) and isinstance(report.get('sections'),list) else []
+    background_titles={'검토배경과주요사양','검토배경','주요사양','종합판단','종합의견','설비개요','공정개요','배경','개요','서론'}
+    modern=[item for item in report_sections if isinstance(item,dict) and norm(next((item.get(k,'') for k in _TITLES if item.get(k)),'')) not in background_titles]
+    covered=norm(' '.join(prose_texts(modern,False)))
+    technical=old_items(modern)+old_items(body.get('conflicts',[]),covered,start=len(modern)+1)
+    result='<div class="technical-narrative narrative-report"><section class="technical-section"><h2>기술 쟁점</h2>'
+    result+=technical or '<p class="readable-text">저장된 기술 쟁점이 없습니다.</p>'
+    result+='</section>'
+    for key,title in [('questions','고객에게 확인할 내용'),('issues','추가 점검 사항')]:
+        extra=old_items(body.get(key,[]),covered)
+        if extra:result+='<section class="technical-section"><h2>'+title+'</h2>'+extra+'</section>'
     return result+'</div>'
 
 
