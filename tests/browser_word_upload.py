@@ -43,7 +43,10 @@ def main():
                 page.get_by_role('button', name='프로젝트 만들기', exact=True).click()
                 assert '.docx' in page.get_by_label('고객 원본 PDF · Word', exact=True).get_attribute('accept')
                 content = word_document()
-                page.get_by_label('고객 원본 PDF · Word', exact=True).set_input_files({'name':'시험 URS.docx','mimeType':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','buffer':content})
+                with page.expect_file_chooser() as chooser:
+                    page.get_by_label('고객 원본 PDF · Word', exact=True).click()
+                assert {'.pdf', '.docx', '.doc'} <= set(chooser.value.element.get_attribute('accept').split(','))
+                chooser.value.set_files({'name':'시험 URS.docx','mimeType':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','buffer':content})
                 page.get_by_role('button', name='원본 등록', exact=True).click()
                 page.get_by_role('link', name='Word 원본 내려받기', exact=True).wait_for()
                 assert provider.calls == []
@@ -83,13 +86,43 @@ def main():
                 with patch('urs.word_source.converter', return_value=None):
                     page.goto(base)
                     page.wait_for_function("() => document.querySelector('#upload-help').textContent.includes('LibreOffice')")
-                    assert page.get_by_label('고객 원본 PDF · Word', exact=True).get_attribute('accept') == '.pdf'
+                    page.get_by_role('button', name='Word 등록 시험 · 합성 자료', exact=True).click()
+                    with page.expect_file_chooser() as chooser:
+                        page.get_by_label('고객 원본 PDF · Word', exact=True).click()
+                    assert {'.pdf', '.docx', '.doc'} <= set(chooser.value.element.get_attribute('accept').split(','))
+                    chooser.value.set_files({'name':'선택 가능한 Word.docx','mimeType':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','buffer':content})
+                    assert page.get_by_label('고객 원본 PDF · Word', exact=True).evaluate('e=>e.files[0].name') == '선택 가능한 Word.docx'
+                    with page.expect_response(lambda r: r.url.endswith('/documents') and r.request.method == 'POST') as rejected:
+                        page.get_by_role('button', name='원본 등록', exact=True).click()
+                    assert rejected.value.status == 400
+                    page.wait_for_function("() => document.querySelector('#message').textContent.includes('서버에 Word 변환 도구가 없습니다')")
+                    assert len(w.documents('word-fixture', project)) == 1
+                    assert w.report_html('word-fixture', doc) == report and len(provider.calls) == 1
+                    page.screenshot(path=str(evidence / 'workflow-word-picker-no-converter.png'), full_page=True)
+                # Older /api/me responses must not narrow the chooser back to PDF.
+                def legacy_capabilities(route):
+                    response = route.fetch()
+                    payload = response.json()
+                    payload['uploads'] = {'word_available':True, 'extensions':['.pdf']}
+                    route.fulfill(response=response, json=payload)
+                page.route('**/api/me', legacy_capabilities)
+                page.goto(base)
+                page.get_by_role('button', name='Word 등록 시험 · 합성 자료', exact=True).click()
+                with page.expect_file_chooser() as chooser:
+                    page.get_by_label('고객 원본 PDF · Word', exact=True).click()
+                assert {'.pdf', '.docx', '.doc'} <= set(chooser.value.element.get_attribute('accept').split(','))
+                chooser.value.set_files({'name':'두번째 URS.DOCX','mimeType':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','buffer':content})
+                page.get_by_role('button', name='원본 등록', exact=True).click()
+                page.wait_for_function("() => document.querySelectorAll('#documents article.document').length === 2")
+                assert len(w.documents('word-fixture', project)) == 2 and len(provider.calls) == 1
+                assert w.report_html('word-fixture', doc) == report
+                page.unroute('**/api/me', legacy_capabilities)
                 assert not errors, errors
-                (evidence / 'workflow-word-contract.json').write_text(json.dumps({'scope':'real local Word conversion; synthetic source; mocked Terra; no paid API','word_preserved':True,'converted_pdf_sent':True,'saved_prompt_preserved':True,'visible_photo_in_web_and_download':True,'word_sha256':hashlib.sha256(content).hexdigest(),'pdf_sha256':hashlib.sha256(pdf).hexdigest(),'report_sha256':hashlib.sha256(downloaded).hexdigest()}, indent=2)+'\n')
+                (evidence / 'workflow-word-contract.json').write_text(json.dumps({'scope':'real local Word conversion; synthetic source; mocked Terra; no paid API','word_preserved':True,'converted_pdf_sent':True,'saved_prompt_preserved':True,'visible_photo_in_web_and_download':True,'native_chooser_word_filters_always_present':True,'word_selectable_without_converter':True,'missing_converter_failure_preserves_existing_report':True,'legacy_pdf_only_capability_does_not_hide_word':True,'word_sha256':hashlib.sha256(content).hexdigest(),'pdf_sha256':hashlib.sha256(pdf).hexdigest(),'report_sha256':hashlib.sha256(downloaded).hexdigest()}, indent=2)+'\n')
                 browser.close()
         finally:
             server.shutdown();server.server_close();thread.join()
-    print('PASS: logged-in Word upload, immutable Word download, converted PDF request, mock report, visible original photo in web and standalone HTML; no paid calls')
+    print('PASS: logged-in Word upload, immutable Word download, converted PDF request, mock report, visible original photo in web and standalone HTML; Word chooser filters survive missing converter and legacy metadata; missing-tool error preserves existing report; no paid calls')
 
 
 if __name__ == '__main__': main()

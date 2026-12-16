@@ -1,3 +1,4 @@
+test_finished_worker_during_stale_snapshot_keeps_polling_until_result_is_visible (test_targets.TargetTaskStatusRaceTests.test_finished_worker_during_stale_snapshot_keeps_polling_until_result_is_visible) ... ok
 test_a4_review_uses_registered_input_not_raw_or_current_r2 (test_targets.TargetTests.test_a4_review_uses_registered_input_not_raw_or_current_r2) ... ok
 test_archive_write_failure_never_reports_finished_or_loses_prior_saved_result (test_targets.TargetTests.test_archive_write_failure_never_reports_finished_or_loses_prior_saved_result) ... ok
 test_background_save_failure_stops_polling_and_preserves_downloadable_result (test_targets.TargetTests.test_background_save_failure_stops_polling_and_preserves_downloadable_result) ... ok
@@ -16,6 +17,6 @@ test_saved_results_reject_delete_replace_and_update (test_targets.TargetTests.te
 test_settlement_preview_never_refunds_unknown_usage_or_rewrites_ledger (test_targets.TargetTests.test_settlement_preview_never_refunds_unknown_usage_or_rewrites_ledger) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 31.892s
+Ran 17 tests in 34.358s
 
 OK

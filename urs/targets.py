@@ -154,8 +154,10 @@ class Tasks:
         __import__('threading').Thread(target=worker,daemon=True).start()
         return {'state':'running'}
     def status(self,owner,document,target):
-        info=overview(self.workspace,owner,document,target)
+        # Keep the database snapshot and in-memory finalization consistent.
+        # A result missed by the snapshot must still appear running and be polled.
         with self.lock:
+            info=overview(self.workspace,owner,document,target)
             for stage in ('verify','analyze'):
                 if (document,target,stage) in self.errors:info['reviews'][stage].update(failure=self.errors[(document,target,stage)],running=False,can_run=False,blocked_reason=self.errors[(document,target,stage)])
                 if (document,target,stage) in self.active:info['reviews'][stage].update(running=True,can_run=False,blocked_reason='실행 중입니다.')

@@ -14,7 +14,7 @@ Terra에는 Word의 텍스트를 따로 추출해 보내지 않고, 변환 PDF�
 sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-noto-cjk
 ```
 
-자동 패치 재시작은 패키지를 임의 설치하지 않습니다. 변환 도구가 없는 서버는 로그인 시 PDF만 선택하도록 하고 Word 도구가 필요하다고 표시합니다. 설치 후 화면을 새로고침하면 Word가 선택 목록에 포함됩니다. 기존 서버의 패키지 설치·운영 배포는 직접 확인 전까지 미확인입니다.
+자동 패치 재시작은 패키지를 임의 설치하지 않습니다. 파일 선택은 도구 설치 여부와 관계없이 항상 PDF·Word(.docx, .doc)를 표시합니다. 도구가 없는 서버는 Word 등록에 LibreOffice가 필요하다고 안내하며, 선택한 Word를 등록하면 구체적인 오류를 표시하고 기존 파일은 그대로 둡니다. 설치 후 새로고침하면 같은 선택 화면에서 Word를 등록할 수 있습니다. 기존 서버의 패키지 설치·운영 배포는 직접 확인 전까지 미확인입니다.
 
 ## 저장/실패/권한
 
@@ -27,4 +27,4 @@ sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffi
 
 `test_word_source.py`는 실제 로컬 `.docx`/구형 `.doc` 변환, 표의 수치·사진 유지, Word 원본 불변/권한/재시작/백업 복구, 기존 PDF 동일성, 형식 오류/도구 없음/시간 초과/실패 시 부분 등록 방지를 검사합니다.
 
-`browser_word_upload.py`는 실제 단계 UI에서 로그인 → Word 등록 → 한글 이름 Word 원본 다운로드 → 유료 API 없는 모의 보고서 생성 → 최종 HTML 열람 → 다운로드 바이트 동일성 → 오프라인 브라우저에 같은 HTML 로드와 사진 표시를 확인합니다. 원본 사진의 빨간 픽셀도 검사하며, 도구 없는 서버의 PDF 전용 안내도 확인합니다. 시험용 Word/PDF와 모의 Terra 응답만 사용합니다. 실제 고객 Word 변환 품질이나 운영 서버 배포를 인증한 결과는 아닙니다.
+`browser_word_upload.py`는 실제 단계 UI에서 로그인 → Word 등록 → 한글 이름 Word 원본 다운로드 → 유료 API 없는 모의 보고서 생성 → 최종 HTML 열람 → 다운로드 바이트 동일성 → 오프라인 브라우저에 같은 HTML 로드와 사진 표시를 확인합니다. 원본 사진의 빨간 픽셀도 검사하며, 도구 없는 서버에서도 실제 파일 선택 이벤트의 필터에 PDF·DOCX·DOC가 남는지, Word가 선택되는지, 등록 실패 이유가 화면에 표시되고 기존 보고서가 보존되는지 확인합니다. PDF만 나열하는 이전 서버 메타데이터에서도 Word 선택과 정상 등록이 되는지 검사합니다. 시험용 Word/PDF와 모의 Terra 응답만 사용합니다. 실제 고객 Word 변환 품질이나 운영 서버 배포를 인증한 결과는 아닙니다.

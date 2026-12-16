@@ -11,13 +11,17 @@ WORD_MIMES = {'.docx': 'application/vnd.openxmlformats-officedocument.wordproces
               '.doc': 'application/msword'}
 
 
+class WordSourceError(ValueError):
+    """Safe, fixed upload messages; never includes converter output or document text."""
+
+
 def converter():
     return shutil.which('libreoffice') or shutil.which('soffice')
 
 
 def capabilities():
     available = bool(converter())
-    return {'word_available': available, 'extensions': ['.pdf', '.docx', '.doc'] if available else ['.pdf']}
+    return {'word_available': available, 'extensions': ['.pdf', '.docx', '.doc']}
 
 
 def to_pdf(payload, suffix):
@@ -32,12 +36,12 @@ def to_pdf(payload, suffix):
                 if any('vbaProject' in entry.filename for entry in entries):
                     raise ValueError('macros not supported')
         except (ValueError, zipfile.BadZipFile) as exc:
-            raise ValueError('올바른 Word .docx 파일이 아닙니다. 암호·매크로가 없는 문서로 저장해 주세요.') from exc
+            raise WordSourceError('올바른 Word .docx 파일이 아닙니다. 암호·매크로가 없는 문서로 저장해 주세요.') from exc
     elif suffix != '.doc' or not payload.startswith(bytes.fromhex('d0cf11e0a1b11ae1')):
-        raise ValueError('올바른 Word .doc 파일이 아닙니다. .docx 또는 PDF로 저장해 주세요.')
+        raise WordSourceError('올바른 Word .doc 파일이 아닙니다. .docx 또는 PDF로 저장해 주세요.')
     binary = converter()
     if not binary:
-        raise ValueError('서버에 Word 변환 도구가 없습니다. 관리자에게 LibreOffice 설치를 요청하거나 PDF로 등록해 주세요.')
+        raise WordSourceError('서버에 Word 변환 도구가 없습니다. 관리자에게 LibreOffice 설치를 요청하거나 PDF로 등록해 주세요.')
     with tempfile.TemporaryDirectory(prefix='urs-word-') as folder:
         root = Path(folder)
         source = root / ('source' + suffix)
@@ -51,10 +55,10 @@ def to_pdf(payload, suffix):
                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                     timeout=120, check=False)
         except subprocess.TimeoutExpired as exc:
-            raise ValueError('Word의 PDF 변환이 120초 안에 끝나지 않았습니다. 파일은 등록되지 않았습니다. PDF로 저장해 등록해 주세요.') from exc
+            raise WordSourceError('Word의 PDF 변환이 120초 안에 끝나지 않았습니다. 파일은 등록되지 않았습니다. PDF로 저장해 등록해 주세요.') from exc
         except OSError as exc:
-            raise ValueError('서버의 Word 변환 도구를 실행할 수 없습니다. 관리자에게 확인해 주세요.') from exc
+            raise WordSourceError('서버의 Word 변환 도구를 실행할 수 없습니다. 관리자에게 확인해 주세요.') from exc
         target = output / 'source.pdf'
         if result.returncode or not target.is_file() or not 0 < target.stat().st_size <= MAX_BYTES:
-            raise ValueError('Word를 PDF로 변환하지 못했습니다. 암호를 해제하고, 변환 PDF가 20MB 이하인지 확인해 주세요.')
+            raise WordSourceError('Word를 PDF로 변환하지 못했습니다. 암호를 해제하고, 변환 PDF가 20MB 이하인지 확인해 주세요.')
         return target.read_bytes()

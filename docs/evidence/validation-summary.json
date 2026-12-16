@@ -20,7 +20,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "foundation-1.txt",
-          "duration_seconds": 0.106
+          "duration_seconds": 0.075
         },
         {
           "command": [
@@ -37,7 +37,7 @@
           "exit_code": 0,
           "tests": 9,
           "log": "foundation-2.txt",
-          "duration_seconds": 0.946
+          "duration_seconds": 0.853
         },
         {
           "command": [
@@ -54,7 +54,7 @@
           "exit_code": 0,
           "tests": 1,
           "log": "foundation-3.txt",
-          "duration_seconds": 0.073
+          "duration_seconds": 0.103
         },
         {
           "command": [
@@ -71,7 +71,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "foundation-4.txt",
-          "duration_seconds": 0.167
+          "duration_seconds": 0.181
         }
       ]
     },
@@ -95,7 +95,7 @@
           "exit_code": 0,
           "tests": 16,
           "log": "employee-original-1.txt",
-          "duration_seconds": 4.698
+          "duration_seconds": 4.505
         },
         {
           "command": [
@@ -112,7 +112,7 @@
           "exit_code": 0,
           "tests": 6,
           "log": "employee-original-2.txt",
-          "duration_seconds": 3.743
+          "duration_seconds": 3.766
         },
         {
           "command": [
@@ -129,7 +129,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "employee-original-3.txt",
-          "duration_seconds": 11.744
+          "duration_seconds": 12.533
         },
         {
           "command": [
@@ -146,7 +146,7 @@
           "exit_code": 0,
           "tests": 16,
           "log": "employee-original-4.txt",
-          "duration_seconds": 48.446
+          "duration_seconds": 48.623
         }
       ]
     },
@@ -170,7 +170,7 @@
           "exit_code": 0,
           "tests": 2,
           "log": "pdf-source-1.txt",
-          "duration_seconds": 0.253
+          "duration_seconds": 0.248
         },
         {
           "command": [
@@ -187,7 +187,7 @@
           "exit_code": 0,
           "tests": 2,
           "log": "pdf-source-2.txt",
-          "duration_seconds": 0.312
+          "duration_seconds": 0.214
         }
       ]
     },
@@ -211,7 +211,7 @@
           "exit_code": 0,
           "tests": 11,
           "log": "technical-meaning-guards-1.txt",
-          "duration_seconds": 0.075
+          "duration_seconds": 0.061
         },
         {
           "command": [
@@ -228,7 +228,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "technical-meaning-guards-2.txt",
-          "duration_seconds": 0.252
+          "duration_seconds": 0.267
         },
         {
           "command": [
@@ -245,7 +245,7 @@
           "exit_code": 0,
           "tests": 8,
           "log": "technical-meaning-guards-3.txt",
-          "duration_seconds": 1.121
+          "duration_seconds": 0.879
         },
         {
           "command": [
@@ -262,7 +262,7 @@
           "exit_code": 0,
           "tests": 10,
           "log": "technical-meaning-guards-4.txt",
-          "duration_seconds": 7.952
+          "duration_seconds": 6.971
         },
         {
           "command": [
@@ -279,7 +279,7 @@
           "exit_code": 0,
           "tests": 9,
           "log": "technical-meaning-guards-5.txt",
-          "duration_seconds": 9.009
+          "duration_seconds": 8.791
         },
         {
           "command": [
@@ -296,7 +296,7 @@
           "exit_code": 0,
           "tests": 4,
           "log": "technical-meaning-guards-6.txt",
-          "duration_seconds": 0.387
+          "duration_seconds": 0.201
         },
         {
           "command": [
@@ -313,14 +313,14 @@
           "exit_code": 0,
           "tests": 20,
           "log": "technical-meaning-guards-7.txt",
-          "duration_seconds": 3.237
+          "duration_seconds": 2.529
         }
       ]
     },
     {
       "id": "document-pipeline",
       "status": "PASS",
-      "tests": 195,
+      "tests": 196,
       "commands": [
         {
           "command": [
@@ -337,7 +337,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "document-pipeline-1.txt",
-          "duration_seconds": 24.133
+          "duration_seconds": 21.022
         },
         {
           "command": [
@@ -354,7 +354,7 @@
           "exit_code": 0,
           "tests": 14,
           "log": "document-pipeline-2.txt",
-          "duration_seconds": 21.848
+          "duration_seconds": 20.897
         },
         {
           "command": [
@@ -371,7 +371,7 @@
           "exit_code": 0,
           "tests": 13,
           "log": "document-pipeline-3.txt",
-          "duration_seconds": 11.952
+          "duration_seconds": 11.729
         },
         {
           "command": [
@@ -388,7 +388,7 @@
           "exit_code": 0,
           "tests": 10,
           "log": "document-pipeline-4.txt",
-          "duration_seconds": 20.109
+          "duration_seconds": 20.195
         },
         {
           "command": [
@@ -403,9 +403,9 @@
             "-v"
           ],
           "exit_code": 0,
-          "tests": 16,
+          "tests": 17,
           "log": "document-pipeline-5.txt",
-          "duration_seconds": 32.114
+          "duration_seconds": 34.574
         },
         {
           "command": [
@@ -422,7 +422,7 @@
           "exit_code": 0,
           "tests": 15,
           "log": "document-pipeline-6.txt",
-          "duration_seconds": 37.793
+          "duration_seconds": 38.845
         },
         {
           "command": [
@@ -439,7 +439,7 @@
           "exit_code": 0,
           "tests": 29,
           "log": "document-pipeline-7.txt",
-          "duration_seconds": 153.838
+          "duration_seconds": 151.131
         },
         {
           "command": [
@@ -456,7 +456,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "document-pipeline-8.txt",
-          "duration_seconds": 36.814
+          "duration_seconds": 38.753
         },
         {
           "command": [
@@ -473,7 +473,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "document-pipeline-9.txt",
-          "duration_seconds": 6.924
+          "duration_seconds": 6.992
         },
         {
           "command": [
@@ -490,7 +490,7 @@
           "exit_code": 0,
           "tests": 17,
           "log": "document-pipeline-10.txt",
-          "duration_seconds": 0.457
+          "duration_seconds": 0.2
         },
         {
           "command": [
@@ -507,7 +507,7 @@
           "exit_code": 0,
           "tests": 24,
           "log": "document-pipeline-11.txt",
-          "duration_seconds": 0.391
+          "duration_seconds": 0.336
         },
         {
           "command": [
@@ -524,7 +524,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "document-pipeline-12.txt",
-          "duration_seconds": 1.143
+          "duration_seconds": 1.34
         },
         {
           "command": [
@@ -541,7 +541,7 @@
           "exit_code": 0,
           "tests": 3,
           "log": "document-pipeline-13.txt",
-          "duration_seconds": 6.1
+          "duration_seconds": 6.627
         },
         {
           "command": [
@@ -558,7 +558,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "document-pipeline-14.txt",
-          "duration_seconds": 28.619
+          "duration_seconds": 32.22
         },
         {
           "command": [
@@ -575,7 +575,7 @@
           "exit_code": 0,
           "tests": 11,
           "log": "document-pipeline-15.txt",
-          "duration_seconds": 43.882
+          "duration_seconds": 48.681
         }
       ]
     }
@@ -589,9 +589,9 @@
         "scripts/validate_unit_stages.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 518.687,
+      "duration_seconds": 524.38,
       "log": "final-tests.txt",
-      "tests": 338
+      "tests": 339
     },
     {
       "name": "chromium",
@@ -600,7 +600,7 @@
         "tests/browser_pipeline.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 13.088,
+      "duration_seconds": 12.208,
       "log": "final-browser.txt"
     },
     {
@@ -610,7 +610,7 @@
         "tests/browser_word_upload.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 8.783,
+      "duration_seconds": 9.938,
       "log": "final-word-upload-browser.txt"
     },
     {
@@ -620,7 +620,7 @@
         "tests/browser_targets.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 8.502,
+      "duration_seconds": 6.847,
       "log": "final-a4-target-browser.txt"
     },
     {
@@ -630,7 +630,7 @@
         "tests/browser_reviews.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 32.383,
+      "duration_seconds": 32.249,
       "log": "final-review-browser.txt"
     },
     {
@@ -640,7 +640,7 @@
         "tests/browser_correction_flow.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 14.886,
+      "duration_seconds": 13.727,
       "log": "final-correction-browser.txt"
     },
     {
@@ -650,7 +650,7 @@
         "tests/browser_costs.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 7.691,
+      "duration_seconds": 7.76,
       "log": "final-cost-browser.txt"
     },
     {
@@ -660,7 +660,7 @@
         "tests/browser_immediate_images.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 16.261,
+      "duration_seconds": 16.318,
       "log": "final-immediate-image-browser.txt"
     },
     {
@@ -670,7 +670,7 @@
         "tests/browser_report_timeout.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 6.914,
+      "duration_seconds": 6.749,
       "log": "final-report-timeout-browser.txt"
     },
     {
@@ -680,7 +680,7 @@
         "tests/browser_saved_reports.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 8.853,
+      "duration_seconds": 8.308,
       "log": "final-saved-html-browser.txt"
     },
     {
@@ -690,7 +690,7 @@
         "tests/browser_staff_report_view.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 5.021,
+      "duration_seconds": 6.036,
       "log": "final-staff-report-browser.txt"
     },
     {
@@ -700,7 +700,7 @@
         "tests/browser_a4_generation.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 13.862,
+      "duration_seconds": 11.601,
       "log": "final-a4-generation-browser.txt"
     },
     {
@@ -710,7 +710,7 @@
         "tests/browser_layout_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 11.209,
+      "duration_seconds": 10.253,
       "log": "final-layout-editor-browser.txt"
     },
     {
@@ -720,7 +720,7 @@
         "tests/browser_result_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 14.241,
+      "duration_seconds": 13.344,
       "log": "final-result-edit-browser.txt"
     },
     {
@@ -730,7 +730,7 @@
         "tests/browser_saved_reviews.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 14.675,
+      "duration_seconds": 15.378,
       "log": "final-saved-review-browser.txt"
     },
     {
@@ -740,7 +740,7 @@
         "tests/browser_simple_review.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 18.604,
+      "duration_seconds": 17.585,
       "log": "final-simple-review-browser.txt"
     },
     {
@@ -750,7 +750,7 @@
         "tests/browser_workflow.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 21.861,
+      "duration_seconds": 22.487,
       "log": "final-workflow-browser.txt"
     },
     {
@@ -760,7 +760,7 @@
         "tests/browser_technical_analysis.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 24.244,
+      "duration_seconds": 23.439,
       "log": "final-technical-analysis-browser.txt"
     },
     {
@@ -770,7 +770,7 @@
         "tests/browser_report_text_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 23.432,
+      "duration_seconds": 22.925,
       "log": "final-report-text-edit-browser.txt"
     },
     {
@@ -780,7 +780,7 @@
         "tests/html_smoke.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 2.995,
+      "duration_seconds": 2.481,
       "log": "final-html.txt"
     }
   ],
@@ -798,8 +798,8 @@
     "static/analysis-email.js": "639395b072263b2fae10ce12d9595ef309dc42d163ff043878fa272e31e148c2",
     "static/analysis.js": "26fa604a3c10b38586a289d4ee38eccfd636e11dc973f227e5ac79a101e4d591",
     "static/app.css": "8554660c260cd4d52e4ff878e2d61ccd76e5e4aae466f8520c5bc30319f0065b",
-    "static/app.js": "0db0dcd1f16f6da787aa463857b2eeb526afd387ce46a60ea5ff1a7e2c2f63f3",
-    "static/index.html": "219bdd5043e06b1321df16b08a851db8f8e4138a59ad0a4879f4e2092578af7e",
+    "static/app.js": "01ae3897b051e1d9d387b508685e98d5e34bebdf309114067272d07f0ecfdf87",
+    "static/index.html": "069d1b6da34211edc559631eef9607eaacc11714068e95ea5fe259c067c286b1",
     "static/report-text-edit.js": "974a405a4ddfadbbaddc6b73e99a9b57e694fe794d5f5ddb6ee71a738684e794",
     "static/review.css": "42e4ea190c37d33711a7832c0fe76224cce21f5eddab81fd307decccd2fc29b4",
     "static/review.js": "04c826d021e19e3441fa4dc8931f688a148d4e836edd93f778042f7c5d8d3cd1",
@@ -820,8 +820,8 @@
     "tests/browser_staff_report_view.py": "d4b30bd067ae273a13faa65f7139a99055f0f5636a3732cb210e0b40baf9fdee",
     "tests/browser_targets.py": "1ba69afc09714a28763b8b9a4af01450134e1321c052e6ee737927d883b0fb22",
     "tests/browser_technical_analysis.py": "18097ecc615ac4106133643389e574d4c5aa2405da4a5cec7c2a40112b989f46",
-    "tests/browser_word_upload.py": "6ff21c0b396518349d1d2636922140eea9d771922f74500272dcef976b9e68c7",
-    "tests/browser_workflow.py": "0b73e186e82a2bfc8f6363040063a4aa1d0c9f715a1aaa7d712fd0398b6d9aec",
+    "tests/browser_word_upload.py": "392aa6434caa6397b6f48b7d6fd4b08a2ef16af03a000bc3802236f72da5647f",
+    "tests/browser_workflow.py": "5751274d7819aa742fa41bd24c15e8106ce11d44242c6cbb165eb70586db0de7",
     "tests/component_harness.py": "b63dbe1af744ad4cc4abe413f57bd51e73812630195ca4501806861702076147",
     "tests/fixtures.py": "821bc8a1d2b3c98ab1b7baf69d10691ce815dfce0d302699a7e4749240f2425f",
     "tests/html_fixtures.py": "265d0cf59f4b5cd1297ebea823fb9cda2146a22c5fa37ad831b7408193a38709",
@@ -852,11 +852,11 @@
     "tests/test_reviews.py": "f30a51fc94274e65a49938ad7ede2ee192b2317978158cc00dc00afd3f408366",
     "tests/test_saved_reports.py": "9876e8f5a26c71e95e8628cb769ffa079460498901d64014d0ff2ee4cbec6f69",
     "tests/test_service.py": "16f75ab1ae185ff505bad042564025b3dfa7c84863ccc1bdaeb91349819c8050",
-    "tests/test_targets.py": "2bbbcffe9365a0a38383b50e932517571423a9d4bc88679f9ba87022e08acfa0",
+    "tests/test_targets.py": "39ba1b215c5b6db8462b38d5d76b1ad29329cd0df980d722a42118bb17bb28a5",
     "tests/test_technical_analysis.py": "b0f0b2c8b807ebd59979f2569dadcd9171718b94e3ebf6dfbe109df4bcedcec6",
     "tests/test_terminology.py": "21ae719e1e6e3653e069c89258813e9bcea8dc535c822d6bc76d0c9b2a37a241",
     "tests/test_verification.py": "54ca21aa792f6e80954492d41c5d9437345868a4633944ed6ead4a766ad587f1",
-    "tests/test_word_source.py": "d38f7e15052aac55c5c0795bd38ca5eaa5644f461804bd39803f1a25b5e1f662",
+    "tests/test_word_source.py": "66d5f4ac839c757115aa7e86ab1a6ea8e2782b0682cd44bfcdea6881c162c304",
     "tests/test_workflow.py": "fa3955f6fece06c20a0deec03e75408f33e5aacf760e4eae784b0758ff95407c",
     "tests/test_workspace.py": "5d1d80248bf403c49b166ff034d18e1b7b60b7d5d47ba303b039f1e0526b23d8",
     "tests/vendor/pdfjs/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
@@ -902,13 +902,13 @@
     "urs/reviews.py": "9b026d193c98e35e1cfdab0a011c5288808598ca26f4f6c7a7c027e3d6447c84",
     "urs/saved_reports.py": "e2d49ca48faff04781a78beb2dc8560d7b26b6edb6bf5902446190bd7fed33dd",
     "urs/server.py": "bf3c4b21705bfcd876b48631add6cabcaf51cd130b341d7268c668ef951e7e42",
-    "urs/targets.py": "83cc980ee9a2a6eb48fe24df9eaca58c15e9e458ea54aeffcec7461b38797e41",
+    "urs/targets.py": "e8c7bf9b296fa9b081131815bbb66984f45508de4b8d1b00d2b1024bff8caa1f",
     "urs/technical_analysis.py": "7fe9651da116b134e0b50ee06ea181cb81419db11268d9d71c875d38360dab7e",
     "urs/terminology.py": "8f7385954224b6ca004621d1b32ce5deec26653c282b963fc554fad910f011f7",
     "urs/usage_audit.py": "97900b3cf86640b6ede5318cf30b54bffb06ca7e132f120c7ef7ec253dd457d9",
     "urs/verification.py": "efa63924d6e96b44655017ac104d4827c9b4a0b9d204b13a9169e62f60d78f2c",
-    "urs/web.py": "eff20235e4ca9a1a281854bb8aa5bf69aca2bb28c75b21acdfbbde10363aadc5",
-    "urs/word_source.py": "e4807905e357b1edeae171e0bbcf23caed2482f11aa1ae687ae4de028d1dc5bd",
+    "urs/web.py": "d15af3f57b11a8f65d5e47f27d7d0259179d2fab22648353087bb14e9654fea6",
+    "urs/word_source.py": "09093bb4c5bf8fb521cce2312bd3196429ad55217af7ac22cee6113f5b86860a",
     "urs/workflow.py": "de55d563bd04e5e71fd69cd7c728c87150352c9e460a05628a23adc0659408c3",
     "urs/workspace.py": "5703302d6c5e2299aab8a80102fec2ba2856e265ef9b84174014eb105aa45e56"
   },
@@ -916,7 +916,7 @@
     "a4-generation-check.json": "f31bc69e364fef82afa108b62f36ea798836094cd4c10f82f10b980c2b19cddd",
     "a4-generation-page23.png": "a3d3a4b9eca66879517b884863b89ae7f426fdf19ff6995313c8a0a94a9be034",
     "a4-generation-page9.png": "6c3e12943eb0f67662903f5fcbfbe8be663fed6adf6b0e197aca39e389398acc",
-    "a4-target-registration.png": "1dce19a1bca63946a9195496515fb3e8084d9d225e3cf0123f94e3650ac91848",
+    "a4-target-registration.png": "99298a6d421493e8f109e82cde8af09d676e7f585ef0aaf6e053ddfe0e4f0877",
     "ai-settings-desktop.png": "b39e1eee6267a4c0eeec4b0b00acbd8b78e94476fd48c2b8f233b3568a08d1c5",
     "ai-settings-mobile.png": "e784120a9e5066a9335e31f57ca5019385b016aca1c959c6e3f60ff1036942ce",
     "correction-report-images.png": "50f6a24edd0ef8cd596b83564929b273376fbb9a888be6d0abf0030f5111f920",
@@ -948,14 +948,14 @@
     "final-simple-review-browser.txt": "606ccd00463e4917b99c39e5f7ea7e8ff5a41b32908fc16d93f7264ece9517ad",
     "final-staff-report-browser.txt": "ceb7f951c51c6939176522579ac5063aceaf068b48e1a9a019776c4e296211eb",
     "final-technical-analysis-browser.txt": "0b1aea13872772d77116fb67cecd6727d2279f0363e78cf80eade021b3d503a3",
-    "final-tests.txt": "a3025c5a083a9510b6a5ab4923b3d56bd8676ec1ea914892b5afd1e6cd71e49b",
-    "final-validation-resume.txt": "3cde7bee40ab53daf76a19a2b270dce947f6a511959838cf98590ed6dd387bfa",
-    "final-word-upload-browser.txt": "9d735204c87b2f54dd0b5ac56f28bfc43386eb3b8a0d9314a184b7179ad74c98",
+    "final-tests.txt": "3b5d3952601a48f92297232cae6b6657369c5cf500393efaa3846000b7a6cc1b",
+    "final-validation-resume.txt": "a4ad885e951109fcc35cb088ba1dd112651c85839e4dd4f8e7edd1260144f10e",
+    "final-word-upload-browser.txt": "1a3e5637a501664e55bd72fbc857f11c3c3a765bd4b9888bc5bfa0bac2014c54",
     "final-workflow-browser.txt": "cafa5179b19b2d047ccf966ff9180b1d5a462f25e88148cbea0797767c2ddbea",
     "html-comparison.json": "9d2feaad9ade27fcd36e14b700447adeba1442832e079a96ef9fc5411cc6763f",
     "html-report-desktop.png": "6e7afabc6a501503fa4e878e9f071f12311dd9d5fdd4827f67a3b0fd64cf91af",
     "html-report-mobile.png": "2848ebdba78fc874e8f604eb7e0e5a4c1b9292f14c752c456702b629d3ae3f99",
-    "html-request-contract.json": "5016ca532456bc036f05ab715edabd3f49faad9e153267e8e0a41c4a712e083c",
+    "html-request-contract.json": "8ab377a8e6cc4a3f230d08c27b8a2463ffb0b7e0c29fd660d2e23a25c0875475",
     "immediate-image-check.json": "e5795351397b5250ae30fc9d01b731a2b5fde4efa1c69c356fae8dbf9b1a585e",
     "immediate-original-images.png": "673f8b56b7c53259a1ad72051765c4a813e642b0889d3eba6f2ee7b9a5ff11c8",
     "layout-editor.png": "6ad682e32b2db36047a0e62b869961bf3cefb2e4b91a336793f362909bf2bf53",
@@ -964,25 +964,25 @@
     "model-layout-final.html": "097adcf5e900db31af0b7adfa1089752df2a79a62fb66df36df48a1eabeb1c1c",
     "model-layout-page23.png": "dc50e3f771838b7fdc875d4ee765206055a4fbb431301304c62df9a46cd8e30c",
     "model-layout-page9.png": "3e5d62e4e19a7c67e4d790b35323a18267962a264baee6d582a82745798845fc",
-    "report-edit-form.png": "1d3398e1b650cb10f91cfe9b952fe0534ef69da9482f976d99539ee29534aee3",
+    "report-edit-form.png": "2b31614ffef64cb2308d9ba2540d42e57eb1f90e64434699aee4499349ac72a9",
     "report-edit-mobile.png": "9c6e9ee9cadfc736d793695eccf3766bfe34b81f48d22022587ea09552eb144e",
-    "report-edit-saved.png": "a1dce46b2fe78b534151d89cd1ebe2c441c84d0f9e79fa51c4861c0e3d36266e",
+    "report-edit-saved.png": "cd8158a0f85d23e01566010b00cf020c8d3c9690818034fc27ba6d51f6d784c3",
     "report-timeout-settings.png": "a13c6f3d070d2a0f078ede6c6cb63f2183f9f035bafad71b227148a992383c89",
     "result-edit-applied.png": "1e7f435fbd8454867b8fa1dc59c36c3c515e1794579286c9fcf6f852369f1b71",
     "result-edit-remaining.png": "ba0934deefa99b86220c159670e5c8e6c787891643ade6a1a1b057ad62ebdfe4",
     "review-analysis.png": "394b3b16fda720a87952feb0f353665c4b1162250251fd7af737d58c381d1c81",
     "review-no-change.png": "350798e058643fef5f73a0edb8a06b507833e656da323408883aca377c478d8c",
     "review-open-editor.png": "16895afe40be16a261f3dd0233f5baf04e6bb7b252906038af471c791f4a7da9",
-    "review-result-a4-print.pdf": "b3d72dbe374cd6e9a743925718278d31b55ac4a3042025d9f223fcc38968c8d1",
+    "review-result-a4-print.pdf": "3f73d1cc46f7b442edb9298b4ebe0bed4a7f4903bff57101b79fc5d24b6902b7",
     "review-result-buttons.png": "d00e73b86dea184510911526ca6c44cb9b6a8f0345d3dece215eae49cd1802ce",
     "review-source-visible.png": "54b472c3240de80095b6e85441d868ecac7448e2c4005676dfb861ebb4d1804b",
     "review-verification.png": "9d89e38c2a403b1a41a95e211866d30758bbea26ec4d5aa27215021a9b863373",
     "saved-html-current.png": "64c272da049bf17a69234341c76c68d374f9e305554a0408307e0c51ee3aa1b5",
-    "saved-html-end-check.png": "67e732d7bf8f41f529750f0b40cd0b479523d97095cd89be09a21866a64a85f5",
-    "saved-html-none.png": "b220f45aaecb8610a166e550f56296f2055f80a49a75c9c67a68f17429abe03b",
-    "saved-html-previous.png": "3c5e4ff539afc8831a604c2b0d7ba39a48840450b8b35a7c369ca397bcaa4c84",
+    "saved-html-end-check.png": "dd65bd263bc362f12f9eab55a3c0528441ff0b8508dd1b7e5e7956d3070a50ca",
+    "saved-html-none.png": "e98ec05da51c34aeacea686bbbbe52918d733d81a0501c7d301c5787dc64ef4f",
+    "saved-html-previous.png": "3c9b7d13820c2369a7d073d5d47ad90ce88d4322a70afa860c1d2edcf0a1dc37",
     "saved-review-easy-edit.png": "224c0e353302ac1ae264f6505ef59955b71fd2b0fde9f0e4f7215d0ce4b4b296",
-    "saved-review-history.png": "929693b0f8637f5813c63a7d8c27c095eada731aba7e923c3292cf8465e00dfa",
+    "saved-review-history.png": "da0c8703d94420fdff04548db1932c2d5b470f7f26d183c8bedd33ccea34da5a",
     "simple-review-before.png": "043a5ea3edd0ad6644e7265080be5ee7bab463331b64d8051d9aec2aba5923a5",
     "simple-review-done.png": "19d9dd816819383171711cdaf9b792bc734e80c3343e30afafb3985ec5431066",
     "staff-report-hidden-page23.png": "526d81b3c953598ac67d22401e3852c9eade927427e8bb578f6653906e075d86",
@@ -994,20 +994,21 @@
     "technical-readable-detailed.png": "591fc869a2df23c0c2c1d9467f310d0fe168593749473d00ee6f9c6aedda96a0",
     "technical-readable-email.png": "54fe395603ed099a2706ddddab1e5183c1815bb699907335c8aa3ca86c962e7e",
     "technical-readable-mobile.png": "4300eaf4d213af8d2941d9c0f6b3bb27da1cf8347b17bd83a24d62ad140360bb",
-    "technical-readable-next.png": "ddcb43928bfbd4d13846439b7d252c3fba30cbd90b89cde08c2da137cec02b8a",
+    "technical-readable-next.png": "334d3536dbca3f74eb56a4acfc683f19d4414612ae9814b28d76f4334541f59f",
     "technical-readable-report.png": "08bf3dece20a5ea9d2232affb075baf43d4aa9fc41337c36f4ef1d59c7c10fb6",
     "technical-readable-variable-fields.png": "dcbc480a1ea93aaa98ea770107d5f1302b8c99d34ab10db19b7abc9e88183449",
-    "technical-readable.png": "6e712582722803941a157a4fea4f6c7a8be2c6c3d27f26150d6dcac2f87a9c1d",
+    "technical-readable.png": "2840020c32ec8d2b8dded9fca7149b1a3262aa2acd01769ed2d7c1cf4e842902",
     "workflow-corrected.png": "7460d91789f58526acbd2275f34c77837939c96718651026e7793eca8cd1bbb6",
-    "workflow-css-direct.png": "2bf9abaad354dd708b3c5c123dddf9f32125de834bcdf3db66b1f74861404090",
+    "workflow-css-direct.png": "c8cc39b6f8cc330c9d8d944c6d31169126aef1e1d9df77bbb0db225aff94a774",
     "workflow-css-entry.json": "7c05816908245b910cf583716be01387273985461a46c47fc595351b3921fdd0",
     "workflow-css.png": "b349038749e6aa3c7e046dd113966c9b413763fdc55e422917d566f9ec34b119",
-    "workflow-mobile.png": "fcbfc124759e542bab866a40c95e6c422247c9c701c7372c167e25a77e75330b",
+    "workflow-mobile.png": "c07b4d643a34f60c8923e368b982fb56bc1f286870ee9a50c9c55ce957394026",
     "workflow-report.png": "fea8f15eb8281517dd079251cc5a1b66056f6da929b078a1484d20ad6feb101b",
     "workflow-server-update.png": "658ac20ab38efe0da70eea1886bb463e1193e7e45a2de7633c13fcb7292487d6",
-    "workflow-word-contract.json": "646049f06c44ecd993886639a7748e4d2be481f85647503daf0380f9a469df49",
+    "workflow-word-contract.json": "0044426896a76a6a64243bf0f2e286d93e3fea33dd02a860bccdc31154e13852",
+    "workflow-word-picker-no-converter.png": "b023509f84bd537202cd794ef11457d0abe97ce3f4935afea4c19e785107db25",
     "workflow-word-report.png": "8ecacdd85bc9a1cd8db656f51a8badb326498058784a3723a4fe1bde7f0a3008",
-    "workflow-word-upload.png": "aa64a40a7880e3bf5a9b6eeefd726a0441fede89eb884becc361c46125b4d610"
+    "workflow-word-upload.png": "e56c9c6f21914e90698a0e3c5160dc8f63921b5906a7775d8f9af5072f7cf87b"
   },
   "real_openai_verified": false,
   "real_customer_urs_verified": false,
@@ -1015,11 +1016,11 @@
   "all_requirements_completed": false,
   "resumed_validation": [
     {
-      "reason": "Existing A4 browser test replaced fixed 200ms timing and split focus/Enter on asynchronously recreated controls with enabled Playwright clicks and an explicit readiness wait. No production source changed after the full run; prior successful runners retained only with matching source and evidence hashes.",
-      "reused_successful_runners": 3,
-      "rerun_start": "a4-target-browser",
+      "reason": "Workflow browser runner now verifies revision 3 and uses native keyboard activation of the saved-report download link. The actual download bytes are compared with the corrected HTML. No production source changed after the latest full 339-test run; prior successful runners are retained only with matching source and evidence hashes.",
+      "reused_successful_runners": 16,
+      "rerun_start": "workflow-browser",
       "changed_tests_only": [
-        "tests/browser_targets.py"
+        "tests/browser_workflow.py"
       ],
       "all_current_production_source_hashes_unchanged": true
     }

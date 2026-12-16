@@ -1,1 +1,1 @@
-PASS: logged-in Word upload, immutable Word download, converted PDF request, mock report, visible original photo in web and standalone HTML; no paid calls
+PASS: logged-in Word upload, immutable Word download, converted PDF request, mock report, visible original photo in web and standalone HTML; Word chooser filters survive missing converter and legacy metadata; missing-tool error preserves existing report; no paid calls

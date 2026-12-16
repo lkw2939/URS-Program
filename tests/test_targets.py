@@ -153,3 +153,30 @@ class TargetTests(unittest.TestCase):
     if time.monotonic()>deadline:self.fail('Save failure remained running instead of reporting an error')
     time.sleep(.02)
   self.assertIn('DB 저장',state['failure']);self.assertTrue(state['available']);self.assertEqual(listing(self.w,'alice',self.doc),old);self.assertEqual(len(self.w.processing.provider.calls),before+1)
+
+
+class TargetTaskStatusRaceTests(unittest.TestCase):
+ def test_finished_worker_during_stale_snapshot_keeps_polling_until_result_is_visible(self):
+  import threading
+  tasks=targets.Tasks(None)
+  key=('fixture-document','fixture-target','analyze')
+  tasks.active.add(key)
+  ready=threading.Event();finish=threading.Event();finished=threading.Event()
+  def worker():
+   ready.set();finish.wait(2)
+   with tasks.lock:tasks.active.discard(key)
+   finished.set()
+  thread=threading.Thread(target=worker);thread.start()
+  self.assertTrue(ready.wait(1))
+  def stale_snapshot(*args):
+   # Database snapshot precedes worker completion; finalization overlaps this read.
+   finish.set();finished.wait(0.5)
+   return {'reviews':{stage:{'available':False,'running':False,'can_run':True} for stage in ('verify','analyze')}}
+  try:
+   with patch('urs.targets.overview',side_effect=stale_snapshot):
+    result=tasks.status('fixture-owner',key[0],key[1])
+   self.assertTrue(result['reviews']['analyze']['running'] or result['reviews']['analyze']['available'],
+                   'An accepted task must stay running until a snapshot can show its saved result')
+  finally:
+   finish.set();thread.join(2)
+   self.assertFalse(thread.is_alive())

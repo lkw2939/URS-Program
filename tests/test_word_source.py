@@ -70,6 +70,7 @@ class WordSourceTests(unittest.TestCase):
             with self.assertRaises(ValueError): self.w.upload('alice', self.project, name, content)
         with patch('urs.word_source.converter', return_value=None):
             self.assertFalse(capabilities()['word_available'])
+            self.assertEqual(capabilities()['extensions'], ['.pdf', '.docx', '.doc'])
             with self.assertRaisesRegex(ValueError, 'LibreOffice'): self.w.upload('alice', self.project, 'valid.docx', self.word)
         with patch('urs.word_source.subprocess.run', side_effect=subprocess.TimeoutExpired('soffice', 120)):
             with self.assertRaisesRegex(ValueError, '120초'): self.w.upload('alice', self.project, 'valid.docx', self.word)

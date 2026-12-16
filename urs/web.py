@@ -15,6 +15,7 @@ from urs.ai import AIBlocked, AIError
 from urs.ai_settings import SettingsError
 from urs.costing import CostError
 from urs.workspace import AccessDenied, Unauthorized, MAX_PDF
+from urs.word_source import WordSourceError
 
 STATIC = Path(__file__).resolve().parents[1] / 'static'
 
@@ -386,8 +387,10 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 self.reply(502, {'error': str(exc)})
             except (SettingsError,CostError) as exc:
                 self.reply(400,{'error':str(exc)})
+            except WordSourceError as exc:
+                self.reply(400, {'error': str(exc)})
             except (ValueError, KeyError, TypeError, binascii.Error):
-                self.reply(400, {'error': '요청을 확인해 주세요. PDF 형식·크기 또는 입력이 올바르지 않습니다.'})
+                self.reply(400, {'error': '요청을 확인해 주세요. PDF·Word 형식·크기 또는 입력이 올바르지 않습니다.'})
             except sqlite3.Error:
                 self.reply(503, {'error': '저장소 작업에 실패했습니다. 잠시 후 다시 시도해 주세요.'})
 

@@ -74,7 +74,12 @@ def main():
     with w.workflow.connect() as db:
      review=db.execute("SELECT status FROM target_reviews WHERE stage='verify'").fetchall();assert len(review)==1 and review[0][0]=='FAIL'
      evidence=json.loads(db.execute("SELECT evidence FROM target_reviews WHERE stage='analyze'").fetchone()[0]);assert evidence['review_basis']['status']=='EMPLOYEE_COMPLETE' and evidence['review_basis']['source']['revision']==2
-    with page.expect_download() as download:page.locator('#final-html').click()
+    # Activate the same download link by keyboard after checking its saved version.
+    # This exercises native link activation without relying on pointer coordinates.
+    assert page.locator('#final-html').get_attribute('href').endswith('revision=3')
+    assert page.locator('#final-html').get_attribute('download') == 'report.html'
+    page.locator('#final-html').focus()
+    with page.expect_download() as download:page.locator('#final-html').press('Enter')
     assert Path(download.value.path()).read_bytes()==final
     offline=browser.new_context(offline=True,java_script_enabled=False);local=offline.new_page();local.set_content(final.decode(),wait_until='load');assert local.locator('img').evaluate_all('(imgs)=>imgs.length===3&&imgs.every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).display!=="none")');box=local.locator('[data-urs-page]').bounding_box();assert abs(box['width']-210*96/25.4)<2 and abs(box['height']-297*96/25.4)<2
     page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(ROOT/'docs/evidence/workflow-mobile.png'),full_page=True)

@@ -24,6 +24,6 @@ test_unknown_nested_numbers_models_and_english_evidence_are_not_lost (test_techn
 test_wire_instruction_focuses_detailed_numbered_issues_without_background (test_technical_analysis.TechnicalAnalysisTests.test_wire_instruction_focuses_detailed_numbered_issues_without_background) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 0.143s
+Ran 24 tests in 0.145s
 
 OK

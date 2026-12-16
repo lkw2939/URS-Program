@@ -4,7 +4,11 @@
   "converted_pdf_sent": true,
   "saved_prompt_preserved": true,
   "visible_photo_in_web_and_download": true,
-  "word_sha256": "88c6705e219f2d18c798837b59f8a189ad750b37815a68d1e4bc1e1c57fd09cc",
-  "pdf_sha256": "e70e28a48f1a391743b8253291cc2fdb00d8cdb21748879c8ce0a64bc827a4fe",
+  "native_chooser_word_filters_always_present": true,
+  "word_selectable_without_converter": true,
+  "missing_converter_failure_preserves_existing_report": true,
+  "legacy_pdf_only_capability_does_not_hide_word": true,
+  "word_sha256": "38dc93771dfe321cf1cab071876aae6868789d23487773e7d537f5bc49524da9",
+  "pdf_sha256": "a5d5bcd87f0df52ee055d0328b1c76efc9b564483faeca10fb56753f544512bf",
   "report_sha256": "c3e5ceb7296217230b801cbe4c780b0f317dfdaddd3b31808dfe2a56cff139fe"
 }
