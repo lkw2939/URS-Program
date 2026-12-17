@@ -97,3 +97,57 @@ class LayoutEditTests(unittest.TestCase):
   self.assertTrue(validate(self.raw,self.raw.replace('</style>',addition+'</style>'),target))
   sibling=next(t['selector'] for t in ctx['targets'] if 'h1:' in t['selector'])
   with self.assertRaises(Blocked):validate(self.raw,self.raw.replace('</style>',sibling+' {display:block}</style>'),target)
+
+ def _saved_css_review(self,items=None):
+  from urs.review_state import check_layout
+  from urs.layout_refinement import sha
+  from urs import targets
+  self.css_records=items if items is not None else [
+   {'page':1,'issue_type':'layout','title_ko':'제목 아래 간격이 좁습니다','problem_ko':'제목과 표 사이 간격이 좁습니다.','private_fixture_marker':'first-original'},
+   {'page':1,'issue_type':'layout','title_ko':'표 여백이 좁습니다','problem_ko':'표의 위쪽 여백이 좁습니다.','private_fixture_marker':'second-original'},
+   {'page':1,'issue_type':'translation','severity':'error','before':'120 mm','after':'125 mm','reason':'모의 번역 오류'},
+   {'page':1,'issue_type':'customer','question_ko':'고객에게 조건을 확인할까요?'},
+   {'page':1,'issue_type':'program','title_ko':'메일 주소의 숨은 문자','reason':'이메일에 숨은 문자가 있습니다.'}]
+  check_layout(self.w,'a',self.d,1,sha(self.before))
+  with patch.object(self.provider,'review_pdf',return_value={'status':'FAIL','issues':self.css_records}):targets.run(self.w,'a',self.d,f'displayed:{self.d}:1','verify')
+  from urs.scoped_css import context
+  return context(self.w,'a',self.d)
+ def _selection(self,ctx,ids):
+  review=ctx['review'];return {'sha256':ctx['sha256'],'review_selection':{k:review[k] for k in ('target','attempt','payload_sha256')}|{'issue_ids':ids}}
+ def test_checked_review_findings_use_original_records_without_manual_writing(self):
+  from urs.scoped_css import resolve
+  ctx=self._saved_css_review();self.assertEqual([i['id'] for i in ctx['review']['issues']],['0','1'])
+  scope=self._selection(ctx,['0','1']);target=resolve(self.before,scope,self.w,'a',self.d,1)
+  self.assertEqual([i['record'] for i in target['review_selection']['findings']],self.css_records[:2])
+  calls=[]
+  def refine(*args):
+   calls.append(args);selector=next(s for s in args[5]['scoped_css_repair']['allowed_selectors'] if 'h1:' in s)
+   return args[4].replace('</style>',selector+' { margin-bottom:20px; }</style>')
+  self.provider.refine_report_html=refine
+  result=layout_edit.run(self.w,'a',self.d,1,'',scope=scope)
+  self.assertEqual(result['revision'],2);self.assertEqual(len(calls),1);self.assertEqual([i['record'] for i in calls[0][5]['selected_review_findings']],self.css_records[:2]);self.assertEqual(self.w.report_html('a',self.d,revision=1),self.before)
+  with self.w.workflow.connect() as db:self.assertEqual(db.execute('SELECT status FROM target_reviews ORDER BY id LIMIT 1').fetchone()[0],'FAIL')
+ def test_checked_findings_reject_empty_duplicate_non_css_and_forged_hash(self):
+  from urs.scoped_css import resolve
+  ctx=self._saved_css_review()
+  for ids in ([],['0','0'],['2'],['3'],['4'],['fake']):
+   with self.assertRaises(Blocked):resolve(self.before,self._selection(ctx,ids),self.w,'a',self.d,1)
+  scope=self._selection(ctx,['0']);scope['review_selection']['payload_sha256']='forged'
+  with self.assertRaises(Blocked):resolve(self.before,scope,self.w,'a',self.d,1)
+ def test_new_review_invalidates_checked_old_records_before_any_css_api(self):
+  ctx=self._saved_css_review();scope=self._selection(ctx,['0'])
+  from urs import targets
+  with patch.object(self.provider,'review_pdf',return_value={'status':'PASS','issues':[]}):targets.run(self.w,'a',self.d,f'displayed:{self.d}:1','verify')
+  with patch.object(self.provider,'refine_report_html',create=True) as call:
+   with self.assertRaises(Blocked):layout_edit.run(self.w,'a',self.d,1,'',scope=scope)
+   call.assert_not_called()
+  self.assertEqual(self.w.status('a',self.d)['revision'],1)
+ def test_unknown_page_requires_selection_without_inventing_source_reference(self):
+  from urs.scoped_css import resolve
+  ctx=self._saved_css_review([{'issue_type':'layout','title_ko':'여백 확인 필요','problem_ko':'구역 간격을 조정해야 합니다.'}]);self.assertFalse(ctx['review']['issues'][0]['scope']['ready']);scope=self._selection(ctx,['0'])
+  with self.assertRaises(Blocked):resolve(self.before,scope,self.w,'a',self.d,1)
+  scope['review_selection']['page_overrides']={'0':1};target=resolve(self.before,scope,self.w,'a',self.d,1);entry=target['review_selection']['findings'][0];self.assertEqual(entry['recorded_pages'],[]);self.assertEqual(entry['scope_pages'],[1])
+ def test_unknown_image_css_scope_uses_actual_image_regions_not_body_translation(self):
+  from urs.scoped_css import resolve
+  ctx=self._saved_css_review([{'issue_type':'program','category':'image_visibility','title_ko':'그림의 숨김 CSS','problem_ko':'모든 그림에 숨김 CSS가 있습니다.'}]);scope=self._selection(ctx,['0']);target=resolve(self.before,scope,self.w,'a',self.d,1)
+  entry=target['review_selection']['findings'][0];self.assertEqual(entry['recorded_pages'],[]);self.assertEqual(entry['scope_mode'],'actual_image_regions');self.assertTrue(any('img:' in s for s in target['allowed_selectors']));self.assertFalse(any('h1:' in s for s in target['allowed_selectors']))

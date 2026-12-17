@@ -1,4 +1,6 @@
 test_browser_failure_blocks_before_paid_call (test_layout_edit.LayoutEditTests.test_browser_failure_blocks_before_paid_call) ... ok
+test_checked_findings_reject_empty_duplicate_non_css_and_forged_hash (test_layout_edit.LayoutEditTests.test_checked_findings_reject_empty_duplicate_non_css_and_forged_hash) ... ok
+test_checked_review_findings_use_original_records_without_manual_writing (test_layout_edit.LayoutEditTests.test_checked_review_findings_use_original_records_without_manual_writing) ... ok
 test_content_change_is_rejected_and_recorded (test_layout_edit.LayoutEditTests.test_content_change_is_rejected_and_recorded) ... ok
 test_css_only_allows_existing_style_contents_only (test_layout_edit.LayoutEditTests.test_css_only_allows_existing_style_contents_only) ... ok
 test_css_only_rejects_structure_or_attribute_changes (test_layout_edit.LayoutEditTests.test_css_only_rejects_structure_or_attribute_changes) ... ok
@@ -7,6 +9,7 @@ test_design_size_warnings_do_not_block_but_clipping_still_does (test_layout_edit
 test_displayed_report_remains_css_target_after_newer_failed_layout (test_layout_edit.LayoutEditTests.test_displayed_report_remains_css_target_after_newer_failed_layout) ... ok
 test_latest_unverified_report_is_editable_without_regeneration (test_layout_edit.LayoutEditTests.test_latest_unverified_report_is_editable_without_regeneration) ... ok
 test_layout_edit_saves_new_report_without_generation_or_overwriting (test_layout_edit.LayoutEditTests.test_layout_edit_saves_new_report_without_generation_or_overwriting) ... ok
+test_new_review_invalidates_checked_old_records_before_any_css_api (test_layout_edit.LayoutEditTests.test_new_review_invalidates_checked_old_records_before_any_css_api) ... ok
 test_page_number_uses_caption_size_without_false_body_warning (test_layout_edit.LayoutEditTests.test_page_number_uses_caption_size_without_false_body_warning) ... ok
 test_scoped_css_allows_selected_figure_children_but_rejects_siblings (test_layout_edit.LayoutEditTests.test_scoped_css_allows_selected_figure_children_but_rejects_siblings) ... ok
 test_scoped_css_instruction_replaces_whole_document_design_instruction (test_layout_edit.LayoutEditTests.test_scoped_css_instruction_replaces_whole_document_design_instruction) ... ok
@@ -14,8 +17,10 @@ test_scoped_css_rejects_other_selector_existing_css_and_body (test_layout_edit.L
 test_scoped_css_saves_only_selected_rule_as_new_version (test_layout_edit.LayoutEditTests.test_scoped_css_saves_only_selected_rule_as_new_version) ... ok
 test_scoped_css_stale_hash_blocks_before_provider (test_layout_edit.LayoutEditTests.test_scoped_css_stale_hash_blocks_before_provider) ... ok
 test_server_restart_records_interrupted_job_without_retry (test_layout_edit.LayoutEditTests.test_server_restart_records_interrupted_job_without_retry) ... ok
+test_unknown_image_css_scope_uses_actual_image_regions_not_body_translation (test_layout_edit.LayoutEditTests.test_unknown_image_css_scope_uses_actual_image_regions_not_body_translation) ... ok
+test_unknown_page_requires_selection_without_inventing_source_reference (test_layout_edit.LayoutEditTests.test_unknown_page_requires_selection_without_inventing_source_reference) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 57.592s
+Ran 21 tests in 79.702s
 
 OK

@@ -349,7 +349,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.flow import enter
                             from urs import layout_edit
                             enter(workspace,owner,document,2,body['revision'])
-                            self.reply(202,layout_edit.start(workspace,owner,document,body['revision'],body['notes'],body['scope']))
+                            self.reply(202,layout_edit.start(workspace,owner,document,body['revision'],body.get('notes',''),body['scope']))
                         elif action == 'layout-edit':
                             from urs import layout_edit
                             if post:

@@ -33,17 +33,61 @@ function mountFlow(){
  const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[2];if(verifyBox.parentNode!==verifyPanel)verifyPanel.append(verifyBox);const analysisBox=$('view-analysis').parentElement;if(analysisBox.parentNode!==panels[3])panels[3].append(analysisBox);if($('approval-panel').parentNode!==panels[4])panels[4].append($('approval-panel'));
  if(!$('review-css-repair')){
   const box=element('section','','review-css-repair');box.id='review-css-repair';box.style.cssText='border-top:1px solid #dce6ed;margin-top:20px;padding-top:16px';
-  const toggle=element('button','문제 부분만 CSS 수정');toggle.type='button';toggle.id='review-css-open';
-  const form=element('div');form.id='review-css-form';form.hidden=true;form.style.cssText='max-width:620px;gap:12px;margin-top:16px';
+  const toggle=element('button','독립검증에서 찾은 CSS 문제 수정');toggle.type='button';toggle.id='review-css-open';
+  const form=element('div');form.id='review-css-form';form.hidden=true;form.style.cssText='max-width:720px;margin-top:16px';
+  const findings=element('div');findings.id='review-css-records';const chooseAll=element('button','모두 선택');chooseAll.type='button';chooseAll.id='review-css-all';
+  const runSelected=element('button','선택한 문제 수정 · 유료 API','primary');runSelected.id='review-css-selected-run';runSelected.type='button';runSelected.disabled=true;
+  const manual=element('details');manual.id='review-css-manual';manual.append(element('summary','직접 요청 (선택사항)'));
   const label=element('label','수정할 쪽·요소');label.htmlFor='review-css-target';const select=element('select');select.id='review-css-target';
-  const noteLabel=element('label','어떻게 고칠까요?');noteLabel.htmlFor='review-css-notes';const notes=element('textarea');notes.id='review-css-notes';notes.rows=3;notes.placeholder='예: 이 그림이 숨겨져 있습니다. 바로 보이게 해 주세요.';
-  const hint=element('p','선택 영역 안의 CSS만 고칩니다. 본문과 기존 CSS는 유지합니다. 유료 API 1회 · 현재 실행 한도 적용.');
-  const run=element('button','선택 부분 수정 · 유료 API','primary');run.id='review-css-run';run.type='button';
+  const noteLabel=element('label','추가 요청 (선택사항)');noteLabel.htmlFor='review-css-notes';const notes=element('textarea');notes.id='review-css-notes';notes.rows=3;notes.placeholder='추가로 원하는 사항이 있을 때만 적으세요.';
+  const runManual=element('button','직접 요청한 부분 수정 · 유료 API','primary');runManual.id='review-css-run';runManual.type='button';
+  const hint=element('p','체크한 검증 기록을 그대로 보냅니다. 번역 문구는 바꾸지 않고 성공하면 새 버전으로 저장합니다. 유료 API 1회.');
   const state=element('p');state.id='review-css-state';state.setAttribute('role','status');const link=element('a','수정된 보고서 보기');link.id='review-css-result';link.target='_blank';link.rel='noopener';link.hidden=true;
-  form.append(label,select,noteLabel,notes,hint,run);box.append(toggle,form,state,link);verifyPanel.append(box);
-  let targetContext=null;
-  toggle.onclick=async()=>{form.hidden=!form.hidden;if(form.hidden)return;toggle.disabled=true;try{const docId=activeDoc.id;targetContext=await api(`/api/documents/${docId}/review-css-targets`);select.replaceChildren();for(const target of targetContext.targets){const option=element('option',target.label);option.value=target.id;select.append(option);}state.textContent=`저장 버전 ${targetContext.revision} · 수정할 요소를 선택하세요.`;}catch(error){state.textContent=error.message;form.hidden=true;}finally{toggle.disabled=false;}};
-  run.onclick=()=>busy(run,async()=>{try{if(!targetContext||targetContext.document!==activeDoc.id||!notes.value.trim())throw new Error('수정할 요소와 요청 내용을 입력하세요.');if(!confirm('선택한 영역 안에서만 CSS 수정합니다. 유료 API를 1회 호출하고 성공하면 새 버전으로 저장합니다. 진행할까요?'))return {cancelled:true};const docId=activeDoc.id;const base=`/api/documents/${docId}`;await api(base+'/review-css-edit',{revision:targetContext.revision,notes:notes.value,scope:{id:select.value,sha256:targetContext.sha256}});state.textContent='선택 부분 CSS 수정 중 · 기존 보고서는 유지됩니다.';while(true){await new Promise(r=>setTimeout(r,1000));const job=await api(base+'/layout-edit');if(job.state==='failed')throw new Error(job.reason);if(job.state==='finished'){link.href=base+`/report.html?revision=${job.result_revision}`;link.hidden=false;state.textContent=`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`;targetContext=null;form.hidden=true;if(activeDoc?.id===docId)await refreshReview();return {state:'completed',message:`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`};}}}catch(error){state.textContent='선택 부분 CSS 수정 실패 · '+error.message;throw error;}});
+  manual.append(label,select,noteLabel,notes,runManual);form.append(findings,chooseAll,runSelected,hint,manual);box.append(toggle,form,state,link);verifyPanel.append(box);
+  let targetContext=null,cssRunning=false;
+  function selection(){return [...findings.querySelectorAll('input[type=checkbox]:checked')].map(n=>n.value);}
+  function updateSelection(){const ids=selection();runSelected.disabled=cssRunning||!ids.length;chooseAll.disabled=cssRunning;runManual.disabled=cssRunning;toggle.disabled=cssRunning;for(const input of findings.querySelectorAll('input,select'))input.disabled=cssRunning;notes.readOnly=cssRunning;select.disabled=cssRunning;runSelected.textContent=ids.length?`선택한 문제 ${ids.length}개 수정 · 유료 API`:'선택한 문제 수정 · 유료 API';chooseAll.textContent=ids.length===findings.querySelectorAll('input[type=checkbox]').length?'선택 해제':'모두 선택';}
+  chooseAll.onclick=()=>{const check=selection().length!==findings.querySelectorAll('input[type=checkbox]').length;for(const n of findings.querySelectorAll('input[type=checkbox]'))n.checked=check;updateSelection();};
+  toggle.onclick=async()=>{
+   form.hidden=!form.hidden;if(form.hidden)return;toggle.disabled=true;
+   try{
+    const docId=activeDoc.id;targetContext=await api(`/api/documents/${docId}/review-css-targets`);select.replaceChildren();
+    for(const target of targetContext.targets){const option=element('option',target.label);option.value=target.id;select.append(option);}
+    findings.replaceChildren();const review=targetContext.review;const entries=review?.issues||[];
+    findings.append(element('p',review?`독립검증 기록 · 보고서 버전 ${review.revision} → 수정 대상 버전 ${targetContext.revision}`:'현재 보고서에 연결된 독립검증 기록이 없습니다.'));
+    const params=new URL(location.href).searchParams;const preset=params.get('css_issues')?.split(',')||[];
+    const matches=review&&params.get('css_review_target')===review.target&&Number(params.get('css_review_attempt'))===review.attempt&&params.get('css_review_sha')===review.payload_sha256;
+    if(preset.length&&!matches)state.textContent='검증 기록이 변경됐습니다. 현재 목록에서 다시 선택하세요.';
+    for(const item of entries){
+     const row=element('section');row.style.cssText='padding:16px 0;border-bottom:1px solid #dce6ed;margin-bottom:12px';
+     const check=element('input');check.type='checkbox';check.value=item.id;check.dataset.cssIssue=item.id;check.checked=!!matches&&preset.includes(item.id);check.onchange=updateSelection;
+     const text=element('span',`${item.pages.length?'원문 '+item.pages.join('·')+'쪽':'쪽수 기록 없음'} · ${item.title}`);const title=element('label');title.style.cssText='display:flex;align-items:flex-start;gap:12px;font-weight:650';check.style.cssText='width:18px;height:18px;flex:none;margin-top:5px';title.append(check,text);row.append(title);
+     if(item.problem)row.append(element('p',item.problem));
+     if(item.scope?.mode==='actual_image_regions')row.append(element('p','기록에 쪽수가 없어 현재 HTML의 '+item.scope.pages.join('·')+'쪽 사진·도면 영역에 한해 수정합니다.','muted small'));
+     if(!item.scope?.ready){const pageLabel=element('label','수정할 원문 쪽');const pageSelect=element('select');pageSelect.dataset.cssPage=item.id;pageSelect.append(element('option','쪽 선택'));pageSelect.firstChild.value='';for(const number of [...new Set(targetContext.targets.map(t=>t.page))]){const option=element('option','원문 '+number+'쪽');option.value=number;pageSelect.append(option);}pageLabel.append(pageSelect);row.append(element('p',item.scope?.reason||'수정할 쪽을 선택하세요.'),pageLabel);}
+     findings.append(row);
+    }
+    if(!entries.length)findings.append(element('p','CSS로 수정할 검증 항목이 없습니다. 번역 수정과 고객 확인은 해당 항목에서 처리하세요.'));
+    chooseAll.hidden=entries.length<2;runSelected.hidden=!entries.length;manual.open=!entries.length;updateSelection();
+    if(!preset.length||matches)state.textContent=`저장 버전 ${targetContext.revision} · 고칠 문제를 체크하세요. 직접 설명을 다시 쓰지 않아도 됩니다.`;
+    const url=new URL(location.href);for(const key of ['css_issues','css_review_target','css_review_attempt','css_review_sha'])url.searchParams.delete(key);history.replaceState(history.state,'',url);
+   }catch(error){state.textContent=error.message;form.hidden=true;}finally{toggle.disabled=false;}
+  };
+  async function execute(selected){
+   try{
+    if(!targetContext||targetContext.document!==activeDoc.id)throw new Error('현재 검증 목록을 다시 여세요.');
+    let scope={sha256:targetContext.sha256};
+    if(selected){
+     const review=targetContext.review,ids=selection(),pages={};if(!review||!ids.length)throw new Error('수정할 검증 항목을 체크하세요.');
+     for(const ident of ids){const item=review.issues.find(i=>i.id===ident);if(!item.scope?.ready){const value=findings.querySelector(`[data-css-page="${ident}"]`)?.value;if(!value)throw new Error('쪽수가 없는 항목의 수정할 쪽을 선택하세요.');pages[ident]=Number(value);}}
+     scope.review_selection={target:review.target,attempt:review.attempt,payload_sha256:review.payload_sha256,issue_ids:ids,page_overrides:pages};
+    }else{if(!notes.value.trim())throw new Error('직접 요청할 내용을 입력하세요.');scope.id=select.value;}
+    if(!confirm((selected?`체크한 검증 문제 ${selection().length}개`:'직접 요청한 영역')+'의 CSS만 수정합니다. 유료 API를 1회 호출하고 성공하면 새 버전으로 저장합니다. 진행할까요?'))return {cancelled:true};
+    cssRunning=true;updateSelection();const docId=activeDoc.id,base=`/api/documents/${docId}`;const accepted=await api(base+'/review-css-edit',{revision:targetContext.revision,notes:notes.value,scope});state.textContent='선택한 검증 문제 CSS 수정 중 · 기존 보고서는 유지됩니다.';
+    while(true){await new Promise(r=>setTimeout(r,1000));const response=await api(base+'/layout-edit');const job=accepted.attempt?response.history.find(j=>j.id===accepted.attempt):response;if(!job)throw new Error('접수한 수정 작업 상태를 확인할 수 없습니다. 자동 재호출하지 않습니다.');if(job.state==='failed')throw new Error(job.reason);if(job.state==='finished'){link.href=base+`/report.html?revision=${job.result_revision}`;link.hidden=false;state.textContent=`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`;targetContext=null;form.hidden=true;if(activeDoc?.id===docId)await refreshReview();return {state:'completed',message:`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`};}}
+   }catch(error){state.textContent='선택 부분 CSS 수정 실패 · '+error.message;throw error;}finally{cssRunning=false;updateSelection();}
+  }
+  runSelected.onclick=()=>busy(runSelected,()=>execute(true));runManual.onclick=()=>busy(runManual,()=>execute(false));
  }
  if($('review-css-repair').dataset.document!==activeDoc.id){$('review-css-repair').dataset.document=activeDoc.id;$('review-css-form').hidden=true;$('review-css-state').textContent='';$('review-css-result').hidden=true;}
  if(index===2&&new URL(location.href).searchParams.get('repair')==='css'){const url=new URL(location.href);url.searchParams.delete('repair');history.replaceState(history.state,'',url);$('review-css-form').hidden=true;queueMicrotask(()=>$('review-css-open').click());}

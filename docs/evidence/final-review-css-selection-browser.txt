@@ -1,0 +1,1 @@
+PASS: stored result checkboxes -> 2 checked original findings carried into new step3 tab -> no required writing/element selection -> one mock CSS call receives only those records -> new report open/download; unchecked page3, original report, original FAIL review and body/image bytes retained; no paid calls.

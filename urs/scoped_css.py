@@ -17,7 +17,7 @@ class Targets(HTMLParser):
   parent=self.stack[-1] if self.stack else None
   path=(parent['selector']+' > ' if parent else '')+f'{tag}:nth-of-type({counts[tag]})'
   page=attrs.get('data-urs-page') or (parent['page'] if parent else None)
-  node={'selector':path,'page':page,'counts':{},'text':''}
+  node={'selector':path,'page':page,'page_root':bool(attrs.get('data-urs-page')),'tag':tag,'counts':{},'text':attrs.get('alt',attrs.get('title',''))}
   self.nodes.append(node)
   if page and (attrs.get('data-urs-page') or tag in ('figure','img','table','p','h1','h2','h3','ul','ol')):
    self.items.append(node)
@@ -38,10 +38,15 @@ def context(workspace,owner,document):
  if not selected:raise Blocked('열 수 있는 저장 보고서가 없습니다.')
  from urs.saved_reports import read_final
  with workspace.workflow.connect() as db:html,_=read_final(db,document,selected['revision'])
- return {'document':document,'revision':selected['revision'],'sha256':sha(html),'targets':choices(html.decode())}
+ from urs.review_css import context as review_context
+ findings=review_context(workspace,owner,document,selected['revision'],html.decode())
+ return {'review':findings,'document':document,'revision':selected['revision'],'sha256':sha(html),'targets':choices(html.decode())}
 
-def resolve(html,scope):
+def resolve(html,scope,workspace=None,owner=None,document=None,revision=None):
  if not isinstance(scope,dict) or scope.get('sha256')!=sha(html):raise Blocked('보고서가 변경됐습니다. 다시 열어 수정 대상을 선택하세요.')
+ if 'review_selection' in scope:
+  from urs.review_css import resolve as resolve_review
+  return resolve_review(workspace,owner,document,revision,html.decode(),scope['review_selection'])
  target=next((t for t in choices(html.decode()) if t['id']==scope.get('id')),None)
  if not target:raise Blocked('수정할 요소를 확인할 수 없습니다.')
  target['allowed_selectors']=[n['selector'] for n in Targets(html.decode()).nodes if n['selector']==target['selector'] or n['selector'].startswith(target['selector']+' > ')]
@@ -79,7 +84,7 @@ def verify_dom(before,after,target):
  """Resolve against the browser DOM, and reject effects on unselected pages."""
  import subprocess,sys,json
  from pathlib import Path
- process=subprocess.run([sys.executable,str(Path(__file__).resolve())],input=json.dumps({'before':before,'after':after,'selector':target['selector'],'page':target['page']}).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=50)
+ process=subprocess.run([sys.executable,str(Path(__file__).resolve())],input=json.dumps({'before':before,'after':after,'roots':target.get('roots',[{'selector':target['selector'],'page':target['page']}])}).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=50)
  if process.returncode or process.stdout.strip()!=b'PASS':raise Blocked('부분 CSS 수정 거절: 선택 요소 또는 다른 쪽의 배치를 안전하게 확인하지 못했습니다.')
 
 def worker():
@@ -92,7 +97,7 @@ def worker():
   context=browser.new_context(java_script_enabled=False,service_workers='block');context.route('**/*',lambda r:r.abort());page=context.new_page();snapshots=[]
   for name in ('before','after'):
    page.set_content(data[name],wait_until='load');page.wait_for_function('()=>[...document.images].every(i=>i.complete)');page.evaluate('()=>document.fonts.ready')
-   snapshots.append(page.evaluate("""(scope)=>{const matches=document.querySelectorAll(scope.selector);if(matches.length!==1||matches[0].closest('[data-urs-page]')?.getAttribute('data-urs-page')!==scope.page)throw new Error('scope');return [...document.querySelectorAll('[data-urs-page]')].filter(p=>p.getAttribute('data-urs-page')!==scope.page).map(p=>[...p.querySelectorAll('*'),p].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,css:[...s].map(k=>[k,s.getPropertyValue(k)])};}));}""",data))
+   snapshots.append(page.evaluate("""(scope)=>{for(const root of scope.roots){const matches=document.querySelectorAll(root.selector);if(matches.length!==1||matches[0].closest('[data-urs-page]')?.getAttribute('data-urs-page')!==root.page)throw new Error('scope');}const selected=new Set(scope.roots.map(r=>r.page));return [...document.querySelectorAll('[data-urs-page]')].filter(p=>!selected.has(p.getAttribute('data-urs-page'))).map(p=>[...p.querySelectorAll('*'),p].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,css:[...s].map(k=>[k,s.getPropertyValue(k)])};}));}""",data))
   browser.close()
   if snapshots[0]!=snapshots[1]:raise ValueError('other pages changed')
   print('PASS')
