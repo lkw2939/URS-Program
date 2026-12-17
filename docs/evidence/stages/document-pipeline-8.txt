@@ -12,6 +12,6 @@ test_save_one_occurrence_without_verification_preserves_every_old_row (test_repo
 test_stale_owner_missing_location_and_missing_context_reject_without_save (test_report_edits.ReportEditsTests.test_stale_owner_missing_location_and_missing_context_reject_without_save) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 38.529s
+Ran 12 tests in 32.439s
 
 OK

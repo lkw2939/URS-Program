@@ -66,7 +66,7 @@ def main():
     assert 'revision=2' in page.locator('#report-preview').get_attribute('src')
     assert not page.locator('#advanced-targets').evaluate('(e)=>e.open')
     with w.workflow.connect() as db:before_retry={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in before}
-    page.get_by_role('button',name='독립 재검증 (선택·유료)',exact=True).click();page.wait_for_function("() => document.querySelector('#message').textContent==='처리를 완료했습니다.'")
+    page.get_by_role('button',name='독립 재검증 (선택·유료)',exact=True).click();page.wait_for_function("() => document.querySelector('#message').dataset.state==='completed'")
     assert len(calls)==3 and w.status('fixture',doc)['revision']==3
     with w.workflow.connect() as db:assert before_retry=={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in before_retry}
     page.frame_locator('#report-preview').locator('h1').wait_for()

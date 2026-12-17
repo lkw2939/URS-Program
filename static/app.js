@@ -38,8 +38,12 @@ function mountFlow(){
   if(!group.querySelector('.flow-cost')){const folded=element('details','','flow-cost');folded.append(element('summary','예상 비용·설정 상세'));for(const n of [...group.querySelectorAll('p.small')])if(n.textContent.startsWith('이번 1회')||n.textContent.startsWith('예상 비용'))folded.append(n);const estimate=[...group.querySelectorAll('button')].find(b=>b.textContent.includes('비용 확인'));if(estimate)folded.append(estimate);group.append(folded);}
  }
  // One post-CSS verification, including append-only employee corrections.
- if(index===2&&info.initial_review){const r=info.initial_review;$('view-verification').disabled=false;$('view-verification').onclick=()=>window.open(`/api/documents/${activeDoc.id}/target-result.html?target=${encodeURIComponent(r.target)}&stage=verify&attempt=${r.attempt}`,'_blank','noopener');$('verification-result-note').textContent=`보고서 버전 ${r.revision}`;}
- if(index===2&&info.review_completion)$('verification-result-note').textContent=info.review_completion.reason;
+ if(index===2&&info.initial_review?.model_status){const r=info.initial_review;$('view-verification').disabled=false;$('view-verification').onclick=()=>window.open(`/api/documents/${activeDoc.id}/target-result.html?target=${encodeURIComponent(r.target)}&stage=verify&attempt=${r.attempt}`,'_blank','noopener');$('verification-result-note').textContent=`보고서 버전 ${r.revision}`;}
+ if(index===2&&info.review_completion){
+  const review=detail.current_review?.reviews.verify,older=(detail.saved_reviews||[]).filter(r=>r.stage==='verify'&&r.revision!==info.revision);
+  const note=review?.running?'현재 보고서 버전 '+info.revision+' 독립검증 실행 중입니다.':review?.failure?'현재 보고서 버전 '+info.revision+' 독립검증 실패: '+review.failure:info.review_completion.reason;
+  $('verification-result-note').textContent=note+(older.length?' · 이전 보고서 버전 '+[...new Set(older.map(r=>r.revision))].join(', ')+'의 검증 결과가 저장돼 있습니다. 상단 저장된 검증 결과에서 볼 수 있습니다.':'');
+ }
  $('edit-layout').disabled=$('edit-layout').disabled||!info.steps[1].can_enter;
  $('flow-next').textContent=index===3?'검토 마치고 다음 →':'다음 단계 →';
  $('flow-back').disabled=index===0;$('flow-next').disabled=index===4||!info.steps[index].passed||!info.steps[index+1].can_enter;
@@ -116,7 +120,7 @@ const a4Selections=new Map();
 let a4PollTimer=null;
 const $ = id => document.getElementById(id)||flowBank.querySelector('#'+id);
 const stageNames = {source:'원본 보관',report:'HTML 보고서',verify:'독립 검증',analyze:'기술 분석',approval:'직원 승인'};
-function message(text) { $('message').textContent = text; }
+function message(text,operation='',state='info') { const node=$('message');node.textContent=text;node.dataset.operation=operation;node.dataset.state=state; }
 async function api(path, data) {
   const response = await fetch(path, {method:data === undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:data === undefined?undefined:JSON.stringify(data)});
   const result = await response.json();
@@ -162,7 +166,14 @@ $('logout').onclick=()=>submit($('identity'),async()=>{await api('/api/logout',{
 
 
 let activeDoc=null,detail=null;
-async function busy(button, fn){button.disabled=true;message('처리 중입니다.');try{await fn();message('처리를 완료했습니다.');}catch(e){message(e.message);}finally{button.disabled=false;}}
+async function busy(button, fn){
+ const text=button.textContent;const operation=/CSS|배치/.test(text)?'css':button.closest('[data-operation]')?.dataset.operation||(/독립검증|독립 검증/.test(text)?'verify':/기술분석|기술 분석/.test(text)?'analyze':'other');
+ const name={css:'CSS 작업',report:'보고서 생성',verify:'독립검증',analyze:'기술분석'}[operation]||text;
+ const cost=/비용 확인/.test(text);const label=cost?name+' 비용 확인':name;
+ button.disabled=true;message(label+' 중입니다.',operation,'running');
+ try{const result=await fn();if(result?.cancelled)message(name+' 실행을 취소했습니다. 유료 API를 호출하지 않았습니다.',operation,'cancelled');else message(result?.message||(cost?label+'이 완료되었습니다.':operation==='verify'||operation==='analyze'?name+' 결과가 저장되었습니다. 결과 보기를 눌러 확인하세요.':label+'이 완료되었습니다.'),operation,typeof result?.state==='string'?result.state:'completed');}
+ catch(e){message(label+' 실패: '+e.message,operation,'failed');}finally{button.disabled=false;}
+}
 async function waitReport(){
  const doc=activeDoc;if(!doc)return;
  while(true){const task=await api(`/api/documents/${doc.id}/report-task`);if(task.state!=='running'){if(task.state==='failed')throw new Error(task.error);if(task.state==='none')throw new Error('서버에서 작업 상태를 확인할 수 없습니다. 기존 검증 기록을 확인하세요. 자동 재시도하지 않습니다.');break;}await new Promise(resolve=>setTimeout(resolve,1500));}
@@ -222,7 +233,7 @@ function renderReview(){
   button.disabled=(reviewInfo?!reviewInfo.can_run:state.stages.slice(0,index).some(s=>!s.passed)||detail.report_task?.state==='running')||(stage.id==='report'&&(!q||q.status!=='READY'||q.blocked));
   const estimate=element('button',`${stageNames[stage.id]} 비용 확인 (무료)`);estimate.type='button';estimate.disabled=stage.id!=='report'&&!current;
   estimate.onclick=()=>busy(estimate,async()=>{const result=await api(base+'/cost-preview',{stage:stage.id});if(stage.id==='report')reportCost=result;await refreshReview();});controls.append(estimate);
-  button.onclick=()=>busy(button,async()=>{if(stage.id==='report'){await api(base+'/run',{stage:'report',background:true});await waitReport();}else{await window.URSReview.run({base,stage:stage.id,revision:current.revision,sha256:currentReview.sha256,knownQuote:q,onProgress:text=>{message(text);runState.textContent=text;},onComplete:()=>{}});await refreshReview();}});controls.append(button);
+  button.onclick=()=>busy(button,async()=>{if(stage.id==='report'){await api(base+'/run',{stage:'report',background:true});await waitReport();}else{const outcome=await window.URSReview.run({base,stage:stage.id,revision:current.revision,sha256:currentReview.sha256,knownQuote:q,onProgress:text=>{message(text,stage.id,'running');runState.textContent=text;},onComplete:()=>{}});await refreshReview();return outcome;}});controls.append(button);
   group.append(element('p',costText(q),'muted small'));
   if(reviewInfo){if(reviewInfo.running||reviewInfo.blocked_reason)group.append(element('p',reviewInfo.running?'실행 중입니다.':reviewInfo.blocked_reason,'muted small'));if(reviewInfo.failure)group.append(element('p',failureText(reviewInfo.failure),'result'));}
 
@@ -254,7 +265,7 @@ function renderReview(){
  const editedLink=$('layout-edited-report');editedLink.hidden=!detail.layout_edit?.result_revision;if(detail.layout_edit?.result_revision)editedLink.href=base+`/report.html?revision=${detail.layout_edit.result_revision}`;
  const editRevision=reports?.selected?.revision;if(['running','queued'].includes(detail.layout_edit?.state)){const loadingDoc=activeDoc.id;setTimeout(()=>{if(activeDoc?.id===loadingDoc)refreshReview().catch(e=>message(e.message));},2000);}$('edit-layout').disabled=!detail.layout_edit||!editRevision||['running','queued'].includes(detail.layout_edit?.state);$('layout-edit-state').textContent=!detail.layout_edit?'현재 실행 중인 서버에 CSS 다듬기 기능이 적용되지 않았습니다. 업데이트·재시작을 확인하세요.':['running','queued'].includes(detail.layout_edit?.state)?'CSS·배치 다듬기 실행 중 · 기존 보고서는 유지됩니다.':detail.layout_edit?.state==='failed'?detail.layout_edit.reason:detail.layout_edit?.state==='finished'?`최근 배치 수정: 버전 ${detail.layout_edit.parent} → ${detail.layout_edit.result_revision} · 완료. 현재 대상 ${editRevision}.`:editRevision?`다듬기 대상: 저장 버전 ${editRevision}. 성공하면 새 버전으로 저장합니다.`:'먼저 HTML 보고서를 생성하세요.';
  $('confirm-layout').disabled=!editRevision||!detail.flow.steps[1].can_enter;
- $('confirm-layout').onclick=()=>busy($('confirm-layout'),async()=>{const result=await api(base+'/layout-check',{revision:editRevision,expected_sha256:detail.current_review.sha256});await refreshReview();$('layout-edit-state').textContent=result.accepted?'배치 확인 완료 · 다음 단계에서 독립검증을 실행하세요.':'배치 확인 필요 · '+(result.audit.pages||[]).filter(p=>p.issues?.length).map(p=>'원문 '+p.page+'쪽: '+p.issues.join(', ')).join(' / ')+' · CSS·배치 다듬기로 수정하세요.';});
+ $('confirm-layout').onclick=()=>busy($('confirm-layout'),async()=>{const result=await api(base+'/layout-check',{revision:editRevision,expected_sha256:detail.current_review.sha256});await refreshReview();$('layout-edit-state').textContent=result.accepted?'배치 확인 완료 · 다음 단계에서 독립검증을 실행하세요.':'배치 확인 필요 · '+(result.audit.pages||[]).filter(p=>p.issues?.length).map(p=>'원문 '+p.page+'쪽: '+p.issues.join(', ')).join(' / ')+' · CSS·배치 다듬기로 수정하세요.';return {state:result.accepted?'completed':'needs-review',message:result.accepted?'CSS 배치 확인이 완료되었습니다. 다음 단계에서 독립검증을 실행하세요.':'CSS 배치에 확인할 항목이 남아 있습니다. 아래 배치 안내를 확인하세요.'};});
  $('edit-layout').onclick=()=>busy($('edit-layout'),async()=>{const docId=activeDoc.id;await api(base+'/layout-edit',{revision:editRevision,notes:$('layout-notes').value});$('layout-edit-state').textContent='CSS·배치 다듬기 접수 · 기존 보고서를 유지하며 실행 중입니다.';while(true){await new Promise(r=>setTimeout(r,1000));const job=await api(base+'/layout-edit');if(job.state==='failed'){$('layout-edit-state').textContent=job.reason;throw new Error(job.reason);}if(job.state==='finished'){if(activeDoc?.id===docId){await refreshReview();$('layout-edit-state').textContent=`배치 수정 완료 · 새 버전 ${job.result_revision}. 아래 CSS 수정 결과 보기에서 확인하세요. 다음 단계에서 독립검증을 한 번 실행합니다.`;}return;}}throw new Error('작업 상태를 다시 확인하세요. 자동 재호출하지 않습니다.');});
  const storedRevision=reports?.stored_revisions?.[0];$('stored-review').hidden=!storedRevision;
  if(storedRevision){$('stored-review').href=base+`/stored-review.zip?revision=${storedRevision}`;$('stored-review').textContent=`진단용 저장 HTML·응답 기록 (.zip) · 저장 이력 ${storedRevision} · 직원용 보고서 아님`;}else $('stored-review').removeAttribute('href');
@@ -344,7 +355,7 @@ async function loadTarget(){
  for(const [stage,label] of [['verify','독립검증'],['analyze','기술분석']]){
   const state=info.reviews[stage];const button=element('button',`${targetLabel} ${label} 실행`);button.type='button';button.disabled=!state.can_run||state.budget_preview?.status!=='READY'||state.budget_preview?.blocked;
   const estimate=element('button',`${targetLabel} ${label} 비용 확인 (무료)`);estimate.type='button';estimate.onclick=()=>busy(estimate,async()=>{await api(base+'/target-cost-preview',{target,stage});await loadTarget();});$('a4-target-actions').append(estimate);
-  button.onclick=()=>busy(button,async()=>{await api(base+'/target-run',{target,stage});$('a4-target-state').textContent=`${targetLabel} ${label} 실행 중입니다.`;await loadTarget();});$('a4-target-actions').append(button);
+  button.onclick=()=>busy(button,async()=>{await api(base+'/target-run',{target,stage});$('a4-target-state').textContent=`${targetLabel} ${label} 실행 중입니다.`;let latest=await loadTarget();while(latest?.reviews[stage].running){await new Promise(r=>setTimeout(r,1000));latest=await loadTarget();}if(latest?.reviews[stage].failure)throw new Error(latest.reviews[stage].failure);return latest?.reviews[stage].available?{message:`${targetLabel} ${label} 결과가 저장되었습니다. 결과 보기에서 확인하세요.`}:{state:'running',message:`${targetLabel} ${label} 요청이 접수됐습니다. 저장 상태를 확인하세요.`};});$('a4-target-actions').append(button);
   if(state.budget_preview)notes.push(costText(state.budget_preview));
   if(state.blocked_reason)notes.push(label+': '+state.blocked_reason);if(state.failure)notes.push(label+': '+failureText(state.failure));
   const view=element('button',`${targetLabel} ${label} 결과 보기`);view.type='button';view.disabled=!state.available;

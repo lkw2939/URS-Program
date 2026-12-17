@@ -67,7 +67,7 @@ def check_layout(w,owner,doc,revision,expected_sha256):
 
 def assessment(w,owner,doc,rev):
     quality=layout(w,owner,doc,rev)
-    result={'complete':False,'status':'UNVERIFIED','reason':'CSS 확인 후 독립검증을 한 번 실행하세요.','source':None,'layout_ok':quality['ok'],'css_prepared':quality['prepared'],'pending':[],'reverification_recommended':False}
+    result={'complete':False,'status':'UNVERIFIED','reason':'현재 보고서에 저장된 독립검증 결과가 없습니다. 실행 기록에서 접수·실패 여부를 확인하세요.','source':None,'layout_ok':quality['ok'],'css_prepared':quality['prepared'],'pending':[],'reverification_recommended':False}
     free_edit=any(artifact(w,doc,r,'report-metadata').get('generation_kind')=='employee_free_edit' for r in lineage(w,owner,doc,rev))
     if free_edit:result.update(status='EMPLOYEE_EDITED',reason='직원 문구 수정본 · 열람·다운로드할 수 있습니다. 이전 검증·분석·승인은 수정 전 이력이며, 재검증은 선택·유료입니다.')
     from urs.correction_context import continuation,decisions
@@ -78,7 +78,7 @@ def assessment(w,owner,doc,rev):
         if not row:continue
         result['source']={'target':row['target'],'attempt':row['id'],'revision':source,'model_status':json.loads(row['payload']).get('status') if row['payload'] else None}
         if row['state']!='finished' or not row['payload']:
-            result['reason']='최근 독립검증이 완료되지 않았습니다. 실패 기록을 확인하세요.';return result
+            result['reason']=('현재 보고서의 독립검증이 실행 중입니다. 결과 저장을 기다리세요.' if row['state']=='running' else '최근 독립검증 실행에 실패했습니다. '+json.loads(row['evidence'] or '{}').get('reason','실행 기록에서 실패 이유를 확인하세요.'));return result
         source_layout=layout(w,owner,doc,source)
         post_css=source_layout['prepared'] and (source_layout['model_prepared'] or source_layout['prepared_at'] and source_layout['prepared_at']<=row['created'])
         if not post_css:

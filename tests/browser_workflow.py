@@ -49,7 +49,10 @@ def main():
      if index!=4:assert page.locator('#approval-panel').count()==0
     def next_step(index):page.locator('#flow-next').click();screen(index)
     def run_review(name):
-     page.get_by_role('button',name=name,exact=True).click();page.locator('#confirm-review-run').wait_for();page.locator('#confirm-review-run').click();page.wait_for_function("()=>document.querySelector('#message').textContent==='처리를 완료했습니다.'")
+     page.get_by_role('button',name=name,exact=True).click();page.wait_for_function("()=>!!document.querySelector('#confirm-review-run')||['completed','failed'].includes(document.querySelector('#message').dataset.state)");
+     assert page.locator('#message').get_attribute('data-state')!='failed',page.locator('#message').inner_text()
+     if page.locator('#confirm-review-run').count():page.locator('#confirm-review-run').click()
+     page.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
     screen(0);assert not calls
     guards=page.evaluate('''async ({doc,sha})=>{const me=await(await fetch('/api/me')).json();const send=async(action,body)=>(await fetch('/api/documents/'+doc+'/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify(body)})).status;return [await send('workflow-step',{step:3,revision:1}),await send('review-prepare',{stage:'verify',expected_revision:1,expected_sha256:sha}),await send('approve',{revision:1,note:'먼저 승인 불가',reviewed_outputs:['report.html']})]}''',{'doc':doc,'sha':hashlib.sha256(original).hexdigest()});assert guards==[409,409,409] and not calls
     page.screenshot(path=str(ROOT/'docs/evidence/workflow-report.png'),full_page=True)
@@ -57,7 +60,21 @@ def main():
     page.screenshot(path=str(ROOT/'docs/evidence/workflow-css.png'),full_page=True)
     # Direct CSS destination restores after reload and login, without selecting a file.
     fresh=browser.new_context();entry=fresh.new_page();entry.goto(base+f'/documents/{doc}/css');entry.get_by_label('직원 ID').fill('fixture');entry.get_by_label('비밀번호',exact=True).fill('fixture-password-123');entry.get_by_role('button',name='로그인',exact=True).click();entry.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='2'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert entry.locator('#layout-editor').is_visible();entry.reload();entry.locator('#layout-editor').wait_for();entry.screenshot(path=str(ROOT/'docs/evidence/workflow-css-direct.png'),full_page=True);fresh.close()
-    next_step(2);assert page.locator('#flow-next').is_disabled();run_review('독립 검증 실행');assert calls==['css','verify']
+    page.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
+    assert page.locator('#message').get_attribute('data-operation')=='css'
+    assert 'CSS 작업이 완료되었습니다.' in page.locator('#message').inner_text()
+    page.locator('#message').screenshot(path=str(ROOT/'docs/evidence/workflow-css-complete-message.png'))
+    next_step(2);assert page.locator('#flow-next').is_disabled()
+    page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.locator('#confirm-review-run').wait_for()
+    page.get_by_role('button',name='취소',exact=True).click()
+    page.wait_for_function("()=>document.querySelector('#message').dataset.state==='cancelled'")
+    assert '유료 API를 호출하지 않았습니다' in page.locator('#message').inner_text()
+    assert calls==['css'] and page.locator('#flow-next').is_disabled()
+    assert '0건' in page.locator('#saved-reviews-link').inner_text()
+    page.locator('#message').screenshot(path=str(ROOT/'docs/evidence/workflow-review-cancel-message.png'))
+    run_review('독립 검증 실행');assert calls==['css','verify']
+    assert '독립검증 결과가 저장되었습니다.' in page.locator('#message').inner_text()
+    assert page.locator('#message').get_attribute('data-operation')=='verify'
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
     result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.locator('[data-issue="0"] [data-after]').fill(AFTER);result.locator('[data-issue="0"] [data-save-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 3')")
     result.wait_for_function("()=>!document.querySelector('#next-stage').disabled");assert '기술분석으로 이동' in result.locator('#next-stage').inner_text();assert 'AI 재검증 전' in result.locator('#review-completion').inner_text();assert result.locator('#reverify').is_enabled();assert calls==['css','verify']

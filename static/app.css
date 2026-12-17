@@ -31,3 +31,11 @@
 @keyframes stage-enter{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.flow-panel{animation:none}}
 .flow-nav{position:static;background:#fff;box-shadow:0 -8px 18px rgba(28,53,70,.035)}
 #report-text-editor{width:min(720px,calc(100vw - 32px));max-height:90vh;box-sizing:border-box;overflow:auto;border:1px solid #cedee5;border-radius:12px;padding:28px;color:#21405a}#report-text-editor::backdrop{background:#142e4680}.text-edit-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.text-edit-heading h2{margin:0}.text-edit-heading button{min-width:65px}#report-text-editor textarea{min-height:90px;line-height:1.8;resize:vertical}#report-text-matches{padding:16px;border:1px solid #d3e0e7;margin:18px 0}#report-text-match-list{max-height:230px;overflow:auto}#report-text-match-list label{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #e2eaf0;padding:12px 0;font-weight:normal;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}#report-text-match-list input{width:auto;margin-top:7px;flex-shrink:0}.text-edit-comparison{display:grid;grid-template-columns:1fr 1fr;gap:16px}.text-edit-comparison>div{padding:16px;background:#f2f7f8;border-radius:7px;min-width:0}.text-edit-comparison p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}#report-text-error{color:#9b3030;line-height:1.8}.text-edit-state{flex-basis:100%;font-size:14px;line-height:1.8;color:#17695e;margin:8px 0}.text-edit-state:empty{display:none}@media(max-width:640px){#report-text-editor{padding:18px}.text-edit-comparison{grid-template-columns:1fr}}
+
+/* Operation-specific feedback; labels remain visible without relying on color. */
+#message[data-operation="css"]{background:#f1ebff;color:#53348a;border-left:4px solid #8860c5}
+#message[data-operation="verify"]{background:#e8f4fc;color:#164d73;border-left:4px solid #3888b8}
+#message[data-operation="analyze"]{background:#e8f6f0;color:#245c48;border-left:4px solid #4c9475}
+#message[data-operation="report"]{background:#e9f0fc;color:#244a80;border-left:4px solid #547eb8}
+#message[data-state="failed"]{background:#fff0ed;color:#973d2d;border-left:4px solid #c7614e}
+#message[data-state="cancelled"]{background:#f0f2f4;color:#4b5966;border-left:4px solid #8796a3}

@@ -9,12 +9,13 @@
  async function run({base,stage,revision,sha256,knownQuote,onProgress,onComplete}){
   onProgress?.('예상 비용 확인 중…');
   const q=await api(base+'/review-prepare',{stage,expected_revision:revision,expected_sha256:sha256});
-  if(!knownQuote||knownQuote.status!=='READY'||knownQuote.fingerprint!==q.fingerprint||q.blocked){if(!await consent(q,q.revision)){onProgress?.('취소했습니다.');return;}}
+  if(!knownQuote||knownQuote.status!=='READY'||knownQuote.fingerprint!==q.fingerprint||q.blocked){onProgress?.('실행 전 확인을 기다리고 있습니다. 아직 유료 API를 호출하지 않았습니다.');if(!await consent(q,q.revision)){onProgress?.('실행을 취소했습니다. 유료 API를 호출하지 않았습니다.');return {cancelled:true,stage,revision:q.revision};}}
   const accepted=await api(base+'/current-review-run',{stage,expected_revision:q.revision,expected_sha256:q.stored_html_sha256});
   onProgress?.('실행 중…');
   let state;do{await new Promise(r=>setTimeout(r,1000));state=await api(base+'/target-status?target='+encodeURIComponent(accepted.target));}while(state.reviews[stage].running);
   const result=state.reviews[stage];if(result.failure||result.older_attempt)throw new Error((result.failure||'최근 실행 결과를 저장하지 못했습니다.')+' 이전 결과는 보존했습니다.');if(!result.available)throw new Error(result.failure||'저장된 결과가 없습니다. 실패 기록을 확인하세요.');
-  onComplete?.({url:base+'/target-result.html?target='+encodeURIComponent(accepted.target)+'&stage='+stage+'&attempt='+result.attempt,state,stage});
+  const completed={url:base+'/target-result.html?target='+encodeURIComponent(accepted.target)+'&stage='+stage+'&attempt='+result.attempt,state,stage};
+  onComplete?.(completed);return completed;
  }
  const workflowUrl=(document,step)=>step===2?'/documents/'+encodeURIComponent(document)+'/css':'/?document='+encodeURIComponent(document)+'&step='+step;
  window.URSReview={run,workflowUrl};

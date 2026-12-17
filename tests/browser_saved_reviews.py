@@ -31,7 +31,7 @@ def main():
     def login(url):
      page.goto(url);page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible')
     login(base);page.goto(base+f'/?document={doc}&step=3');page.wait_for_function("()=>document.querySelector('#review').dataset.currentStep==='3'&&document.querySelector('#review').getAttribute('aria-busy')==='false'")
-    page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.locator('#confirm-review-run').wait_for();page.locator('#confirm-review-run').click();page.wait_for_function("()=>document.querySelector('#message').textContent==='처리를 완료했습니다.'");assert len(answers)==1
+    page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.locator('#confirm-review-run').wait_for();page.locator('#confirm-review-run').click();page.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'");assert len(answers)==1
     page.wait_for_function("()=>document.querySelector('#saved-reviews-link').textContent.includes('1건')")
     receipt=targets.overview(w,'fixture',doc,f'displayed:{doc}:1')['reviews']['verify'];assert receipt['saved'] and receipt['saved_sha256']
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
@@ -51,6 +51,9 @@ def main():
     # A later failed review has no result to archive; the earlier completed result stays accessible.
     with patch.object(provider,'review_pdf',side_effect=AIError('모의 재검증 실패')):targets.run(w,'fixture',doc,f'displayed:{doc}:2','verify')
     page.goto(base+f'/?document={doc}&step=3');page.wait_for_function("()=>document.querySelector('#review').getAttribute('aria-busy')==='false'");assert '1건' in page.locator('#saved-reviews-link').inner_text()
+    assert page.locator('#view-verification').is_disabled(), 'A failed attempt has no result to open'
+    assert '실패' in page.locator('#verification-result-note').inner_text()
+    assert '버전 1' in page.locator('#verification-result-note').inner_text()
     with page.context.expect_page() as opened:page.locator('#saved-reviews-link').click()
     history=opened.value;history.wait_for_load_state();history.screenshot(path=str(ROOT/'docs/evidence/saved-review-history.png'),full_page=True)
     with history.expect_download() as downloaded:history.get_by_role('link',name='HTML 내려받기',exact=True).click()
