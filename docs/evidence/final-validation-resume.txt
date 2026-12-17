@@ -1,11 +1,14 @@
 [
   {
-    "reason": "Workflow browser runner now verifies revision 3 and uses native keyboard activation of the saved-report download link. The actual download bytes are compared with the corrected HTML. No production source changed after the latest full 339-test run; prior successful runners are retained only with matching source and evidence hashes.",
-    "reused_successful_runners": 16,
-    "rerun_start": "workflow-browser",
-    "changed_tests_only": [
-      "tests/browser_workflow.py"
+    "reason": "Only static/app.js and static/review.js changed after the full 339-test server run: avoid redundant self notifications without suppressing local cost/button changes. All server/Python test/dependency/prompt/HTML sources unchanged and hash-verified. Re-ran the 16 HTTP tests against the current served client; re-executed every browser/artifact runner with the final client. No failed browser run reused.",
+    "changed_sources": [
+      "static/app.js",
+      "static/review.js"
     ],
-    "all_current_production_source_hashes_unchanged": true
+    "reused_successful_runners": 1,
+    "all_backend_source_hashes_unchanged": true,
+    "supplementary_http_tests": 16,
+    "supplementary_http_log": "final-refresh-http.txt",
+    "all_client_runners_reexecuted": true
   }
 ]

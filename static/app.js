@@ -165,14 +165,18 @@ $('upload').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const file
 $('logout').onclick=()=>submit($('identity'),async()=>{await api('/api/logout',{});signedOut();message('로그아웃했습니다.');});
 
 
-let activeDoc=null,detail=null;
+let activeDoc=null,detail=null,refreshSequence=0,activeOperations=0,stateRefreshTimer=null;
+window.URSReviewNotificationSender=crypto.randomUUID();
+function broadcastReportUpdate(documentId){if(documentId&&'BroadcastChannel' in window){const c=new BroadcastChannel('urs-report-updates');c.postMessage({document:documentId,sender:window.URSReviewNotificationSender});c.close();}}
+function queueStateRefresh(){clearTimeout(stateRefreshTimer);stateRefreshTimer=setTimeout(()=>{if(activeDoc&&!document.hidden&&!activeOperations&&!$('review').hidden)refreshReview().catch(e=>message('화면 상태를 갱신하지 못했습니다. '+e.message));},80);}
 async function busy(button, fn){
+ const operationDocument=activeDoc?.id;activeOperations++;
  const text=button.textContent;const operation=/CSS|배치/.test(text)?'css':button.closest('[data-operation]')?.dataset.operation||(/독립검증|독립 검증/.test(text)?'verify':/기술분석|기술 분석/.test(text)?'analyze':'other');
  const name={css:'CSS 작업',report:'보고서 생성',verify:'독립검증',analyze:'기술분석'}[operation]||text;
  const cost=/비용 확인/.test(text);const label=cost?name+' 비용 확인':name;
  button.disabled=true;message(label+' 중입니다.',operation,'running');
- try{const result=await fn();if(result?.cancelled)message(name+' 실행을 취소했습니다. 유료 API를 호출하지 않았습니다.',operation,'cancelled');else message(result?.message||(cost?label+'이 완료되었습니다.':operation==='verify'||operation==='analyze'?name+' 결과가 저장되었습니다. 결과 보기를 눌러 확인하세요.':label+'이 완료되었습니다.'),operation,typeof result?.state==='string'?result.state:'completed');}
- catch(e){message(label+' 실패: '+e.message,operation,'failed');}finally{button.disabled=false;}
+ try{const result=await fn();if(!cost&&!result?.cancelled)broadcastReportUpdate(operationDocument);if(result?.cancelled)message(name+' 실행을 취소했습니다. 유료 API를 호출하지 않았습니다.',operation,'cancelled');else message(result?.message||(cost?label+'이 완료되었습니다.':operation==='verify'||operation==='analyze'?name+' 결과가 저장되었습니다. 결과 보기를 눌러 확인하세요.':label+'이 완료되었습니다.'),operation,typeof result?.state==='string'?result.state:'completed');}
+ catch(e){if(operationDocument&&activeDoc?.id===operationDocument)try{await refreshReview();}catch{}if(!cost)broadcastReportUpdate(operationDocument);message(label+' 실패: '+e.message,operation,'failed');}finally{activeOperations--;button.disabled=false;}
 }
 async function waitReport(){
  const doc=activeDoc;if(!doc)return;
@@ -193,6 +197,7 @@ async function waitCurrentReview(stage,target){
  if(activeDoc?.id===doc.id)await refreshReview();
 }
 async function openReview(doc,requestedStep=0,restoring=false){
+ refreshSequence++;
  flowScreens.set(doc.id,0);if(!restoring){activeDoc=doc;writeFlowLocation(0,'push');}
  $('workspace').hidden=true;reportCost=null;activeDoc=doc;const panel=$('review');panel.hidden=false;panel.inert=true;panel.setAttribute('aria-busy','true');panel.scrollIntoView({behavior:'auto'});
  try{
@@ -206,7 +211,7 @@ async function openReview(doc,requestedStep=0,restoring=false){
  if(activeDoc?.id!==doc.id)return;if(detail.report_task?.state==='running')await waitReport();for(const stage of ['verify','analyze'])if(detail.current_review?.reviews[stage]?.running)await waitCurrentReview(stage,detail.current_review.id);
 }
 
-async function refreshReview(){const doc=activeDoc;if(!doc)return;const fresh=await api(`/api/documents/${doc.id}/detail`);if(activeDoc?.id!==doc.id)return;if(!fresh.flow)throw new Error('현재 서버에 단계별 화면 API가 없습니다. 업데이트 후 서버를 재시작해 주세요.');detail=fresh;renderReview();if(selected)await documents();}
+async function refreshReview(){const doc=activeDoc;if(!doc)return;const sequence=++refreshSequence,operationsAtRequest=activeOperations;const fresh=await api(`/api/documents/${doc.id}/detail`);if(activeDoc?.id!==doc.id||activeOperations>0&&operationsAtRequest===0)return;const displayed=detail?.current_report?.revision||0,incoming=fresh.current_report?.revision||0;if(sequence!==refreshSequence&&incoming<=displayed)return;if(incoming<displayed&&!fresh.reports?.invalid?.some(r=>r.revision===displayed))return;if(!fresh.flow)throw new Error('현재 서버에 단계별 화면 API가 없습니다. 업데이트 후 서버를 재시작해 주세요.');detail=fresh;renderReview();if(selected)await documents();}
 function renderReview(){
  renderTargets();
  const state=detail.status;const current=detail.current_report;const currentReview=detail.current_review;const base=`/api/documents/${activeDoc.id}`;
@@ -387,4 +392,8 @@ $('show-usage-preview').onclick=()=>busy($('show-usage-preview'),async()=>{
 
 });
 
-if('BroadcastChannel' in window){const updates=new BroadcastChannel('urs-report-updates');updates.onmessage=e=>{if(activeDoc?.id===e.data?.document)refreshReview().catch(error=>message(error.message));};}
+if('BroadcastChannel' in window){const updates=new BroadcastChannel('urs-report-updates');updates.onmessage=e=>{if(activeDoc?.id===e.data?.document&&e.data.sender!==window.URSReviewNotificationSender)queueStateRefresh();};}
+
+window.addEventListener('focus',queueStateRefresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueStateRefresh();});
+window.addEventListener('pagehide',()=>clearTimeout(stateRefreshTimer));

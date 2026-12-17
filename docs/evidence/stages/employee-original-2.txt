@@ -6,6 +6,6 @@ test_real_docx_conversion_preserves_table_text_image_and_pdf_route (test_word_so
 test_real_legacy_doc_is_converted_and_original_preserved (test_word_source.WordSourceTests.test_real_legacy_doc_is_converted_and_original_preserved) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 3.777s
+Ran 6 tests in 3.038s
 
 OK

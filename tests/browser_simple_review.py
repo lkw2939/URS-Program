@@ -24,12 +24,33 @@ def main():
   duplicate,duplicate_target,duplicate_attempt=fixture('모의 반복 문구.pdf','<p>'+BEFORE+'</p><p>'+BEFORE+'</p>',[finding])
   unknown,unknown_target,unknown_attempt=fixture('모의 수정안 없음.pdf','<p>'+BEFORE+'</p>',[{**finding,'after':''}])
   unchanged,unchanged_target,unchanged_attempt=fixture('모의 수정 불필요.pdf','<p>'+AFTER+'</p>',[{**finding,'before':AFTER,'after':BEFORE,'reason':'현재 번역을 다시 확인하라는 모델 지적입니다.'}]);unchanged_html=w.report_html('fixture',unchanged,revision=1)
+  # A display finding can be resolved by a free browser check, without new CSS/model calls.
+  program=w.upload('fixture',project,'모의 사진 표시 확인.pdf',visual_pdf());program_provider=ReportAI(base_raw);w.processing.provider=program_provider;w.run('fixture',program,'report')
+  from urs.review_state import check_layout
+  html=w.report_html('fixture',program);check_layout(w,'fixture',program,1,__import__('hashlib').sha256(html).hexdigest())
+  program_target=f'displayed:{program}:1'
+  with patch.object(program_provider,'review_pdf',return_value={'status':'FAIL','issues':[{'page':1,'issue_type':'program','category':'image_visibility','reason':'사진 숨김 표시를 확인해야 합니다.'}]}):targets.run(w,'fixture',program,program_target,'verify')
+  program_attempt=targets.overview(w,'fixture',program,program_target)['reviews']['verify']['attempt']
   server,thread,base=start(w)
   try:
    with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);context=b.new_context(viewport={'width':1280,'height':1100});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(base);page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible')
     def open_result(d,t,a):page.goto(base+f'/api/documents/{d}/target-result.html?target={t}&stage=verify&attempt={a}');page.locator('#work-title').wait_for()
+
+    open_result(program,program_target,program_attempt)
+    assert 'CSS로 이동' in page.locator('#next-stage').inner_text()
+    assert '무료' in page.locator('#next-stage-reason').inner_text()
+    with w.workflow.connect() as db:before_usage=[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
+    css=context.new_page();css.goto(base+f'/documents/{program}/css')
+    css.locator('#confirm-layout').click();css.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
+    page.bring_to_front();page.evaluate("()=>window.dispatchEvent(new Event('focus'))")
+    page.wait_for_function("()=>document.querySelector('#next-stage').textContent.includes('기술분석으로 이동')")
+    assert page.locator('#next-stage').is_enabled() and len(program_provider.calls)==1
+    with w.workflow.connect() as db:
+     assert before_usage==[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
+     assert db.execute('SELECT status FROM target_reviews WHERE id=?',(program_attempt,)).fetchone()[0]=='FAIL'
+    css.close()
     open_result(doc,target,attempt);assert '남은 확인 1개'==page.locator('#work-title').inner_text();assert page.locator('#next-stage').is_disabled()
     card=page.locator('[data-issue="0"]');assert card.locator('[data-before]').input_value()==BEFORE and card.locator('[data-after]').input_value()==AFTER
     assert card.locator('[data-before]').is_visible() and card.locator('[data-after]').is_visible();assert card.locator('[data-save-item]').is_visible() and card.locator('[data-save-item]').is_enabled();assert not card.locator('.finding-explanation').evaluate('(e)=>e.open');assert not page.locator('.review-records').evaluate('(e)=>e.open');assert page.locator('#bulk-corrections,[data-select]').count()==0;assert '여러 항목을 함께 저장할 때 선택' not in page.locator('body').text_content()
@@ -40,7 +61,7 @@ def main():
     page.screenshot(path=str(ROOT/'docs/evidence/simple-review-before.png'),full_page=True)
     with w.workflow.connect() as db:old=tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(attempt,)).fetchone())
     assert w.report_html('fixture',doc,revision=1)==original;card.locator('[data-save-item]').click();page.wait_for_function("()=>document.querySelector('#work-title').textContent.includes('모두 고쳤습니다')")
-    assert page.locator('#next-stage').is_enabled();assert 'CSS로 이동' in page.locator('#next-stage').inner_text();assert page.locator('.finish-rule').count()==0
+    assert page.locator('#next-stage').is_enabled();assert 'CSS로 이동' in page.locator('#next-stage').inner_text();assert '무료' in page.locator('#next-stage').inner_text();assert '유료 API' in page.locator('#next-stage-reason').inner_text();assert page.locator('.finish-rule').count()==0
     assert AFTER.encode() in w.report_html('fixture',doc,revision=2) and BEFORE.encode() not in w.report_html('fixture',doc,revision=2);assert w.report_html('fixture',doc,revision=1)==original
     with w.workflow.connect() as db:assert tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(attempt,)).fetchone())==old
     page.screenshot(path=str(ROOT/'docs/evidence/simple-review-done.png'),full_page=True);page.locator('#next-stage').click();page.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='2'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert '버전 2' in page.locator('#layout-edit-state').inner_text()

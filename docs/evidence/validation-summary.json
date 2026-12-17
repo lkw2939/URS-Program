@@ -20,7 +20,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "foundation-1.txt",
-          "duration_seconds": 0.069
+          "duration_seconds": 0.084
         },
         {
           "command": [
@@ -37,7 +37,7 @@
           "exit_code": 0,
           "tests": 9,
           "log": "foundation-2.txt",
-          "duration_seconds": 0.845
+          "duration_seconds": 0.832
         },
         {
           "command": [
@@ -71,7 +71,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "foundation-4.txt",
-          "duration_seconds": 0.136
+          "duration_seconds": 0.139
         }
       ]
     },
@@ -95,7 +95,7 @@
           "exit_code": 0,
           "tests": 16,
           "log": "employee-original-1.txt",
-          "duration_seconds": 3.87
+          "duration_seconds": 4.014
         },
         {
           "command": [
@@ -112,7 +112,7 @@
           "exit_code": 0,
           "tests": 6,
           "log": "employee-original-2.txt",
-          "duration_seconds": 4.028
+          "duration_seconds": 3.295
         },
         {
           "command": [
@@ -129,7 +129,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "employee-original-3.txt",
-          "duration_seconds": 10.304
+          "duration_seconds": 10.239
         },
         {
           "command": [
@@ -146,7 +146,7 @@
           "exit_code": 0,
           "tests": 16,
           "log": "employee-original-4.txt",
-          "duration_seconds": 46.882
+          "duration_seconds": 47.821
         }
       ]
     },
@@ -170,7 +170,7 @@
           "exit_code": 0,
           "tests": 2,
           "log": "pdf-source-1.txt",
-          "duration_seconds": 0.219
+          "duration_seconds": 0.229
         },
         {
           "command": [
@@ -187,7 +187,7 @@
           "exit_code": 0,
           "tests": 2,
           "log": "pdf-source-2.txt",
-          "duration_seconds": 0.216
+          "duration_seconds": 0.212
         }
       ]
     },
@@ -211,7 +211,7 @@
           "exit_code": 0,
           "tests": 11,
           "log": "technical-meaning-guards-1.txt",
-          "duration_seconds": 0.057
+          "duration_seconds": 0.058
         },
         {
           "command": [
@@ -228,7 +228,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "technical-meaning-guards-2.txt",
-          "duration_seconds": 0.196
+          "duration_seconds": 0.199
         },
         {
           "command": [
@@ -245,7 +245,7 @@
           "exit_code": 0,
           "tests": 8,
           "log": "technical-meaning-guards-3.txt",
-          "duration_seconds": 0.799
+          "duration_seconds": 0.755
         },
         {
           "command": [
@@ -262,7 +262,7 @@
           "exit_code": 0,
           "tests": 10,
           "log": "technical-meaning-guards-4.txt",
-          "duration_seconds": 6.017
+          "duration_seconds": 5.966
         },
         {
           "command": [
@@ -279,7 +279,7 @@
           "exit_code": 0,
           "tests": 9,
           "log": "technical-meaning-guards-5.txt",
-          "duration_seconds": 8.326
+          "duration_seconds": 8.076
         },
         {
           "command": [
@@ -296,7 +296,7 @@
           "exit_code": 0,
           "tests": 4,
           "log": "technical-meaning-guards-6.txt",
-          "duration_seconds": 0.302
+          "duration_seconds": 0.188
         },
         {
           "command": [
@@ -313,7 +313,7 @@
           "exit_code": 0,
           "tests": 20,
           "log": "technical-meaning-guards-7.txt",
-          "duration_seconds": 2.367
+          "duration_seconds": 2.359
         }
       ]
     },
@@ -337,7 +337,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "document-pipeline-1.txt",
-          "duration_seconds": 19.778
+          "duration_seconds": 19.026
         },
         {
           "command": [
@@ -354,7 +354,7 @@
           "exit_code": 0,
           "tests": 14,
           "log": "document-pipeline-2.txt",
-          "duration_seconds": 19.539
+          "duration_seconds": 18.352
         },
         {
           "command": [
@@ -371,7 +371,7 @@
           "exit_code": 0,
           "tests": 13,
           "log": "document-pipeline-3.txt",
-          "duration_seconds": 10.342
+          "duration_seconds": 9.887
         },
         {
           "command": [
@@ -388,7 +388,7 @@
           "exit_code": 0,
           "tests": 10,
           "log": "document-pipeline-4.txt",
-          "duration_seconds": 17.577
+          "duration_seconds": 16.245
         },
         {
           "command": [
@@ -405,7 +405,7 @@
           "exit_code": 0,
           "tests": 17,
           "log": "document-pipeline-5.txt",
-          "duration_seconds": 29.122
+          "duration_seconds": 28.463
         },
         {
           "command": [
@@ -422,7 +422,7 @@
           "exit_code": 0,
           "tests": 15,
           "log": "document-pipeline-6.txt",
-          "duration_seconds": 32.159
+          "duration_seconds": 31.515
         },
         {
           "command": [
@@ -439,7 +439,7 @@
           "exit_code": 0,
           "tests": 29,
           "log": "document-pipeline-7.txt",
-          "duration_seconds": 137.457
+          "duration_seconds": 130.975
         },
         {
           "command": [
@@ -456,7 +456,7 @@
           "exit_code": 0,
           "tests": 12,
           "log": "document-pipeline-8.txt",
-          "duration_seconds": 32.659
+          "duration_seconds": 34.852
         },
         {
           "command": [
@@ -473,7 +473,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "document-pipeline-9.txt",
-          "duration_seconds": 6.751
+          "duration_seconds": 7.42
         },
         {
           "command": [
@@ -490,7 +490,7 @@
           "exit_code": 0,
           "tests": 17,
           "log": "document-pipeline-10.txt",
-          "duration_seconds": 0.205
+          "duration_seconds": 0.212
         },
         {
           "command": [
@@ -507,7 +507,7 @@
           "exit_code": 0,
           "tests": 24,
           "log": "document-pipeline-11.txt",
-          "duration_seconds": 0.352
+          "duration_seconds": 0.343
         },
         {
           "command": [
@@ -524,7 +524,7 @@
           "exit_code": 0,
           "tests": 5,
           "log": "document-pipeline-12.txt",
-          "duration_seconds": 0.982
+          "duration_seconds": 1.451
         },
         {
           "command": [
@@ -541,7 +541,7 @@
           "exit_code": 0,
           "tests": 3,
           "log": "document-pipeline-13.txt",
-          "duration_seconds": 5.968
+          "duration_seconds": 5.868
         },
         {
           "command": [
@@ -558,7 +558,7 @@
           "exit_code": 0,
           "tests": 7,
           "log": "document-pipeline-14.txt",
-          "duration_seconds": 25.586
+          "duration_seconds": 26.718
         },
         {
           "command": [
@@ -575,7 +575,7 @@
           "exit_code": 0,
           "tests": 11,
           "log": "document-pipeline-15.txt",
-          "duration_seconds": 36.705
+          "duration_seconds": 37.632
         }
       ]
     }
@@ -589,7 +589,7 @@
         "scripts/validate_unit_stages.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 459.924,
+      "duration_seconds": 453.524,
       "log": "final-tests.txt",
       "tests": 339
     },
@@ -600,7 +600,7 @@
         "tests/browser_pipeline.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 11.171,
+      "duration_seconds": 11.754,
       "log": "final-browser.txt"
     },
     {
@@ -610,7 +610,7 @@
         "tests/browser_word_upload.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 9.078,
+      "duration_seconds": 8.894,
       "log": "final-word-upload-browser.txt"
     },
     {
@@ -620,7 +620,7 @@
         "tests/browser_targets.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 6.934,
+      "duration_seconds": 5.937,
       "log": "final-a4-target-browser.txt"
     },
     {
@@ -630,7 +630,7 @@
         "tests/browser_reviews.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 32.658,
+      "duration_seconds": 31.12,
       "log": "final-review-browser.txt"
     },
     {
@@ -640,7 +640,7 @@
         "tests/browser_correction_flow.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 12.85,
+      "duration_seconds": 12.991,
       "log": "final-correction-browser.txt"
     },
     {
@@ -650,7 +650,7 @@
         "tests/browser_costs.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 7.055,
+      "duration_seconds": 7.466,
       "log": "final-cost-browser.txt"
     },
     {
@@ -660,7 +660,7 @@
         "tests/browser_immediate_images.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 15.281,
+      "duration_seconds": 14.143,
       "log": "final-immediate-image-browser.txt"
     },
     {
@@ -670,7 +670,7 @@
         "tests/browser_report_timeout.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 4.945,
+      "duration_seconds": 6.235,
       "log": "final-report-timeout-browser.txt"
     },
     {
@@ -680,7 +680,7 @@
         "tests/browser_saved_reports.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 7.685,
+      "duration_seconds": 7.568,
       "log": "final-saved-html-browser.txt"
     },
     {
@@ -690,7 +690,7 @@
         "tests/browser_staff_report_view.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 5.611,
+      "duration_seconds": 4.665,
       "log": "final-staff-report-browser.txt"
     },
     {
@@ -700,7 +700,7 @@
         "tests/browser_a4_generation.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 11.357,
+      "duration_seconds": 11.305,
       "log": "final-a4-generation-browser.txt"
     },
     {
@@ -710,7 +710,7 @@
         "tests/browser_layout_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 10.004,
+      "duration_seconds": 9.639,
       "log": "final-layout-editor-browser.txt"
     },
     {
@@ -720,7 +720,7 @@
         "tests/browser_result_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 12.862,
+      "duration_seconds": 12.694,
       "log": "final-result-edit-browser.txt"
     },
     {
@@ -730,7 +730,7 @@
         "tests/browser_saved_reviews.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 14.027,
+      "duration_seconds": 13.096,
       "log": "final-saved-review-browser.txt"
     },
     {
@@ -740,7 +740,7 @@
         "tests/browser_simple_review.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 17.081,
+      "duration_seconds": 21.973,
       "log": "final-simple-review-browser.txt"
     },
     {
@@ -750,7 +750,7 @@
         "tests/browser_workflow.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 20.848,
+      "duration_seconds": 20.449,
       "log": "final-workflow-browser.txt"
     },
     {
@@ -760,7 +760,7 @@
         "tests/browser_technical_analysis.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 23.694,
+      "duration_seconds": 23.019,
       "log": "final-technical-analysis-browser.txt"
     },
     {
@@ -770,7 +770,7 @@
         "tests/browser_report_text_edit.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 20.918,
+      "duration_seconds": 21.027,
       "log": "final-report-text-edit-browser.txt"
     },
     {
@@ -780,7 +780,7 @@
         "tests/html_smoke.py"
       ],
       "exit_code": 0,
-      "duration_seconds": 2.069,
+      "duration_seconds": 1.98,
       "log": "final-html.txt"
     }
   ],
@@ -798,11 +798,11 @@
     "static/analysis-email.js": "639395b072263b2fae10ce12d9595ef309dc42d163ff043878fa272e31e148c2",
     "static/analysis.js": "26fa604a3c10b38586a289d4ee38eccfd636e11dc973f227e5ac79a101e4d591",
     "static/app.css": "9d8d055adb29f0b64e3ec273630448f67ed40da547b493e02ab5ffa3c9a17ce1",
-    "static/app.js": "52e35e96c26eba107f9fa91b19cd4ec83529b598f071d4898dae1303e515e51e",
-    "static/index.html": "069d1b6da34211edc559631eef9607eaacc11714068e95ea5fe259c067c286b1",
+    "static/app.js": "19c09133bffc5ba5a729e73a9ff070c8f2ca4a719249e573e3c71d12e91e7e2a",
+    "static/index.html": "d48b56b0de994486ad8a234bad8ecce79beba0010edf5919ff20ce5670a71362",
     "static/report-text-edit.js": "974a405a4ddfadbbaddc6b73e99a9b57e694fe794d5f5ddb6ee71a738684e794",
     "static/review.css": "42e4ea190c37d33711a7832c0fe76224cce21f5eddab81fd307decccd2fc29b4",
-    "static/review.js": "75c851218cf879e001b9efe474a137b691d4a92e9fa32b9061a1b966f7433091",
+    "static/review.js": "6868ebae0cbf94cd5a3e1999ef2fc3eab1bef1f72edc499dce82a2bc4c2508d6",
     "static/server-status.js": "2e7d89238c529684625a06987272b3cefcd9a33a487662ae0db6bfb09f83edf5",
     "tests/browser_a4_generation.py": "d0aa7f2d0097e205c30b0507ef45dcbcc7e2ae8eaaccbbccd934f5c7cb510fb7",
     "tests/browser_correction_flow.py": "c1bd79fd3e5a40c9cdf0f01663c3a6f0138b72de08fd3dd462842ea8bb8675e1",
@@ -816,12 +816,12 @@
     "tests/browser_reviews.py": "3551fd9a9edf658f7230654866831fa3701f0a76128db7a160dba587d233e309",
     "tests/browser_saved_reports.py": "21631c72c0895a27178a6636a07befd741deb7694e2664acf808d9779252e308",
     "tests/browser_saved_reviews.py": "0b808708bea55d4a295031ef1546f808f31044e445b05f9af963d03b7eca78ac",
-    "tests/browser_simple_review.py": "c9a857e087eb3a532dacb4d585e005db7af3c41a798df037669e472a98dd5d41",
+    "tests/browser_simple_review.py": "609a3c578468a050c4f1d45e250a659c9a251439ff6ce2544d06ac12280802bc",
     "tests/browser_staff_report_view.py": "d4b30bd067ae273a13faa65f7139a99055f0f5636a3732cb210e0b40baf9fdee",
     "tests/browser_targets.py": "1ba69afc09714a28763b8b9a4af01450134e1321c052e6ee737927d883b0fb22",
     "tests/browser_technical_analysis.py": "ca22df8bb216ba44c597e8afb7b76d3c2a70f6ce2586002b7968c4b421d2b733",
     "tests/browser_word_upload.py": "392aa6434caa6397b6f48b7d6fd4b08a2ef16af03a000bc3802236f72da5647f",
-    "tests/browser_workflow.py": "e37ba21fe975fd3163ecab9523d758a22840438d31e6d90e8bd9935847f1aa0e",
+    "tests/browser_workflow.py": "537e7e69491ef2ad767bdb563d7c5fc735ce3a0fd79661c25ca12035261e5161",
     "tests/component_harness.py": "b63dbe1af744ad4cc4abe413f57bd51e73812630195ca4501806861702076147",
     "tests/fixtures.py": "821bc8a1d2b3c98ab1b7baf69d10691ce815dfce0d302699a7e4749240f2425f",
     "tests/html_fixtures.py": "265d0cf59f4b5cd1297ebea823fb9cda2146a22c5fa37ad831b7408193a38709",
@@ -913,107 +913,122 @@
     "urs/workspace.py": "5703302d6c5e2299aab8a80102fec2ba2856e265ef9b84174014eb105aa45e56"
   },
   "evidence_sha256": {
-    "simple-review-done.png": "19d9dd816819383171711cdaf9b792bc734e80c3343e30afafb3985ec5431066",
-    "report-edit-mobile.png": "99870186c79a200b552d70793de7b0c8f745b010f8f417e90488f6176ca1ff5a",
-    "technical-readable-report.png": "08bf3dece20a5ea9d2232affb075baf43d4aa9fc41337c36f4ef1d59c7c10fb6",
-    "a4-generation-page23.png": "a3d3a4b9eca66879517b884863b89ae7f426fdf19ff6995313c8a0a94a9be034",
-    "html-request-contract.json": "5fee9dd60fb190c6d7587b37eafcf50c08c169e84739067197bbfd1c4a8df7fc",
-    "report-timeout-settings.png": "a13c6f3d070d2a0f078ede6c6cb63f2183f9f035bafad71b227148a992383c89",
-    "final-flow-policy-recheck.txt": "d5489ac50d3e8882be558f7386445585678da1bf3653d473d73946e2394c698f",
-    "final-review-browser.txt": "0113ee04c144091ddb978e5e4f07b6ef60984037975cf17ebd6e6525bce01f17",
-    "staff-report-hidden-page23.png": "526d81b3c953598ac67d22401e3852c9eade927427e8bb578f6653906e075d86",
-    "result-edit-remaining.png": "ba0934deefa99b86220c159670e5c8e6c787891643ade6a1a1b057ad62ebdfe4",
-    "final-report-text-edit-browser.txt": "fcc7935489d1a608a1ba829178a735a72d5e8dd62baac6bc5700c5d4976d79b3",
-    "ai-settings-desktop.png": "9fbc23b62311d3d3478618a525b240d9e96da05d105834075589705103a5101f",
-    "final-layout-editor-browser.txt": "420583b22b2dcd9e6251907744fe6ebcfe848809a2b296fc7bbad31bd8aeea5a",
-    "ai-settings-mobile.png": "65a3dbc11ad357a35f767a5003914c86ff1cf7c1a0748bf2107f81f98ec188aa",
-    "review-source-visible.png": "54b472c3240de80095b6e85441d868ecac7448e2c4005676dfb861ebb4d1804b",
-    "saved-review-history.png": "4d477b26f130ce68a3e2f3d8a842eb7e9bd2fbc8b17b3cbc3613f30587c432a8",
-    "final-a4-generation-browser.txt": "a0e373ed13e5050d2eee09919eee693c264d975ee098e79bdd562a933b3997c6",
-    "workflow-word-contract.json": "9431ece196a3e416b8ea401975d08ef4d8d02662747b6c293a7da79ad2785e74",
-    "final-correction-browser.txt": "8f68bec3ac63107ac9843c23aca41731dcf9c1055285b896e8be0e6b264fa03a",
-    "review-result-a4-print.pdf": "eace6731b1f664f64cbb49fa482b15be0ebe12d93f2be41f6f2009b1b7930a4a",
-    "workflow-word-upload.png": "e56c9c6f21914e90698a0e3c5160dc8f63921b5906a7775d8f9af5072f7cf87b",
-    "final-validation-resume.txt": "a4ad885e951109fcc35cb088ba1dd112651c85839e4dd4f8e7edd1260144f10e",
-    "review-open-editor.png": "16895afe40be16a261f3dd0233f5baf04e6bb7b252906038af471c791f4a7da9",
-    "final-report-timeout-browser.txt": "21cfc323624ebb006af9cb387e924f4267991a8334e9f4df71ff15b1b0add348",
-    "final-a4-target-browser.txt": "57552efa06e16ee53c5fce6e180988d34b603e3d96d1cb94f77e1cdd5c8d1fea",
-    "immediate-original-images.png": "673f8b56b7c53259a1ad72051765c4a813e642b0889d3eba6f2ee7b9a5ff11c8",
-    "correction-result-before.png": "1fcebcf2ac2851cb0724ae3acd95c30e033224feed24a0fdcd01f8d13a3a68a3",
-    "saved-html-previous.png": "ec1065f5393f1cb313c71af587c773a930dbcab4cb67ac30a6b05dbd826da2f7",
-    "final-result-edit-browser.txt": "8c2755c559dd1c86e5a3b711350c076ddc0df513c0c2387e2d6726448d55db16",
-    "final-immediate-image-browser.txt": "c45723d8a0cd01582bdbf80e8bc35328807949d9b54183916cf005dd02c88dd5",
-    "saved-review-easy-edit.png": "224c0e353302ac1ae264f6505ef59955b71fd2b0fde9f0e4f7215d0ce4b4b296",
-    "model-layout-before.html": "3ca0b8d5236bad58f61a770b75036ba0309e62832e78ad298648278ab8f300c4",
-    "synthetic-model-final.html": "5d41af839510b99202a599b52dae608cc2cab6ef7dec12a67e5bcbf6632f6f2c",
-    "final-correction-recheck.txt": "1f5271a03e24984fb7d27b199064cf9deae19b41173ba18a5734e4ef22f8fda6",
-    "cost-preview.png": "a48b02839d8b95ad6bc472daee33c7483ff262d67df03a931ecbb8fecf60b24c",
-    "final-simple-review-browser.txt": "606ccd00463e4917b99c39e5f7ea7e8ff5a41b32908fc16d93f7264ece9517ad",
-    "workflow-css.png": "ec5ccd0b1eecde0e90a0f56ddf00adcd2fa1a5b4840dc0ced06dfafbb2e398db",
-    "correction-result-applied.png": "cadccc69c71ee9411cd7f386fb133c1ec4e50ce36c0bb00e7b7d287ffa37c429",
-    "model-layout-final.html": "097adcf5e900db31af0b7adfa1089752df2a79a62fb66df36df48a1eabeb1c1c",
-    "staff-report-pass-guide.png": "50e02be64c4f881474f983f3d857b545b65ee13c66842d22720ff1456e5908b7",
-    "saved-html-none.png": "e98ec05da51c34aeacea686bbbbe52918d733d81a0501c7d301c5787dc64ef4f",
-    "technical-readable-variable-fields.png": "dcbc480a1ea93aaa98ea770107d5f1302b8c99d34ab10db19b7abc9e88183449",
-    "workflow-review-cancel-message.png": "b37c1199994cf4052cd9da92d8cc3f67efbfcd939ba6947d0de28cc5ba77a276",
-    "layout-editor.png": "6ad682e32b2db36047a0e62b869961bf3cefb2e4b91a336793f362909bf2bf53",
-    "saved-html-end-check.png": "0917e71f37f7d131104bbe15324b6bcef88853290f3022cb335d3dbdc7d9fc12",
     "a4-generation-check.json": "f31bc69e364fef82afa108b62f36ea798836094cd4c10f82f10b980c2b19cddd",
-    "final-cost-browser.txt": "e1b71f2a6c3417d86381cf8e27cc17dd305846d7f48d931847a5017ad7b80fb9",
-    "technical-readable-mobile.png": "4300eaf4d213af8d2941d9c0f6b3bb27da1cf8347b17bd83a24d62ad140360bb",
-    "correction-result-mobile.png": "1d5051f472fbff020be0a2565cc9ffa226f8bc280727c60468dbe6b1895c26ca",
-    "staff-report-primary.png": "b7c873510ac8c0e9d450a25f1426cac83f2f4e77b20f1c4f2c5dde2e206c5c83",
-    "final-office.txt": "c0972375ff23124232bb122e0743bdd7ee309b516ef164e00bbab805a423ffcb",
-    "final-staff-report-browser.txt": "ceb7f951c51c6939176522579ac5063aceaf068b48e1a9a019776c4e296211eb",
-    "correction-result-reverified.png": "0f4a90a358c081c2c0d927e215516aa9a45c39a56b9056bb24340941352b5583",
-    "final-saved-review-recheck.txt": "c877484f173c1659e5c5d435904d299c46dec11ec33d04caa2f874b826c13865",
-    "review-result-buttons.png": "d00e73b86dea184510911526ca6c44cb9b6a8f0345d3dece215eae49cd1802ce",
-    "technical-readable-detailed.png": "591fc869a2df23c0c2c1d9467f310d0fe168593749473d00ee6f9c6aedda96a0",
-    "model-layout-page9.png": "3e5d62e4e19a7c67e4d790b35323a18267962a264baee6d582a82745798845fc",
-    "model-layout-page23.png": "dc50e3f771838b7fdc875d4ee765206055a4fbb431301304c62df9a46cd8e30c",
-    "workflow-mobile.png": "b34bc0e1820e47a8e84cfbaa88fe280059f38ecb63ec96174430a8599be19c92",
-    "html-comparison.json": "9d2feaad9ade27fcd36e14b700447adeba1442832e079a96ef9fc5411cc6763f",
-    "report-edit-saved.png": "74c7b5e82b56e0d8abfa11abd593c2bc77c00f4c3c5cf5792571aee06191d05b",
+    "a4-generation-page23.png": "a3d3a4b9eca66879517b884863b89ae7f426fdf19ff6995313c8a0a94a9be034",
     "a4-generation-page9.png": "6c3e12943eb0f67662903f5fcbfbe8be663fed6adf6b0e197aca39e389398acc",
-    "report-edit-form.png": "2b31614ffef64cb2308d9ba2540d42e57eb1f90e64434699aee4499349ac72a9",
-    "workflow-css-direct.png": "c8cc39b6f8cc330c9d8d944c6d31169126aef1e1d9df77bbb0db225aff94a774",
-    "technical-readable-next.png": "e0bb509012291ce32bcc75641bf63610760294c38c02df57a7965cc27da0ed55",
-    "review-verification.png": "9d89e38c2a403b1a41a95e211866d30758bbea26ec4d5aa27215021a9b863373",
-    "workflow-word-report.png": "4898a7c234992d9f4b683466e9df023849b4de190fe93ba604296d9c07d02579",
+    "a4-target-registration.png": "1dce19a1bca63946a9195496515fb3e8084d9d225e3cf0123f94e3650ac91848",
+    "ai-settings-desktop.png": "9fbc23b62311d3d3478618a525b240d9e96da05d105834075589705103a5101f",
+    "ai-settings-mobile.png": "65a3dbc11ad357a35f767a5003914c86ff1cf7c1a0748bf2107f81f98ec188aa",
     "correction-report-images.png": "50f6a24edd0ef8cd596b83564929b273376fbb9a888be6d0abf0030f5111f920",
-    "final-html.txt": "b1201bd2d4e9ce4be4abddead070970dd9142012d9f9e818fe676c26fa1615ea",
-    "html-report-mobile.png": "9d43c661dfe99d0af22bca020a4946b10648bd0d8ee13204df96f79f8c2afc26",
-    "final-workflow-browser.txt": "cafa5179b19b2d047ccf966ff9180b1d5a462f25e88148cbea0797767c2ddbea",
-    "simple-review-before.png": "043a5ea3edd0ad6644e7265080be5ee7bab463331b64d8051d9aec2aba5923a5",
-    "a4-target-registration.png": "f757874c04fea185d82f9d6bffdc0896c1317568b09999dfee01bb2b2a6a2cc5",
-    "workflow-css-complete-message.png": "c3039a4f6a73236671d24ef1c389bccddb42aa22ae9479a70f8359a8b83466d0",
-    "synthetic-model-original.html": "cf27f4f6173aa8aa5408022a03567e481be0e920a25d2ee5fd234b426d6908a7",
-    "technical-readable.png": "6e712582722803941a157a4fea4f6c7a8be2c6c3d27f26150d6dcac2f87a9c1d",
-    "final-word-upload-browser.txt": "1a3e5637a501664e55bd72fbc857f11c3c3a765bd4b9888bc5bfa0bac2014c54",
-    "final-tests.txt": "3b5d3952601a48f92297232cae6b6657369c5cf500393efaa3846000b7a6cc1b",
-    "html-report-desktop.png": "6874f41b73c8cdf7a97c1a3b22afdfa4e6f44faa2e2a00b902f97d1356bda059",
-    "workflow-server-update.png": "658ac20ab38efe0da70eea1886bb463e1193e7e45a2de7633c13fcb7292487d6",
-    "final-saved-html-browser.txt": "7025b41ed981bbc1b74ace2ffa0bb633e1b5a47df68df1570162ca93be2648b9",
-    "final-result-edit-recheck.txt": "2428470ae5d0782ad3105480dcf9875e709d6700d2d41f4c15a4b7cabaf2b6eb",
-    "result-edit-applied.png": "1e7f435fbd8454867b8fa1dc59c36c3c515e1794579286c9fcf6f852369f1b71",
-    "technical-readable-email.png": "54fe395603ed099a2706ddddab1e5183c1815bb699907335c8aa3ca86c962e7e",
-    "model-layout-check.json": "cba389e454a0da987b4ec5d28559c5fd51f129a77a16705ff77e0bc099f135ed",
-    "workflow-css-entry.json": "7c05816908245b910cf583716be01387273985461a46c47fc595351b3921fdd0",
-    "review-analysis.png": "394b3b16fda720a87952feb0f353665c4b1162250251fd7af737d58c381d1c81",
-    "workflow-report.png": "fea8f15eb8281517dd079251cc5a1b66056f6da929b078a1484d20ad6feb101b",
-    "immediate-image-check.json": "e5795351397b5250ae30fc9d01b731a2b5fde4efa1c69c356fae8dbf9b1a585e",
-    "final-saved-review-browser.txt": "d700c91292398fc3304af43411f016e92884dab994a14b8f4541a15dd993b0ef",
-    "technical-readable-blocked.png": "382c0934d1c2fe335e059f23a07f73e3ce87d71348e12ade9633c2d790558496",
-    "final-technical-analysis-browser.txt": "0b1aea13872772d77116fb67cecd6727d2279f0363e78cf80eade021b3d503a3",
+    "correction-result-applied.png": "cadccc69c71ee9411cd7f386fb133c1ec4e50ce36c0bb00e7b7d287ffa37c429",
+    "correction-result-before.png": "1fcebcf2ac2851cb0724ae3acd95c30e033224feed24a0fdcd01f8d13a3a68a3",
+    "correction-result-mobile.png": "1d5051f472fbff020be0a2565cc9ffa226f8bc280727c60468dbe6b1895c26ca",
+    "correction-result-reverified.png": "0f4a90a358c081c2c0d927e215516aa9a45c39a56b9056bb24340941352b5583",
     "cost-ledger.png": "66f3c4e4db97a105f6c483d3bc18cf4f7b934ea0dc45ff5a2698fde338071db4",
+    "cost-preview.png": "a48b02839d8b95ad6bc472daee33c7483ff262d67df03a931ecbb8fecf60b24c",
+    "final-a4-generation-browser.txt": "a0e373ed13e5050d2eee09919eee693c264d975ee098e79bdd562a933b3997c6",
+    "final-a4-target-browser.txt": "57552efa06e16ee53c5fce6e180988d34b603e3d96d1cb94f77e1cdd5c8d1fea",
     "final-browser.txt": "256c95b9b2fd3fc9e80ce17a6cda25a84425c45e5be2abee4238099949261dd7",
-    "review-no-change.png": "350798e058643fef5f73a0edb8a06b507833e656da323408883aca377c478d8c",
-    "saved-html-current.png": "68297b520fd9559ea6d4753089597a034a6fe89d01e4ae131a218d0f9daf64b3",
+    "final-correction-browser.txt": "8f68bec3ac63107ac9843c23aca41731dcf9c1055285b896e8be0e6b264fa03a",
+    "final-correction-recheck.txt": "1f5271a03e24984fb7d27b199064cf9deae19b41173ba18a5734e4ef22f8fda6",
+    "final-cost-browser.txt": "e1b71f2a6c3417d86381cf8e27cc17dd305846d7f48d931847a5017ad7b80fb9",
+    "final-flow-policy-recheck.txt": "d5489ac50d3e8882be558f7386445585678da1bf3653d473d73946e2394c698f",
+    "final-html.txt": "b1201bd2d4e9ce4be4abddead070970dd9142012d9f9e818fe676c26fa1615ea",
+    "final-immediate-image-browser.txt": "c45723d8a0cd01582bdbf80e8bc35328807949d9b54183916cf005dd02c88dd5",
+    "final-layout-editor-browser.txt": "420583b22b2dcd9e6251907744fe6ebcfe848809a2b296fc7bbad31bd8aeea5a",
+    "final-office.txt": "c0972375ff23124232bb122e0743bdd7ee309b516ef164e00bbab805a423ffcb",
+    "final-refresh-http.txt": "ece1b24f782cfa0193e10cc62c3ba8644bd7b6b521d071c68719e41d63b6a348",
+    "final-report-text-edit-browser.txt": "fcc7935489d1a608a1ba829178a735a72d5e8dd62baac6bc5700c5d4976d79b3",
+    "final-report-timeout-browser.txt": "21cfc323624ebb006af9cb387e924f4267991a8334e9f4df71ff15b1b0add348",
+    "final-result-edit-browser.txt": "8c2755c559dd1c86e5a3b711350c076ddc0df513c0c2387e2d6726448d55db16",
+    "final-result-edit-recheck.txt": "2428470ae5d0782ad3105480dcf9875e709d6700d2d41f4c15a4b7cabaf2b6eb",
+    "final-review-browser.txt": "0113ee04c144091ddb978e5e4f07b6ef60984037975cf17ebd6e6525bce01f17",
+    "final-saved-html-browser.txt": "7025b41ed981bbc1b74ace2ffa0bb633e1b5a47df68df1570162ca93be2648b9",
+    "final-saved-review-browser.txt": "d700c91292398fc3304af43411f016e92884dab994a14b8f4541a15dd993b0ef",
+    "final-saved-review-recheck.txt": "c877484f173c1659e5c5d435904d299c46dec11ec33d04caa2f874b826c13865",
+    "final-simple-review-browser.txt": "606ccd00463e4917b99c39e5f7ea7e8ff5a41b32908fc16d93f7264ece9517ad",
+    "final-staff-report-browser.txt": "ceb7f951c51c6939176522579ac5063aceaf068b48e1a9a019776c4e296211eb",
+    "final-technical-analysis-browser.txt": "0b1aea13872772d77116fb67cecd6727d2279f0363e78cf80eade021b3d503a3",
+    "final-tests.txt": "3b5d3952601a48f92297232cae6b6657369c5cf500393efaa3846000b7a6cc1b",
+    "final-validation-resume.txt": "f117535299a63f3efe7e47bbc1b5d8535045a798db991b392a5f552055eca085",
+    "final-word-upload-browser.txt": "1a3e5637a501664e55bd72fbc857f11c3c3a765bd4b9888bc5bfa0bac2014c54",
+    "final-workflow-browser.txt": "cafa5179b19b2d047ccf966ff9180b1d5a462f25e88148cbea0797767c2ddbea",
+    "html-comparison.json": "9d2feaad9ade27fcd36e14b700447adeba1442832e079a96ef9fc5411cc6763f",
+    "html-report-desktop.png": "9033e2fd042bba7bf72e5eb589266b616471d88bf5896cbb55f98cf96e2b6789",
+    "html-report-mobile.png": "f08f484a28f80ef8cc4ef68ff0cdd73ac256e765cc0bee6a327e2727a81329eb",
+    "html-request-contract.json": "9d7ceaffb5da174546d06d00c5e72e0cabebf0d1f1d23592670dd274b0ae91ee",
+    "immediate-image-check.json": "e5795351397b5250ae30fc9d01b731a2b5fde4efa1c69c356fae8dbf9b1a585e",
+    "immediate-original-images.png": "673f8b56b7c53259a1ad72051765c4a813e642b0889d3eba6f2ee7b9a5ff11c8",
+    "layout-editor.png": "6ad682e32b2db36047a0e62b869961bf3cefb2e4b91a336793f362909bf2bf53",
+    "model-layout-before.html": "3ca0b8d5236bad58f61a770b75036ba0309e62832e78ad298648278ab8f300c4",
+    "model-layout-check.json": "cba389e454a0da987b4ec5d28559c5fd51f129a77a16705ff77e0bc099f135ed",
+    "model-layout-final.html": "097adcf5e900db31af0b7adfa1089752df2a79a62fb66df36df48a1eabeb1c1c",
+    "model-layout-page23.png": "dc50e3f771838b7fdc875d4ee765206055a4fbb431301304c62df9a46cd8e30c",
+    "model-layout-page9.png": "3e5d62e4e19a7c67e4d790b35323a18267962a264baee6d582a82745798845fc",
+    "report-edit-form.png": "2b31614ffef64cb2308d9ba2540d42e57eb1f90e64434699aee4499349ac72a9",
+    "report-edit-mobile.png": "99870186c79a200b552d70793de7b0c8f745b010f8f417e90488f6176ca1ff5a",
+    "report-edit-saved.png": "e3da0b3fa14d28ce165a91a467a90de8b0acc849cd9db497706264aa740c41ea",
+    "report-timeout-settings.png": "a13c6f3d070d2a0f078ede6c6cb63f2183f9f035bafad71b227148a992383c89",
+    "result-edit-applied.png": "9e62da8fe1ad70886d9fe0ea0fea51ed675171bd1a2c8563d86c3236bedb1e0e",
+    "result-edit-remaining.png": "ba0934deefa99b86220c159670e5c8e6c787891643ade6a1a1b057ad62ebdfe4",
+    "review-analysis.png": "394b3b16fda720a87952feb0f353665c4b1162250251fd7af737d58c381d1c81",
+    "review-no-change.png": "c4710b501416fe4299969d116afbb44afd9a5d641347ca892db0873d60ad9ad8",
+    "review-open-editor.png": "16895afe40be16a261f3dd0233f5baf04e6bb7b252906038af471c791f4a7da9",
+    "review-result-a4-print.pdf": "cb7ec92f51364563a97cc526dbac0b8e7f9bd91ccf63ceb573689beed127d5cc",
+    "review-result-buttons.png": "d00e73b86dea184510911526ca6c44cb9b6a8f0345d3dece215eae49cd1802ce",
+    "review-source-visible.png": "54b472c3240de80095b6e85441d868ecac7448e2c4005676dfb861ebb4d1804b",
+    "review-verification.png": "9d89e38c2a403b1a41a95e211866d30758bbea26ec4d5aa27215021a9b863373",
+    "saved-html-current.png": "7860bed8899124a88de155a5a3e1035f021112f62ce9faab1db37dc9072b39ca",
+    "saved-html-end-check.png": "c13172d162c43cfbd53e31f91925b7f6b306080049461e43050c32cb93143c5d",
+    "saved-html-none.png": "e843ea1da9c27f30d8d817f83e378c4a57bc1c13a0eac8b165bd53a2929c7b1b",
+    "saved-html-previous.png": "531bb83a4278abddee45b88c3fe35ec9f7ea6b94129a368db750d31e6bb98e17",
+    "saved-review-easy-edit.png": "224c0e353302ac1ae264f6505ef59955b71fd2b0fde9f0e4f7215d0ce4b4b296",
+    "saved-review-history.png": "7e9e33af311ff8edbb4077da3997c8e86746e1fa311f6305204b03d54326e299",
+    "simple-review-before.png": "043a5ea3edd0ad6644e7265080be5ee7bab463331b64d8051d9aec2aba5923a5",
+    "simple-review-done.png": "5deb47bac423d21a280a0ca79839c7c049ddfef1ff4553979853f21f7e1167f0",
+    "staff-report-hidden-page23.png": "526d81b3c953598ac67d22401e3852c9eade927427e8bb578f6653906e075d86",
+    "staff-report-pass-guide.png": "50e02be64c4f881474f983f3d857b545b65ee13c66842d22720ff1456e5908b7",
+    "staff-report-primary.png": "b7c873510ac8c0e9d450a25f1426cac83f2f4e77b20f1c4f2c5dde2e206c5c83",
+    "synthetic-model-final.html": "5d41af839510b99202a599b52dae608cc2cab6ef7dec12a67e5bcbf6632f6f2c",
+    "synthetic-model-original.html": "cf27f4f6173aa8aa5408022a03567e481be0e920a25d2ee5fd234b426d6908a7",
+    "technical-readable-blocked.png": "382c0934d1c2fe335e059f23a07f73e3ce87d71348e12ade9633c2d790558496",
+    "technical-readable-detailed.png": "591fc869a2df23c0c2c1d9467f310d0fe168593749473d00ee6f9c6aedda96a0",
+    "technical-readable-email.png": "54fe395603ed099a2706ddddab1e5183c1815bb699907335c8aa3ca86c962e7e",
+    "technical-readable-mobile.png": "4300eaf4d213af8d2941d9c0f6b3bb27da1cf8347b17bd83a24d62ad140360bb",
+    "technical-readable-next.png": "e0bb509012291ce32bcc75641bf63610760294c38c02df57a7965cc27da0ed55",
+    "technical-readable-report.png": "08bf3dece20a5ea9d2232affb075baf43d4aa9fc41337c36f4ef1d59c7c10fb6",
+    "technical-readable-variable-fields.png": "dcbc480a1ea93aaa98ea770107d5f1302b8c99d34ab10db19b7abc9e88183449",
+    "technical-readable.png": "6e712582722803941a157a4fea4f6c7a8be2c6c3d27f26150d6dcac2f87a9c1d",
     "workflow-corrected.png": "7460d91789f58526acbd2275f34c77837939c96718651026e7793eca8cd1bbb6",
-    "workflow-word-picker-no-converter.png": "b023509f84bd537202cd794ef11457d0abe97ce3f4935afea4c19e785107db25"
+    "workflow-css-complete-message.png": "c3039a4f6a73236671d24ef1c389bccddb42aa22ae9479a70f8359a8b83466d0",
+    "workflow-css-direct.png": "2f20e9c608cd73168fe24f88989487442861140ab159b51fdd9acde0b4021462",
+    "workflow-css-entry.json": "7c05816908245b910cf583716be01387273985461a46c47fc595351b3921fdd0",
+    "workflow-css.png": "729f4ee4555fabf3491ffe3cb3b62a9ea75b249eb5a7415f3e9e34af26db5ce0",
+    "workflow-mobile.png": "06adc5ac9f36dbe69f4d0a6f613a2ada7053f694f8ec2476c25edd2b14f1e883",
+    "workflow-report.png": "fea8f15eb8281517dd079251cc5a1b66056f6da929b078a1484d20ad6feb101b",
+    "workflow-review-cancel-message.png": "b37c1199994cf4052cd9da92d8cc3f67efbfcd939ba6947d0de28cc5ba77a276",
+    "workflow-server-update.png": "658ac20ab38efe0da70eea1886bb463e1193e7e45a2de7633c13fcb7292487d6",
+    "workflow-word-contract.json": "45f961081fe6281b1de6033a4daea3d2b7c1077edebfeeef83db66897bfbacb7",
+    "workflow-word-picker-no-converter.png": "b023509f84bd537202cd794ef11457d0abe97ce3f4935afea4c19e785107db25",
+    "workflow-word-report.png": "4898a7c234992d9f4b683466e9df023849b4de190fe93ba604296d9c07d02579",
+    "workflow-word-upload.png": "e56c9c6f21914e90698a0e3c5160dc8f63921b5906a7775d8f9af5072f7cf87b"
   },
   "real_openai_verified": false,
   "real_customer_urs_verified": false,
   "accuracy_99_demonstrated": false,
-  "all_requirements_completed": false
+  "all_requirements_completed": false,
+  "resumed_validation": [
+    {
+      "reason": "Only static/app.js and static/review.js changed after the full 339-test server run: avoid redundant self notifications without suppressing local cost/button changes. All server/Python test/dependency/prompt/HTML sources unchanged and hash-verified. Re-ran the 16 HTTP tests against the current served client; re-executed every browser/artifact runner with the final client. No failed browser run reused.",
+      "changed_sources": [
+        "static/app.js",
+        "static/review.js"
+      ],
+      "reused_successful_runners": 1,
+      "all_backend_source_hashes_unchanged": true,
+      "supplementary_http_tests": 16,
+      "supplementary_http_log": "final-refresh-http.txt",
+      "all_client_runners_reexecuted": true
+    }
+  ]
 }

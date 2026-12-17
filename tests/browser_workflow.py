@@ -36,7 +36,7 @@ def main():
   server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
   try:
    with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);context=browser.new_context(viewport={'width':1280,'height':1000});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     base=f'http://127.0.0.1:{server.server_port}'
     page.goto(base);page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.get_by_role('button',name='단계별 검토 시험',exact=True).click();page.get_by_role('button',name='보고서 검토',exact=True).click()
     def screen(index):
@@ -56,14 +56,35 @@ def main():
     screen(0);assert not calls
     guards=page.evaluate('''async ({doc,sha})=>{const me=await(await fetch('/api/me')).json();const send=async(action,body)=>(await fetch('/api/documents/'+doc+'/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify(body)})).status;return [await send('workflow-step',{step:3,revision:1}),await send('review-prepare',{stage:'verify',expected_revision:1,expected_sha256:sha}),await send('approve',{revision:1,note:'먼저 승인 불가',reviewed_outputs:['report.html']})]}''',{'doc':doc,'sha':hashlib.sha256(original).hexdigest()});assert guards==[409,409,409] and not calls
     page.screenshot(path=str(ROOT/'docs/evidence/workflow-report.png'),full_page=True)
-    next_step(1);assert page.locator('#flow-next').is_disabled();assert page.locator('#confirm-layout').is_visible();page.locator('#edit-layout').click();page.wait_for_function("()=>document.querySelector('#layout-edit-state').textContent.includes('새 버전 2')",timeout=60000);assert calls==['css']
+    next_step(1);assert page.locator('#flow-next').is_disabled();assert page.locator('#confirm-layout').is_visible();old_detail=page.request.get(base+f'/api/documents/{doc}/detail').json()
+    worker=context.new_page();worker.goto(base+f'/documents/{doc}/css');worker.locator('#edit-layout').click()
+    worker.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'",timeout=60000)
+    assert worker.locator('#flow-next').is_enabled() and calls==['css']
+    assert worker.locator('#message').get_attribute('data-operation')=='css'
+    assert 'CSS 작업이 완료되었습니다.' in worker.locator('#message').inner_text()
+    worker.locator('#message').screenshot(path=str(ROOT/'docs/evidence/workflow-css-complete-message.png'))
+    page.wait_for_function("()=>!document.querySelector('#flow-next').disabled")
+    assert '버전 2' in page.locator('#review-title').inner_text()
+    with page.expect_response(lambda r: r.url.endswith('/'+doc+'/detail')) as focus_refresh:
+     worker.close();page.bring_to_front();page.evaluate("()=>window.dispatchEvent(new Event('focus'))")
+    # Deliver an older snapshot after a fresh response; it must not relock Next.
+    held=[];requests=[]
+    def reversed_detail(route):
+     response=route.fetch();requests.append(route)
+     if len(requests)==1:held.append((route,response))
+     else:
+      route.fulfill(response=response)
+      if held:
+       previous,previous_response=held.pop();previous.fulfill(response=previous_response,json=old_detail)
+    page.route('**/api/documents/'+doc+'/detail',reversed_detail)
+    page.evaluate('() => Promise.all([refreshReview(),refreshReview()])')
+    page.unroute('**/api/documents/'+doc+'/detail',reversed_detail)
+    assert len(requests)>=2
+    assert '버전 2' in page.locator('#review-title').inner_text(),page.locator('#review-title').inner_text()
+    assert page.locator('#flow-next').is_enabled()
     page.screenshot(path=str(ROOT/'docs/evidence/workflow-css.png'),full_page=True)
     # Direct CSS destination restores after reload and login, without selecting a file.
     fresh=browser.new_context();entry=fresh.new_page();entry.goto(base+f'/documents/{doc}/css');entry.get_by_label('직원 ID').fill('fixture');entry.get_by_label('비밀번호',exact=True).fill('fixture-password-123');entry.get_by_role('button',name='로그인',exact=True).click();entry.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='2'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert entry.locator('#layout-editor').is_visible();entry.reload();entry.locator('#layout-editor').wait_for();entry.screenshot(path=str(ROOT/'docs/evidence/workflow-css-direct.png'),full_page=True);fresh.close()
-    page.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
-    assert page.locator('#message').get_attribute('data-operation')=='css'
-    assert 'CSS 작업이 완료되었습니다.' in page.locator('#message').inner_text()
-    page.locator('#message').screenshot(path=str(ROOT/'docs/evidence/workflow-css-complete-message.png'))
     next_step(2);assert page.locator('#flow-next').is_disabled()
     page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.locator('#confirm-review-run').wait_for()
     page.get_by_role('button',name='취소',exact=True).click()
@@ -81,7 +102,7 @@ def main():
     result.screenshot(path=str(ROOT/'docs/evidence/workflow-corrected.png'),full_page=True)
     # Actual next button goes directly to analysis on the corrected report; no final-review screen.
     result.locator('#next-stage').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='4'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert result.locator('.flow-panel').count()==1;result.close()
-    page.reload();screen(2);assert page.locator('#flow-next').is_enabled();next_step(3);run_review('기술 분석 실행');assert calls==['css','verify','analyze']
+    page.bring_to_front();page.wait_for_function("()=>!document.querySelector('#flow-next').disabled");screen(2);assert page.locator('#flow-next').is_enabled();next_step(3);run_review('기술 분석 실행');assert calls==['css','verify','analyze']
     with page.context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
     technical=opened.value;technical.wait_for_load_state();assert '시험 시간의 적용 기준은 무엇인가요?' in technical.locator('body').inner_text();technical.close()
     next_step(4);page.locator('#approval-note').fill('직원 검토 메모 임시 저장');page.locator('#flow-back').click();screen(3);next_step(4);assert page.locator('#approval-note').input_value()=='직원 검토 메모 임시 저장'
@@ -100,7 +121,7 @@ def main():
     assert Path(download.value.path()).read_bytes()==final
     offline=browser.new_context(offline=True,java_script_enabled=False);local=offline.new_page();local.set_content(final.decode(),wait_until='load');assert local.locator('img').evaluate_all('(imgs)=>imgs.length===3&&imgs.every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).display!=="none")');box=local.locator('[data-urs-page]').bounding_box();assert abs(box['width']-210*96/25.4)<2 and abs(box['height']-297*96/25.4)<2
     page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(ROOT/'docs/evidence/workflow-mobile.png'),full_page=True)
-    assert not errors,errors;browser.close()
+    assert not errors,errors;page.goto('about:blank');browser.close()
     print('PASS: five unmodified login screens, CSS before one verify, typed correction saved v3, free browser audit, employee completion distinct from immutable AI FAIL, direct analysis on corrected HTML, customer handoff, optional paid recheck never called, guarded jumps, login/reload CSS restore, free back navigation, approval draft preserved, exact download/offline photos/A4. Three MOCK calls (CSS, verify, analysis), zero real API calls. Expert qualification approval remains enforced.')
   finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()
