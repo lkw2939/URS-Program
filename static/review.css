@@ -22,3 +22,6 @@ summary{cursor:pointer;font-weight:600;padding:8px 0;line-height:1.7}details{mar
 textarea[data-before]{min-height:90px}textarea[data-after]{min-height:120px}textarea[data-no-change-reason]{min-height:80px}
 
 [data-save-item]{background:#176f73;color:#fff;font-weight:650}[data-save-item]:disabled{opacity:.5}.item-actions [data-item-status]:empty,.item-actions [data-decision-status]:empty{display:none}.no-change-complete>.proposal{display:none}.proposal textarea[data-known-before]{background:#f5f8fa;border-color:#dce6ed}.proposal .compare{gap:16px}.item-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.item-actions button{margin:0}.item-actions p{flex-basis:100%;margin:8px 0}
+
+.result-css-repair{margin:24px 0;padding:18px 20px;border:1px solid #cadce5;border-radius:8px;background:#f6fafc}.result-css-repair h2{font-size:18px;margin:0 0 12px}.result-css-repair p{margin:12px 0;line-height:1.7}.result-css-repair a[aria-disabled="true"]{opacity:.55;cursor:not-allowed}.result-css-repair .muted{font-size:13px}
+.result-css-repair .button{display:inline-block;padding:12px 18px;min-height:46px;box-sizing:border-box;border:1px solid #176f73;border-radius:6px;background:#176f73;color:#fff;font-weight:650;text-decoration:none;line-height:1.5}

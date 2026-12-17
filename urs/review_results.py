@@ -293,6 +293,7 @@ def render(workspace,owner,document,target,attempt):
     s+='<p id="verification-verdict">독립검증 적용 판정: '+esc(data['status'])+' · '+verdict+'. 원문 조건에 대한 고객 확인은 기술분석에서 다루며 이 판정을 막지 않습니다. 번역 오류·미확인 번역·프로그램 문제는 별도 해결이 필요합니다.</p>'
     s+=f'<nav class="screen-only"><a id="verified-report" href="{base}/report.html?revision={data["revision"]}" target="_blank" rel="noopener">검증에 사용한 직원용 보고서 보기 · 버전 {data["revision"]}</a><a href="/?document={document}&amp;step=3">URS 보고서 검토로 돌아가기</a></nav>'
     s+='<!-- review-record-details --></details>'
+    s+='<section class="screen-only result-css-repair" id="result-css-repair"><h2>CSS 부분 수정</h2><p>사진·표·여백 등 문제 있는 부분만 수정합니다. 번역 문구는 유지합니다.</p><a id="open-scoped-css" class="button" target="_blank" rel="noopener" href="/?document='+esc(document)+'&amp;step=3&amp;repair=css">CSS 수정하기 (새 탭)</a><p id="scoped-css-context" class="muted"></p></section>'
     s+='<section class="result-step-nav screen-only"><button type="button" id="next-stage" disabled>다음 단계 →</button><a id="return-workflow" href="/?document='+esc(document)+'&amp;step=3">작업 화면</a><p id="next-stage-reason" role="status"></p></section>'
     if data['status']!=data['stored_status']:s+='<details class="past-policy"><summary>이전 판정</summary><p class="notice">과거 저장 판정 '+esc(data['stored_status'])+'은 보존했습니다. 고객 확인 분리 정책을 적용한 현재 판정입니다. 새 AI 검증을 실행한 결과는 아닙니다.</p></details>'
     if data['customer_count']:s+='<p class="customer-handoff" id="customer-handoff">고객 확인 '+str(data['customer_count'])+'건 · 기술분석에서 확인</p>'

@@ -16,6 +16,6 @@ test_scoped_css_stale_hash_blocks_before_provider (test_layout_edit.LayoutEditTe
 test_server_restart_records_interrupted_job_without_retry (test_layout_edit.LayoutEditTests.test_server_restart_records_interrupted_job_without_retry) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 56.103s
+Ran 16 tests in 57.592s
 
 OK
