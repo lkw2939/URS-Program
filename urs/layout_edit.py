@@ -17,7 +17,7 @@ def latest(workspace,owner,document):
  with workspace.workflow.connect() as db:
   history=[dict(r) for r in db.execute('SELECT * FROM layout_edit_attempts WHERE document=? ORDER BY id DESC LIMIT 20',(document,))]
  return {**(history[0] if history else {'state':'none'}),'history':history}
-def run(workspace,owner,document,parent,notes,ident=None):
+def run(workspace,owner,document,parent,notes,ident=None,scope=None):
  original=workspace.original(owner,document);schema(workspace)
  if sha(original['original'])!=original['sha256']:raise Blocked('원본 PDF 무결성 검사 실패')
  with workspace._locks_guard:lock=workspace._run_locks.setdefault(document,threading.Lock())
@@ -33,10 +33,17 @@ def run(workspace,owner,document,parent,notes,ident=None):
    assets=json.loads(db.execute("SELECT payload FROM artifacts WHERE document=? AND revision=? AND kind='report-images'",(document,parent)).fetchone()[0])
    if ident is None:ident=db.execute('INSERT INTO layout_edit_attempts(document,parent,state,reason,created) VALUES(?,?,?,?,?)',(document,parent,'running','CSS·배치 다듬기',datetime.now(timezone.utc).isoformat())).lastrowid
    else:db.execute("UPDATE layout_edit_attempts SET state='running' WHERE id=?",(ident,))
+  target=None
+  if scope is not None:
+   from urs.scoped_css import resolve
+   target=resolve(final,scope)
   from urs.layout_audit import inspect
   from urs.css_only import layout_policy
   audit=layout_policy(inspect(final.decode(),original['pages']))
   if audit['status']=='UNVERIFIED':raise Blocked('브라우저 검사를 실행할 수 없어 유료 호출을 시작하지 않았습니다. 서버의 Playwright·Chromium 설치/실행 상태를 확인하세요.')
+  if target:
+   from urs.scoped_css import verify_dom
+   verify_dom(final.decode(),final.decode(),target)
   raw=final.decode();mapping={a['data_url']:a['uri'] for a in assets};by_uri={a['uri']:a['data_url'] for a in assets}
   with workspace.workflow.connect() as db:
    kind='report.refinement-response.html' if info['metadata'].get('layout_refinement_accepted') else 'report.raw.html'
@@ -55,14 +62,22 @@ def run(workspace,owner,document,parent,notes,ident=None):
   config=effective(workspace.workflow,document=document);provider=workspace.processing.provider_for(document,config);prompt=info['metadata'].get('prompt') or workspace.report_settings(owner)['prompt'];from urs.costing import image_guide
   from urs.css_only import DEFAULT_REQUEST
   requested={**audit,'css_only':True,'employee_layout_request':notes or DEFAULT_REQUEST}
+  if target:requested['scoped_css_repair']=target
   response=provider.refine_report_html(original['original'],original['name'],prompt,image_guide(assets),raw,requested,screens)
   from urs.css_only import unchanged_outside_styles
   if not unchanged_outside_styles(raw,response):raise Blocked('CSS 수정 거절: <style> 밖의 HTML이 달라졌습니다. 기존 보고서를 유지했습니다.')
+  if target:
+   from urs.scoped_css import validate
+   validate(raw,response,target)
   if not preserved(raw,response):raise Blocked('CSS 수정 응답에서 본문·수치·표·캡션·그림 연결이 달라져 저장하지 않았습니다.')
   result,binding,quality=evaluate(response,assets,original['pages'])
   quality=layout_policy(quality)
+  if target:
+   from urs.scoped_css import verify_dom
+   verify_dom(final.decode(),result,target)
   if quality['status']!='PASS':raise Blocked('다듬기 후 화면 검사 미통과: '+' · '.join(quality.get('issues',[]))+'. 기존 보고서를 유지했습니다.')
   receipt={'version':VERSION,'accepted':True,'attempted':True,'max_refinements':1,'initial_raw_sha256':sha(raw),'chosen_raw_sha256':sha(response),'final_sha256':sha(result),'parent_revision':parent,'parent_sha256':sha(final),'program_pagination':False,'screenshots':[{'page':s['page'],'sha256':s['sha256']} for s in screens]}
+  if target:receipt['scoped_css_repair']=target
   meta={**info['metadata'],'generation_kind':'model_layout_edit','raw_input_kind':'saved_report_with_source_image_slots','parent_revision':parent,'model':config['model'],'reasoning_effort':config['effort'],'max_output_tokens':config['max_output_tokens'],'ai_settings_signature':signature(config),'raw_sha256':sha(raw),'final_sha256':sha(result),'binding_raw_sha256':sha(response),'layout_refinement_version':VERSION,'layout_refinement_accepted':True,'layout_refinement_sha256':sha(json.dumps(receipt,ensure_ascii=False)),'layout_status':'PASS'}
   meta.pop('image_presentation_version',None);meta.pop('a4_pagination_version',None)
   items={'report.raw.html':raw.encode(),'report.refinement-response.html':response.encode(),'report.html':result.encode(),'report-images':assets,'image-bindings':binding,'layout-refinement':receipt,'layout-audit':quality,'report-metadata':meta}
@@ -84,7 +99,7 @@ def run(workspace,owner,document,parent,notes,ident=None):
    with workspace.workflow.connect() as db:db.execute("UPDATE layout_edit_attempts SET state='failed',reason=? WHERE id=?",(reason,ident))
   raise
  finally:lock.release()
-def start(workspace,owner,document,parent,notes):
+def start(workspace,owner,document,parent,notes,scope=None):
  workspace.original(owner,document)
  if type(parent) is not int or not isinstance(notes,str) or len(notes)>4000:raise ValueError('다듬기 요청을 확인하세요.')
  schema(workspace)
@@ -93,7 +108,7 @@ def start(workspace,owner,document,parent,notes):
   if running:raise Blocked('CSS·배치 다듬기가 이미 실행 중입니다.')
   ident=db.execute('INSERT INTO layout_edit_attempts(document,parent,state,reason,created) VALUES(?,?,?,?,?)',(document,parent,'queued','CSS·배치 다듬기 접수',datetime.now(timezone.utc).isoformat())).lastrowid
  def work():
-  try:run(workspace,owner,document,parent,notes,ident)
+  try:run(workspace,owner,document,parent,notes,ident,scope)
   except Exception as error:
    from urs.ai import AIError,AIBlocked
    reason=str(error) if isinstance(error,(Blocked,AIError,AIBlocked,ValueError)) else 'CSS·배치 작업 실패. 기존 보고서는 유지됩니다.'

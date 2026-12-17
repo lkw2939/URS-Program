@@ -342,6 +342,14 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.review_state import check_layout
                             enter(workspace,owner,document,1,body['revision'])
                             self.reply(200,check_layout(workspace,owner,document,body['revision'],body['expected_sha256']))
+                        elif not post and action == 'review-css-targets':
+                            from urs.scoped_css import context
+                            self.reply(200,context(workspace,owner,document))
+                        elif post and action == 'review-css-edit':
+                            from urs.flow import enter
+                            from urs import layout_edit
+                            enter(workspace,owner,document,2,body['revision'])
+                            self.reply(202,layout_edit.start(workspace,owner,document,body['revision'],body['notes'],body['scope']))
                         elif action == 'layout-edit':
                             from urs import layout_edit
                             if post:

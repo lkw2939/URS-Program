@@ -19,7 +19,7 @@
         "exit_code": 0,
         "tests": 7,
         "log": "foundation-1.txt",
-        "duration_seconds": 0.084
+        "duration_seconds": 0.066
       },
       {
         "command": [
@@ -36,7 +36,7 @@
         "exit_code": 0,
         "tests": 9,
         "log": "foundation-2.txt",
-        "duration_seconds": 0.832
+        "duration_seconds": 0.792
       },
       {
         "command": [
@@ -53,7 +53,7 @@
         "exit_code": 0,
         "tests": 1,
         "log": "foundation-3.txt",
-        "duration_seconds": 0.059
+        "duration_seconds": 0.214
       },
       {
         "command": [
@@ -70,7 +70,7 @@
         "exit_code": 0,
         "tests": 5,
         "log": "foundation-4.txt",
-        "duration_seconds": 0.139
+        "duration_seconds": 0.167
       }
     ]
   },
@@ -94,7 +94,7 @@
         "exit_code": 0,
         "tests": 16,
         "log": "employee-original-1.txt",
-        "duration_seconds": 4.014
+        "duration_seconds": 4.023
       },
       {
         "command": [
@@ -111,7 +111,7 @@
         "exit_code": 0,
         "tests": 6,
         "log": "employee-original-2.txt",
-        "duration_seconds": 3.295
+        "duration_seconds": 3.169
       },
       {
         "command": [
@@ -128,7 +128,7 @@
         "exit_code": 0,
         "tests": 12,
         "log": "employee-original-3.txt",
-        "duration_seconds": 10.239
+        "duration_seconds": 11.055
       },
       {
         "command": [
@@ -145,7 +145,7 @@
         "exit_code": 0,
         "tests": 16,
         "log": "employee-original-4.txt",
-        "duration_seconds": 47.821
+        "duration_seconds": 48.175
       }
     ]
   },
@@ -169,7 +169,7 @@
         "exit_code": 0,
         "tests": 2,
         "log": "pdf-source-1.txt",
-        "duration_seconds": 0.229
+        "duration_seconds": 0.22
       },
       {
         "command": [
@@ -186,7 +186,7 @@
         "exit_code": 0,
         "tests": 2,
         "log": "pdf-source-2.txt",
-        "duration_seconds": 0.212
+        "duration_seconds": 0.211
       }
     ]
   },
@@ -210,7 +210,7 @@
         "exit_code": 0,
         "tests": 11,
         "log": "technical-meaning-guards-1.txt",
-        "duration_seconds": 0.058
+        "duration_seconds": 0.065
       },
       {
         "command": [
@@ -227,7 +227,7 @@
         "exit_code": 0,
         "tests": 5,
         "log": "technical-meaning-guards-2.txt",
-        "duration_seconds": 0.199
+        "duration_seconds": 0.214
       },
       {
         "command": [
@@ -244,7 +244,7 @@
         "exit_code": 0,
         "tests": 8,
         "log": "technical-meaning-guards-3.txt",
-        "duration_seconds": 0.755
+        "duration_seconds": 0.903
       },
       {
         "command": [
@@ -261,7 +261,7 @@
         "exit_code": 0,
         "tests": 10,
         "log": "technical-meaning-guards-4.txt",
-        "duration_seconds": 5.966
+        "duration_seconds": 6.321
       },
       {
         "command": [
@@ -278,7 +278,7 @@
         "exit_code": 0,
         "tests": 9,
         "log": "technical-meaning-guards-5.txt",
-        "duration_seconds": 8.076
+        "duration_seconds": 8.131
       },
       {
         "command": [
@@ -295,7 +295,7 @@
         "exit_code": 0,
         "tests": 4,
         "log": "technical-meaning-guards-6.txt",
-        "duration_seconds": 0.188
+        "duration_seconds": 0.164
       },
       {
         "command": [
@@ -312,14 +312,14 @@
         "exit_code": 0,
         "tests": 20,
         "log": "technical-meaning-guards-7.txt",
-        "duration_seconds": 2.359
+        "duration_seconds": 2.113
       }
     ]
   },
   {
     "id": "document-pipeline",
     "status": "PASS",
-    "tests": 196,
+    "tests": 201,
     "commands": [
       {
         "command": [
@@ -336,7 +336,7 @@
         "exit_code": 0,
         "tests": 12,
         "log": "document-pipeline-1.txt",
-        "duration_seconds": 19.026
+        "duration_seconds": 18.894
       },
       {
         "command": [
@@ -353,7 +353,7 @@
         "exit_code": 0,
         "tests": 14,
         "log": "document-pipeline-2.txt",
-        "duration_seconds": 18.352
+        "duration_seconds": 18.553
       },
       {
         "command": [
@@ -370,7 +370,7 @@
         "exit_code": 0,
         "tests": 13,
         "log": "document-pipeline-3.txt",
-        "duration_seconds": 9.887
+        "duration_seconds": 10.451
       },
       {
         "command": [
@@ -387,7 +387,7 @@
         "exit_code": 0,
         "tests": 10,
         "log": "document-pipeline-4.txt",
-        "duration_seconds": 16.245
+        "duration_seconds": 17.713
       },
       {
         "command": [
@@ -404,7 +404,7 @@
         "exit_code": 0,
         "tests": 17,
         "log": "document-pipeline-5.txt",
-        "duration_seconds": 28.463
+        "duration_seconds": 29.956
       },
       {
         "command": [
@@ -421,7 +421,7 @@
         "exit_code": 0,
         "tests": 15,
         "log": "document-pipeline-6.txt",
-        "duration_seconds": 31.515
+        "duration_seconds": 33.379
       },
       {
         "command": [
@@ -438,7 +438,7 @@
         "exit_code": 0,
         "tests": 29,
         "log": "document-pipeline-7.txt",
-        "duration_seconds": 130.975
+        "duration_seconds": 130.612
       },
       {
         "command": [
@@ -455,7 +455,7 @@
         "exit_code": 0,
         "tests": 12,
         "log": "document-pipeline-8.txt",
-        "duration_seconds": 34.852
+        "duration_seconds": 32.001
       },
       {
         "command": [
@@ -472,7 +472,7 @@
         "exit_code": 0,
         "tests": 7,
         "log": "document-pipeline-9.txt",
-        "duration_seconds": 7.42
+        "duration_seconds": 6.204
       },
       {
         "command": [
@@ -489,7 +489,7 @@
         "exit_code": 0,
         "tests": 17,
         "log": "document-pipeline-10.txt",
-        "duration_seconds": 0.212
+        "duration_seconds": 0.194
       },
       {
         "command": [
@@ -506,7 +506,7 @@
         "exit_code": 0,
         "tests": 24,
         "log": "document-pipeline-11.txt",
-        "duration_seconds": 0.343
+        "duration_seconds": 0.277
       },
       {
         "command": [
@@ -523,7 +523,7 @@
         "exit_code": 0,
         "tests": 5,
         "log": "document-pipeline-12.txt",
-        "duration_seconds": 1.451
+        "duration_seconds": 0.959
       },
       {
         "command": [
@@ -540,7 +540,7 @@
         "exit_code": 0,
         "tests": 3,
         "log": "document-pipeline-13.txt",
-        "duration_seconds": 5.868
+        "duration_seconds": 5.475
       },
       {
         "command": [
@@ -557,7 +557,7 @@
         "exit_code": 0,
         "tests": 7,
         "log": "document-pipeline-14.txt",
-        "duration_seconds": 26.718
+        "duration_seconds": 25.001
       },
       {
         "command": [
@@ -572,9 +572,9 @@
           "-v"
         ],
         "exit_code": 0,
-        "tests": 11,
+        "tests": 16,
         "log": "document-pipeline-15.txt",
-        "duration_seconds": 37.632
+        "duration_seconds": 56.349
       }
     ]
   }

@@ -31,6 +31,21 @@ function mountFlow(){
  const panels=Array.from({length:5},(_,i)=>$('flow-panel-'+i));
  for(const id of ['html-access','html-result'])if($(id).parentNode!==panels[0])panels[0].append($(id));if($('layout-editor').parentNode!==panels[1])panels[1].append($('layout-editor'));
  const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[2];if(verifyBox.parentNode!==verifyPanel)verifyPanel.append(verifyBox);const analysisBox=$('view-analysis').parentElement;if(analysisBox.parentNode!==panels[3])panels[3].append(analysisBox);if($('approval-panel').parentNode!==panels[4])panels[4].append($('approval-panel'));
+ if(!$('review-css-repair')){
+  const box=element('section','','review-css-repair');box.id='review-css-repair';box.style.cssText='border-top:1px solid #dce6ed;margin-top:20px;padding-top:16px';
+  const toggle=element('button','문제 부분만 CSS 수정');toggle.type='button';toggle.id='review-css-open';
+  const form=element('div');form.id='review-css-form';form.hidden=true;form.style.cssText='max-width:620px;gap:12px;margin-top:16px';
+  const label=element('label','수정할 쪽·요소');label.htmlFor='review-css-target';const select=element('select');select.id='review-css-target';
+  const noteLabel=element('label','어떻게 고칠까요?');noteLabel.htmlFor='review-css-notes';const notes=element('textarea');notes.id='review-css-notes';notes.rows=3;notes.placeholder='예: 이 그림이 숨겨져 있습니다. 바로 보이게 해 주세요.';
+  const hint=element('p','선택 영역 안의 CSS만 고칩니다. 본문과 기존 CSS는 유지합니다. 유료 API 1회 · 현재 실행 한도 적용.');
+  const run=element('button','선택 부분 수정 · 유료 API','primary');run.id='review-css-run';run.type='button';
+  const state=element('p');state.id='review-css-state';state.setAttribute('role','status');const link=element('a','수정된 보고서 보기');link.id='review-css-result';link.target='_blank';link.rel='noopener';link.hidden=true;
+  form.append(label,select,noteLabel,notes,hint,run);box.append(toggle,form,state,link);verifyPanel.append(box);
+  let targetContext=null;
+  toggle.onclick=async()=>{form.hidden=!form.hidden;if(form.hidden)return;toggle.disabled=true;try{const docId=activeDoc.id;targetContext=await api(`/api/documents/${docId}/review-css-targets`);select.replaceChildren();for(const target of targetContext.targets){const option=element('option',target.label);option.value=target.id;select.append(option);}state.textContent=`저장 버전 ${targetContext.revision} · 수정할 요소를 선택하세요.`;}catch(error){state.textContent=error.message;form.hidden=true;}finally{toggle.disabled=false;}};
+  run.onclick=()=>busy(run,async()=>{try{if(!targetContext||targetContext.document!==activeDoc.id||!notes.value.trim())throw new Error('수정할 요소와 요청 내용을 입력하세요.');if(!confirm('선택한 영역 안에서만 CSS 수정합니다. 유료 API를 1회 호출하고 성공하면 새 버전으로 저장합니다. 진행할까요?'))return {cancelled:true};const docId=activeDoc.id;const base=`/api/documents/${docId}`;await api(base+'/review-css-edit',{revision:targetContext.revision,notes:notes.value,scope:{id:select.value,sha256:targetContext.sha256}});state.textContent='선택 부분 CSS 수정 중 · 기존 보고서는 유지됩니다.';while(true){await new Promise(r=>setTimeout(r,1000));const job=await api(base+'/layout-edit');if(job.state==='failed')throw new Error(job.reason);if(job.state==='finished'){link.href=base+`/report.html?revision=${job.result_revision}`;link.hidden=false;state.textContent=`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`;targetContext=null;form.hidden=true;if(activeDoc?.id===docId)await refreshReview();return {state:'completed',message:`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`};}}}catch(error){state.textContent='선택 부분 CSS 수정 실패 · '+error.message;throw error;}});
+ }
+ if($('review-css-repair').dataset.document!==activeDoc.id){$('review-css-repair').dataset.document=activeDoc.id;$('review-css-form').hidden=true;$('review-css-state').textContent='';$('review-css-result').hidden=true;}
  $('review-results').hidden=true;$('advanced-targets').hidden=true;$('approval-panel').hidden=false;
  if($('process-buttons').parentNode!==panels[index])panels[index].prepend($('process-buttons'));
  for(const group of [...$('process-buttons').children])if(group.dataset.operation)flowOperations.set(group.dataset.operation,group);

@@ -56,3 +56,44 @@ class LayoutEditTests(unittest.TestCase):
   self.provider.refine_report_html=lambda *args:args[4].replace('margin: 23px','margin: 25px')
   result=layout_edit.run(self.w,'a',self.d,1,'현재 보고서 배치 수정')
   self.assertEqual(result['revision'],3);self.assertEqual(self.w.report_html('a',self.d,revision=1),self.before);self.assertEqual(self.w.report_html('a',self.d,revision=2),failed);self.assertIn(b'margin: 25px',self.w.report_html('a',self.d,revision=3))
+
+ def test_scoped_css_saves_only_selected_rule_as_new_version(self):
+  from urs.scoped_css import context
+  ctx=context(self.w,'a',self.d);target=next(t for t in ctx['targets'] if 'h1:' in t['selector'])
+  def refine(*args):
+   self.assertEqual(args[5]['scoped_css_repair']['id'],target['id'])
+   return args[4].replace('</style>','\n'+target['selector']+' { margin-bottom: 20px; }</style>')
+  self.provider.refine_report_html=refine
+  result=layout_edit.run(self.w,'a',self.d,1,'제목 아래 간격',scope={'sha256':ctx['sha256'],'id':target['id']})
+  self.assertEqual(result['revision'],2);self.assertEqual(self.w.report_html('a',self.d,revision=1),self.before)
+  self.assertIn(target['selector'].encode(),self.w.report_html('a',self.d,revision=2))
+ def test_scoped_css_rejects_other_selector_existing_css_and_body(self):
+  from urs.scoped_css import context,validate
+  ctx=context(self.w,'a',self.d);target=ctx['targets'][0]
+  for response in [self.raw.replace('margin: 23px','margin: 25px'),self.raw.replace('</style>','body {margin:0}</style>'),self.raw.replace('120 mm','125 mm')]:
+   with self.assertRaises(Blocked):validate(self.raw,response,target)
+  self.provider.refine_report_html=lambda *a:a[4].replace('</style>','body { margin:0 }</style>')
+  with self.assertRaises(Blocked):layout_edit.run(self.w,'a',self.d,1,'이곳만',scope={'sha256':ctx['sha256'],'id':target['id']})
+  self.assertEqual(self.w.status('a',self.d)['revision'],1);self.assertEqual(self.w.report_html('a',self.d,revision=1),self.before)
+ def test_scoped_css_stale_hash_blocks_before_provider(self):
+  from urs.scoped_css import context
+  target=context(self.w,'a',self.d)['targets'][0]
+  with patch.object(self.provider,'refine_report_html',create=True) as request:
+   with self.assertRaises(Blocked):layout_edit.run(self.w,'a',self.d,1,'이곳만',scope={'sha256':'stale','id':target['id']})
+   request.assert_not_called()
+ def test_scoped_css_instruction_replaces_whole_document_design_instruction(self):
+  from urs.ai import OpenAI
+  from urs.scoped_css import INSTRUCTION
+  client=OpenAI(self.w.workflow,self.d)
+  with patch.object(client,'_pdf_request',return_value=self.raw) as request:client.refine_report_html(b'pdf','source.pdf','TRANSLATION-PROMPT','IMAGE-GUIDE',self.raw,{'css_only':True,'scoped_css_repair':{'selector':'section:nth-of-type(1)'}},[])
+  self.assertEqual(request.call_args.args[3][0]['text'],INSTRUCTION)
+
+ def test_scoped_css_allows_selected_figure_children_but_rejects_siblings(self):
+  from urs.scoped_css import context,resolve,validate
+  ctx=context(self.w,'a',self.d);figure=next(t for t in ctx['targets'] if 'figure:' in t['selector'] and 'img:' not in t['selector'])
+  target=resolve(self.before,{'sha256':ctx['sha256'],'id':figure['id']})
+  child=next(s for s in target['allowed_selectors'] if 'img:' in s)
+  addition=figure['selector']+' { display:block !important; }\n'+child+' { display:block !important; }'
+  self.assertTrue(validate(self.raw,self.raw.replace('</style>',addition+'</style>'),target))
+  sibling=next(t['selector'] for t in ctx['targets'] if 'h1:' in t['selector'])
+  with self.assertRaises(Blocked):validate(self.raw,self.raw.replace('</style>',sibling+' {display:block}</style>'),target)
