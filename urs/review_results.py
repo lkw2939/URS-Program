@@ -293,12 +293,12 @@ def render(workspace,owner,document,target,attempt):
     s+='<p id="verification-verdict">독립검증 적용 판정: '+esc(data['status'])+' · '+verdict+'. 원문 조건에 대한 고객 확인은 기술분석에서 다루며 이 판정을 막지 않습니다. 번역 오류·미확인 번역·프로그램 문제는 별도 해결이 필요합니다.</p>'
     s+=f'<nav class="screen-only"><a id="verified-report" href="{base}/report.html?revision={data["revision"]}" target="_blank" rel="noopener">검증에 사용한 직원용 보고서 보기 · 버전 {data["revision"]}</a><a href="/?document={document}&amp;step=3">URS 보고서 검토로 돌아가기</a></nav>'
     s+='<!-- review-record-details --></details>'
-    from urs.review_css import eligible as css_eligible
-    css_items=[i for i in data['issues'] if css_eligible(i)]
-    s+='<section class="screen-only result-css-repair" id="result-css-repair"><h2>검증에서 찾은 CSS 문제</h2><p>여러 항목을 함께 체크할 수 있습니다. 체크한 검증 기록만 보내므로 다시 설명할 필요가 없습니다.</p><div id="result-css-findings">'
+    from urs.review_css import action as review_action
+    css_items=data['issues']
+    s+='<section class="screen-only result-css-repair" id="result-css-repair"><h2>독립검증에서 찾은 항목</h2><p>문구·고객 확인·프로그램·CSS 항목을 모두 보여 줍니다. 확인할 항목을 여러 개 체크하세요.</p><div id="result-css-findings">'
     for item in css_items:
         pages='원문 '+'·'.join(map(str,item['pages']))+'쪽' if item['pages'] else '쪽수 기록 없음'
-        s+='<label class="css-finding"><input type="checkbox" data-css-finding value="'+esc(item['id'])+'"><span><strong>'+esc(pages+' · '+item['title'])+'</strong>'+('<span>'+esc(item['problem'])+'</span>' if item['problem'] else '')+'</span></label>'
+        s+='<label class="css-finding"><input type="checkbox" data-css-finding value="'+esc(item['id'])+'"><span><strong>'+esc(review_action(item)['label']+' · '+pages+' · '+item['title'])+'</strong>'+('<span>'+esc(item['problem'])+'</span>' if item['problem'] else '')+'</span></label>'
     s+='</div>'+('<button type="button" id="result-css-all">모두 선택</button>' if len(css_items)>1 else '')+'<a id="open-scoped-css" class="button" target="_blank" rel="noopener" href="/?document='+esc(document)+'&amp;step=3&amp;repair=css">CSS 수정하기 (새 탭)</a><p id="scoped-css-context" class="muted"></p></section>'
 
     s+='<section class="result-step-nav screen-only"><button type="button" id="next-stage" disabled>다음 단계 →</button><a id="return-workflow" href="/?document='+esc(document)+'&amp;step=3">작업 화면</a><p id="next-stage-reason" role="status"></p></section>'
@@ -311,7 +311,7 @@ def render(workspace,owner,document,target,attempt):
         if item['kind']=='layout' or item['customer_confirmation']:continue
         n=item['id'];kind='처리 완료' if item.get('applied') else {'error':'번역 오류','review':'번역 확인 필요','program':'프로그램 문제'}[item['kind']];can=editable and not item.get('applied') and (item['can_propose'] or item.get('can_manual'))
         page_label=' · '.join(str(p)+'쪽' for p in item['pages']) or '쪽 미확인'
-        s+=f'<article class="finding {item["kind"]}" data-issue="{n}"><div class="finding-top"><span>{kind} · 원문 {page_label}</span></div><h3>{esc(item["title"])}</h3>'
+        s+=f'<article class="finding {item["kind"]}" id="issue-{n}" data-issue="{n}"><div class="finding-top"><span>{kind} · 원문 {page_label}</span></div><h3>{esc(item["title"])}</h3>'
         explanation=''
         if item['problem'] and not (item['kind']=='review' and item['question'].endswith(item['problem'].rstrip('. '))):explanation+='<p>'+esc(item['problem'])+'</p>'
         if item['why']:explanation+='<p class="impact"><strong>실무 영향</strong> · '+esc(item['why'])+'</p>'

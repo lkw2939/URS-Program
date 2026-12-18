@@ -1,5 +1,6 @@
 test_actual_image_bytes_are_validated_without_resizing (test_layout_edit.CSSReferenceTests.test_actual_image_bytes_are_validated_without_resizing) ... ok
 test_invalid_capture_count_format_mime_and_corruption_are_rejected (test_layout_edit.CSSReferenceTests.test_invalid_capture_count_format_mime_and_corruption_are_rejected) ... ok
+test_all_record_list_still_blocks_non_css_findings_from_css_provider (test_layout_edit.LayoutEditTests.test_all_record_list_still_blocks_non_css_findings_from_css_provider) ... ok
 test_browser_failure_blocks_before_paid_call (test_layout_edit.LayoutEditTests.test_browser_failure_blocks_before_paid_call) ... ok
 test_capture_css_requires_reference_before_any_paid_call (test_layout_edit.LayoutEditTests.test_capture_css_requires_reference_before_any_paid_call) ... ok
 test_capture_css_saves_reference_privately_without_inserting_report_image (test_layout_edit.LayoutEditTests.test_capture_css_saves_reference_privately_without_inserting_report_image) ... ok
@@ -12,9 +13,11 @@ test_css_only_rejects_structure_or_attribute_changes (test_layout_edit.LayoutEdi
 test_css_request_does_not_send_translation_prompt_or_generation_contract (test_layout_edit.LayoutEditTests.test_css_request_does_not_send_translation_prompt_or_generation_contract) ... ok
 test_design_size_warnings_do_not_block_but_clipping_still_does (test_layout_edit.LayoutEditTests.test_design_size_warnings_do_not_block_but_clipping_still_does) ... ok
 test_displayed_report_remains_css_target_after_newer_failed_layout (test_layout_edit.LayoutEditTests.test_displayed_report_remains_css_target_after_newer_failed_layout) ... ok
+test_genuinely_empty_review_has_zero_records_without_fabricated_entries (test_layout_edit.LayoutEditTests.test_genuinely_empty_review_has_zero_records_without_fabricated_entries) ... ok
 test_latest_unverified_report_is_editable_without_regeneration (test_layout_edit.LayoutEditTests.test_latest_unverified_report_is_editable_without_regeneration) ... ok
 test_layout_edit_saves_new_report_without_generation_or_overwriting (test_layout_edit.LayoutEditTests.test_layout_edit_saves_new_report_without_generation_or_overwriting) ... ok
 test_new_review_invalidates_checked_old_records_before_any_css_api (test_layout_edit.LayoutEditTests.test_new_review_invalidates_checked_old_records_before_any_css_api) ... ok
+test_non_css_review_records_remain_visible_with_checkable_actions (test_layout_edit.LayoutEditTests.test_non_css_review_records_remain_visible_with_checkable_actions) ... ok
 test_page_number_uses_caption_size_without_false_body_warning (test_layout_edit.LayoutEditTests.test_page_number_uses_caption_size_without_false_body_warning) ... ok
 test_scoped_css_allows_selected_figure_children_but_rejects_siblings (test_layout_edit.LayoutEditTests.test_scoped_css_allows_selected_figure_children_but_rejects_siblings) ... ok
 test_scoped_css_instruction_replaces_whole_document_design_instruction (test_layout_edit.LayoutEditTests.test_scoped_css_instruction_replaces_whole_document_design_instruction) ... ok
@@ -26,6 +29,6 @@ test_unknown_image_css_scope_uses_actual_image_regions_not_body_translation (tes
 test_unknown_page_requires_selection_without_inventing_source_reference (test_layout_edit.LayoutEditTests.test_unknown_page_requires_selection_without_inventing_source_reference) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 86.434s
+Ran 29 tests in 101.982s
 
 OK

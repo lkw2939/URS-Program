@@ -23,10 +23,22 @@
  const encoded=document.getElementById('review-data');if(!encoded)return;
  window.URSReviewNotificationSender=crypto.randomUUID();
  let data=JSON.parse(encoded.textContent);const base='/api/documents/'+data.document;const $=id=>document.getElementById(id);
+ const selectionParams=new URL(location.href).searchParams;const requestedIds=selectionParams.get('selected_issues')?.split(',')||[];const selectedSource=selectionParams.get('selected_source_sha');
+ function showSelectedRecords(){
+  if(!requestedIds.length)return;
+  let panel=$('selected-review-summary');if(!panel){panel=el('section');panel.id='selected-review-summary';panel.className='notice';$('findings').prepend(panel);}
+  if(selectedSource!==data.review_payload_sha256||requestedIds.some(id=>!data.issues.some(i=>i.id===id))){panel.textContent='선택한 검증 기록과 현재 결과가 다릅니다. 전체 기록을 확인하세요.';return;}
+  if(panel.dataset.rendered===data.review_payload_sha256)return;panel.dataset.rendered=data.review_payload_sha256;panel.replaceChildren(el('h3','선택한 항목 '+requestedIds.length+'개'));
+  for(const id of requestedIds){const issue=data.issues.find(i=>i.id===id),article=document.querySelector('.finding[data-issue="'+id+'"]');
+   if(article){article.classList.add('selected-review-item');const link=el('a',issue.title+' · 내용 확인·수정');link.href='#issue-'+id;const line=el('p');line.append(link);panel.append(line);}
+   else{const box=el('section');box.className='selected-review-reference';box.append(el('h4',(issue.pages.length?'원문 '+issue.pages.join('·')+'쪽 · ':'')+issue.title));for(const key of ['problem','question','why','how'])if(issue[key])box.append(el('p',issue[key]));if(issue.source_en){const source=el('details');source.append(el('summary','영어 원문 근거'),el('p',issue.source_en));box.append(source);}if(issue.customer_confirmation)box.append(el('p','고객 확인 사항입니다. 기술분석에서 이어서 다루며 CSS로 조건을 바꾸지 않습니다.'));panel.append(box);}
+  }
+ }
  const message=text=>{$('correction-status').textContent=text;};
  function itemChange(n){return {issue_id:n.dataset.issue,before:n.querySelector('[data-before]').value,after:n.querySelector('[data-after]').value,delete:n.querySelector('[data-delete]').checked,page:Number(n.querySelector('[data-page]')?.value)||undefined,occurrence:n.querySelector('[data-occurrence]')?.value?Number(n.querySelector('[data-occurrence]').value):undefined};}
 
  function update(){
+  showSelectedRecords();
   if(data.editable_revision===undefined)message('실행 중인 서버는 이전 수정 기능입니다. GitHub 업데이트 후 서버를 재시작해야 항목별 수정과 다음 단계 버튼이 적용됩니다.');
   const current=data.execution_report;const verify=current?.reviews.verify,analyze=current?.reviews.analyze;
   if($('report-version-context'))$('report-version-context').textContent='보고서 버전 '+data.revision+(current&&current.revision!==data.revision?' · 현재 버전 '+current.revision:'');
@@ -64,8 +76,8 @@
    const allowed=!!data.flow?.steps[2]?.can_enter&&(!checks.length||data.can_edit);for(const check of checks){check.disabled=!allowed;check.onchange=update;}
    if($('result-css-all')){$('result-css-all').disabled=!allowed;$('result-css-all').textContent=selected.length===checks.length?'선택 해제':'모두 선택';$('result-css-all').onclick=()=>{const choose=selected.length!==checks.length;for(const check of checks)check.checked=choose;update();};}
    if(allowed&&(!checks.length||selected.length)){const url=new URL('/?document='+encodeURIComponent(data.document)+'&step=3&repair=css',location.origin);if(checks.length){url.searchParams.set('css_issues',selected.join(','));url.searchParams.set('css_review_target',data.target);url.searchParams.set('css_review_attempt',String(data.attempt));url.searchParams.set('css_review_sha',data.review_payload_sha256);}cssLink.href=url.pathname+url.search;cssLink.removeAttribute('aria-disabled');}else{cssLink.removeAttribute('href');cssLink.setAttribute('aria-disabled','true');}
-   cssLink.textContent=checks.length?`선택한 문제 ${selected.length}개 CSS 수정 (새 탭)`:'CSS 수정하기 (새 탭)';
-   $('scoped-css-context').textContent=allowed?(checks.length?'선택한 검증 기록만 다음 탭에 전달합니다. ':'')+'수정 대상: 현재 직원용 보고서 버전 '+(current?.revision||data.revision)+' · 새 탭 열기는 무료, 수정 실행은 유료 API 1회입니다.':!data.can_edit&&checks.length?'이전 검증 기록입니다. 현재 보고서의 독립검증 결과에서 선택하세요.':'현재 보고서의 CSS 확인을 먼저 마쳐야 합니다. 아래 이동 버튼으로 CSS 화면을 새 탭에서 여세요.';
+   cssLink.textContent=checks.length?`선택한 항목 ${selected.length}개 처리 (새 탭)`:'검증 항목 보기 (새 탭)';
+   $('scoped-css-context').textContent=allowed?(checks.length?'선택한 항목을 다음 탭에서 확인하고 처리 방법을 고릅니다. ':'')+'수정 대상: 현재 직원용 보고서 버전 '+(current?.revision||data.revision)+' · 새 탭 열기는 무료, 수정 실행은 유료 API 1회입니다.':!data.can_edit&&checks.length?'이전 검증 기록입니다. 현재 보고서의 독립검증 결과에서 선택하세요.':'현재 보고서의 CSS 확인을 먼저 마쳐야 합니다. 아래 이동 버튼으로 CSS 화면을 새 탭에서 여세요.';
   }
 
   const steps=data.flow?.steps||[];let next=steps[1]?.passed?3:1;const titles={1:'CSS로 이동 · 무료 배치 확인 (새 탭) →',3:'기술분석으로 이동 →'};

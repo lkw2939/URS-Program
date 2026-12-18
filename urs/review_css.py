@@ -11,6 +11,13 @@ def eligible(item):
  return item['kind']=='program' and bool(re.search(r'css|layout|image_visibility|render|배치|여백|겹|잘림|숨김|글자|폰트|표시 크기|display\s*:',text,re.I))
 
 
+def action(item):
+ if eligible(item):return {'kind':'css','label':'CSS 수정'}
+ if item.get('customer_confirmation'):return {'kind':'customer','label':'고객 질문 확인'}
+ if item['kind'] in ('error','review') or item.get('text_integrity'):return {'kind':'text','label':'문구 확인·수정'}
+ return {'kind':'program','label':'프로그램 점검'}
+
+
 def review(workspace,owner,document,revision):
  from urs.review_state import assessment
  from urs.review_results import load
@@ -23,7 +30,7 @@ def review(workspace,owner,document,revision):
   row=db.execute("SELECT payload FROM target_reviews WHERE id=? AND target=? AND stage='verify' AND state='finished'",(source['attempt'],source['target'])).fetchone()
  if not row or not row['payload']:return None
  payload=row['payload'];body=json.loads(payload)
- return {'target':source['target'],'attempt':source['attempt'],'revision':source['revision'],'payload_sha256':sha(payload),'issues':[{**i,'record':body['issues'][int(i['id'])]} for i in data['issues'] if eligible(i)]}
+ return {'target':source['target'],'attempt':source['attempt'],'revision':source['revision'],'payload_sha256':sha(payload),'issues':[{**i,'css_eligible':eligible(i),'action':action(i),'record':body['issues'][int(i['id'])]} for i in data['issues']]}
 
 
 def scopes(html,item,page_override=None):
@@ -56,6 +63,8 @@ def context(workspace,owner,document,revision,html):
  if not current:return None
  out={k:v for k,v in current.items() if k!='issues'};out['issues']=[]
  for item in current['issues']:
+  if not item['css_eligible']:
+   out['issues'].append({k:v for k,v in item.items() if k!='record'}|{'scope':None});continue
   try:mapped=scopes(html,item)
   except Blocked as error:mapped={'ready':False,'reason':str(error),'pages':[]}
   out['issues'].append({k:v for k,v in item.items() if k!='record'}|{'scope':{k:mapped.get(k) for k in ('ready','pages','reason','mode')}})
@@ -68,7 +77,7 @@ def resolve(workspace,owner,document,revision,html,selection):
  if not current or any(selection.get(k)!=current[k] for k in ('target','attempt','payload_sha256')):raise Blocked('검증 결과가 변경됐습니다. 현재 결과를 다시 열어 항목을 선택하세요.')
  ids=selection.get('issue_ids');overrides=selection.get('page_overrides',{})
  if not isinstance(ids,list) or not ids or len(ids)!=len(set(map(str,ids))) or not all(isinstance(i,str) for i in ids) or not isinstance(overrides,dict) or set(overrides)-set(ids):raise Blocked('수정할 검증 항목을 체크하세요.')
- entries={i['id']:i for i in current['issues']}
+ entries={i['id']:i for i in current['issues'] if i['css_eligible']}
  if any(i not in entries for i in ids):raise Blocked('CSS로 수정할 수 없는 항목이거나 검증 결과에 없는 항목입니다.')
  roots=[];allowed=set();selected=[]
  for ident in ids:

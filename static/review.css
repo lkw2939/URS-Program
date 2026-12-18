@@ -27,3 +27,5 @@ textarea[data-before]{min-height:90px}textarea[data-after]{min-height:120px}text
 .result-css-repair .button{display:inline-block;padding:12px 18px;min-height:46px;box-sizing:border-box;border:1px solid #176f73;border-radius:6px;background:#176f73;color:#fff;font-weight:650;text-decoration:none;line-height:1.5}
 
 .css-finding{display:flex;align-items:flex-start;gap:12px;padding:16px 0;border-bottom:1px solid #dce6ed;margin:0 0 12px}.css-finding input{flex:none;width:18px;height:18px;margin-top:6px}.css-finding span span{display:block;line-height:1.8;margin-top:10px;font-weight:400}.result-css-repair .button[aria-disabled="true"]{pointer-events:none}
+
+.selected-review-item{border-color:#16788a;box-shadow:0 0 0 2px #16788a18}.selected-review-reference{padding:16px 0;border-top:1px solid #d6e3e8}.selected-review-reference p{line-height:1.9;margin:12px 0}#selected-review-summary h3{margin:0 0 12px}

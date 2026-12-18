@@ -116,7 +116,7 @@ class LayoutEditTests(unittest.TestCase):
   review=ctx['review'];return {'sha256':ctx['sha256'],'review_selection':{k:review[k] for k in ('target','attempt','payload_sha256')}|{'issue_ids':ids}}
  def test_checked_review_findings_use_original_records_without_manual_writing(self):
   from urs.scoped_css import resolve
-  ctx=self._saved_css_review();self.assertEqual([i['id'] for i in ctx['review']['issues']],['0','1'])
+  ctx=self._saved_css_review();self.assertEqual({i['id'] for i in ctx['review']['issues']},{'0','1','2','3','4'});self.assertEqual([i['id'] for i in ctx['review']['issues'] if i['css_eligible']],['0','1'])
   scope=self._selection(ctx,['0','1']);target=resolve(self.before,scope,self.w,'a',self.d,1)
   self.assertEqual([i['record'] for i in target['review_selection']['findings']],self.css_records[:2])
   calls=[]
@@ -176,6 +176,17 @@ class LayoutEditTests(unittest.TestCase):
   buffer=io.BytesIO();Image.new('RGB',(16,16),'green').save(buffer,format='PNG');url='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode();reference=validate([{'name':'capture.png','data_url':url}])[0];client=OpenAI(self.w.workflow,self.d)
   with patch.object(client,'_pdf_request',return_value=self.raw) as call:client.refine_report_html(b'pdf','source.pdf','PROMPT','GUIDE',self.raw,{'css_only':True,'scoped_css_repair':{'selector':'x'}},[reference])
   parts=call.call_args.args[3];self.assertEqual(parts[-1],{'type':'input_image','image_url':url,'detail':'auto'});self.assertIn('직원이 첨부한',parts[-2]['text']);self.assertIn('삽입하지 마세요',parts[-2]['text'])
+
+ def test_non_css_review_records_remain_visible_with_checkable_actions(self):
+  records=[{'page':1,'issue_type':'translation','severity':'error','before':'120 mm','after':'125 mm','reason':'수치를 확인해야 합니다.'},{'page':1,'issue_type':'customer','title_ko':'시험 조건 고객 확인','question_ko':'시험 조건은 무엇인가요?'}]
+  ctx=self._saved_css_review(records);self.assertEqual(len(ctx['review']['issues']),2);self.assertEqual({i['action']['kind'] for i in ctx['review']['issues']},{'text','customer'});self.assertTrue(all(not i['css_eligible'] and i['scope'] is None for i in ctx['review']['issues']))
+ def test_all_record_list_still_blocks_non_css_findings_from_css_provider(self):
+  from urs.scoped_css import resolve
+  ctx=self._saved_css_review();self.assertEqual(len(ctx['review']['issues']),5)
+  for ident in ('2','3','4'):
+   with self.assertRaises(Blocked):resolve(self.before,self._selection(ctx,[ident]),self.w,'a',self.d,1)
+ def test_genuinely_empty_review_has_zero_records_without_fabricated_entries(self):
+  ctx=self._saved_css_review([]);self.assertIsNotNone(ctx['review']);self.assertEqual(ctx['review']['issues'],[])
 
 class CSSReferenceTests(unittest.TestCase):
  def reference(self,mime='image/png',image_format='PNG'):
