@@ -57,7 +57,7 @@ def main():
     assert calls==['technical_analysis'] and page.locator('#flow-next').is_enabled()
     with context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
     result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
-    for text in [QUESTION,IMPACT,ANSWER,EFFECT,'인수 시험 시간의 기준은 무엇인가요?','SKU-5']:assert text in result.locator('main').inner_text(),text
+    for text in [QUESTION,IMPACT,ANSWER,EFFECT,'SKU-5']:assert text in result.locator('main').inner_text(),text
     assert result.locator('.technical-summary').count()==0
     assert '검토 배경과 주요 사양' not in result.locator('.technical-narrative').inner_text()
     assert result.locator('.technical-number').first.inner_text()=='1.'
@@ -68,17 +68,21 @@ def main():
     assert result.locator('[data-analysis-next]').count()==2 and result.locator('#analysis-next-bottom').is_enabled()
     assert result.locator('.narrative-report .technical-source').first.is_visible()
     # The customer draft uses existing questions, with no new provider calls or stored-result edits.
+    analysis_result=result
+    with context.expect_page() as opened:analysis_result.locator('#customer-question-document').click()
+    result=opened.value;result.wait_for_load_state()
     context.grant_permissions(['clipboard-read','clipboard-write'],origin=base)
     choices=result.locator('[data-email-question]');assert choices.count()==2
+    choices=result.locator('[data-email-question]')
     assert result.locator('#email-copy').is_disabled()
-    choices.nth(0).check();assert QUESTION in result.locator('#email-body').input_value()
+    choices.nth(1).check();assert QUESTION in result.locator('#email-body').input_value()
     assert '인수 시험 시간의 기준은 무엇인가요?' not in result.locator('#email-body').input_value()
     result.locator('#email-copy').click();result.wait_for_function("()=>document.querySelector('#email-feedback').textContent.includes('복사했습니다')")
     clip=result.evaluate('navigator.clipboard.readText()');assert QUESTION in clip and '안녕하세요. 우도산기입니다.' in clip and not clip.startswith('제목:')
     result.locator('#email-subject-copy').click();result.wait_for_function("()=>document.querySelector('#email-feedback').textContent.includes('제목을 복사했습니다')")
     assert result.evaluate('navigator.clipboard.readText()')==result.locator('#email-subject').input_value()
     result.locator('#email-body').fill(result.locator('#email-body').input_value()+'\n담당자 확인 요청을 추가했습니다.')
-    choices.nth(1).check();assert '담당자 확인 요청' in result.locator('#email-body').input_value() and result.locator('#email-copy').is_disabled()
+    choices.nth(0).check();assert '담당자 확인 요청' in result.locator('#email-body').input_value() and result.locator('#email-copy').is_disabled()
     result.locator('#email-rebuild').click();assert '인수 시험 시간의 기준은 무엇인가요?' in result.locator('#email-body').input_value()
     assert result.locator('#email-selection-count').inner_text()=='2개 선택'
     result.locator('#email-body').fill(result.locator('#email-body').input_value()+'\n회신 가능 일정도 부탁드립니다.')
@@ -93,6 +97,7 @@ def main():
     result.locator('#email-copy').click();result.wait_for_function("()=>document.querySelector('#email-feedback').textContent.includes('Ctrl+C')")
     assert result.locator('#email-body').evaluate('(e)=>e.selectionEnd-e.selectionStart')>0
     result.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:window.savedClipboard})")
+    result.close();result=analysis_result
     result.evaluate('window.scrollTo(0,0)')
     result.screenshot(path=str(ROOT/'docs/evidence/technical-readable-detailed.png'),full_page=True)
     result.locator('.technical-narrative').screenshot(path=str(ROOT/'docs/evidence/technical-readable-report.png'))
@@ -143,7 +148,7 @@ def main():
     varied_attempt=targets.overview(w,'fixture',doc,target)['reviews']['analyze']['attempt']
     result.goto(base+f'/api/documents/{doc}/target-result.html?target={target}&stage=analyze&attempt={varied_attempt}');result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
     visible=result.locator('.technical-narrative').inner_text()
-    for text in ('제품 높이 12 mm','선정 기준을 확정하기'):assert text in visible,text
+    for text in ('제품 높이 12 mm',):assert text in visible,text
     for raw in ('finding_ko','question_id','C06','추가 근거 기록','쪽 PDF'):assert raw not in visible,raw
     assert result.locator('.technical-narrative details').count()==0
     assert '공급 범위를 확정해야' not in visible and '현장 조건과 범위' not in visible

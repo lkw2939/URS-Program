@@ -47,7 +47,9 @@ def main():
     page.get_by_role('button',name='기술 분석 실행',exact=True).click();page.wait_for_function("() => !document.querySelector('#view-analysis').disabled")
     page.bring_to_front()
     with page.context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
-    analysis=opened.value;analysis.wait_for_load_state();assert '시험 시간을 확정해 주세요.' in analysis.locator('body').inner_text();assert '검수 기준을 확정하기 위해 필요합니다' in analysis.locator('body').inner_text();assert '주요 사양' not in analysis.locator('.technical-narrative').inner_text();assert '기술 쟁점' in analysis.locator('body').inner_text();assert analysis.locator('pre').count()==0;assert analysis.locator('body').evaluate('(e)=>getComputedStyle(e).maxWidth')=='1000px'
+    analysis=opened.value;analysis.wait_for_load_state();assert '시험 시간을 확정해 주세요.' not in analysis.locator('.technical-narrative').inner_text();assert '주요 사양' not in analysis.locator('.technical-narrative').inner_text();assert '기술 쟁점' in analysis.locator('body').inner_text();assert analysis.locator('pre').count()==0;assert analysis.locator('body').evaluate('(e)=>getComputedStyle(e).maxWidth')=='1000px'
+    with page.context.expect_page() as opened:analysis.locator('#customer-question-document').click()
+    questions=opened.value;questions.wait_for_load_state();assert '시험 시간을 확정해 주세요.' in questions.locator('body').inner_text();assert '검수 기준을 확정하기 위해 필요합니다' in questions.locator('body').inner_text()
     analysis.screenshot(path=str(ROOT/'docs/evidence/review-analysis.png'),full_page=True)
     page.locator('#flow-panel-3').screenshot(path=str(ROOT/'docs/evidence/review-result-buttons.png'))
     assert len(calls)==2;assert w.processing.get(doc,'report.raw.html')==raw and w.processing.get(doc,'report.html')==final

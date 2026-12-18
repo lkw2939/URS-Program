@@ -30,7 +30,7 @@ def review(workspace,owner,document,revision):
   row=db.execute("SELECT payload FROM target_reviews WHERE id=? AND target=? AND stage='verify' AND state='finished'",(source['attempt'],source['target'])).fetchone()
  if not row or not row['payload']:return None
  payload=row['payload'];body=json.loads(payload)
- return {'target':source['target'],'attempt':source['attempt'],'revision':source['revision'],'payload_sha256':sha(payload),'issues':[{**i,'css_eligible':eligible(i),'action':action(i),'record':body['issues'][int(i['id'])]} for i in data['issues']]}
+ return {'target':source['target'],'attempt':source['attempt'],'revision':source['revision'],'payload_sha256':sha(payload),'issues':[{**i,'css_eligible':eligible(i),'action':action(i),'record':body['issues'][int(i['id'])]} for i in data['issues'] if not i.get('customer_confirmation')]}
 
 
 def scopes(html,item,page_override=None):

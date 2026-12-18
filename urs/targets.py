@@ -181,20 +181,18 @@ def result_html(workspace,owner,document,target,stage,attempt):
     meta='<p>대상: '+escape(target_row['name'])+' · 부모 리비전 '+str(target_row['parent_revision'])+'</p><p>'+input_note+'</p><p>입력 HTML SHA-256: '+escape(ev.get('input_html_sha256','미기록'))+'</p><p>판정: '+escape(verdict)+'</p>'
     if stage=='analyze':
         transferred=ev.get('customer_handoff',{}).get('findings',[])
-        if 'customer_handoff' not in ev:
-            transferred=customer_context(workspace,target)
-            if transferred:meta+='<p>이 과거 호출에 고객 확인 자료가 전송됐다는 기록은 없습니다.</p>'
+        if 'customer_handoff' not in ev:meta+='<p>이 과거 호출의 고객 확인 전송 기록은 없습니다. 현재 질문을 과거 요청에 섞지 않습니다.</p>'
         from urs.review_policy import analysis_body
         body=analysis_body(body,transferred)
     if latest['id']!=attempt:s+='<p class="note">이전 실행 결과</p>'
     meta+='<p>보고서 본문은 수정하지 않았습니다. 수정 전후는 제안이며 실제 적용되지 않았습니다.</p>'
     extra_css=''
     if stage=='analyze':
-        from urs.technical_analysis import contents,navigation,CSS
-        from urs.analysis_email import composer,CSS as EMAIL_CSS
+        from urs.technical_analysis import contents,navigation,CSS,technical_view
+        from urs.analysis_email import CSS as EMAIL_CSS
         s+=navigation(document,target_row['parent_revision'],target,attempt)
-        s+=contents(body,original['pages'],document)
-        s+=composer(body,original['name'],original['pages'])
+        s+=contents(technical_view(body),original['pages'],document)
+        s+='<section id="customer-email" class="customer-email"><h2>고객 질문·이메일</h2><a id="customer-question-document" target="_blank" rel="noopener" href="/api/documents/'+document+'/customer-questions.html">고객 질문 문서 열기 · 질문 선택·이메일 복사</a></section>'
         s+='<details class="technical"><summary>상세 정보</summary>'+meta+'</details>'
         s+=navigation(document,target_row['parent_revision'],target,attempt,bottom=True)
         extra_css=CSS+EMAIL_CSS

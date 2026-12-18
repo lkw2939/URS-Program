@@ -29,7 +29,7 @@
   let panel=$('selected-review-summary');if(!panel){panel=el('section');panel.id='selected-review-summary';panel.className='notice';$('findings').prepend(panel);}
   if(selectedSource!==data.review_payload_sha256||requestedIds.some(id=>!data.issues.some(i=>i.id===id))){panel.textContent='선택한 검증 기록과 현재 결과가 다릅니다. 전체 기록을 확인하세요.';return;}
   if(panel.dataset.rendered===data.review_payload_sha256)return;panel.dataset.rendered=data.review_payload_sha256;panel.replaceChildren(el('h3','선택한 항목 '+requestedIds.length+'개'));
-  for(const id of requestedIds){const issue=data.issues.find(i=>i.id===id),article=document.querySelector('.finding[data-issue="'+id+'"]');
+  for(const id of requestedIds){const issue=data.issues.find(i=>i.id===id);if(issue.customer_confirmation){const link=el('a','이 항목은 고객 질문 문서에서 확인하세요.');link.href=base+'/customer-questions.html';link.target='_blank';link.rel='noopener';panel.append(link);continue;}const article=document.querySelector('.finding[data-issue="'+id+'"]');
    if(article){article.classList.add('selected-review-item');const link=el('a',issue.title+' · 내용 확인·수정');link.href='#issue-'+id;const line=el('p');line.append(link);panel.append(line);}
    else{const box=el('section');box.className='selected-review-reference';box.append(el('h4',(issue.pages.length?'원문 '+issue.pages.join('·')+'쪽 · ':'')+issue.title));for(const key of ['problem','question','why','how'])if(issue[key])box.append(el('p',issue[key]));if(issue.source_en){const source=el('details');source.append(el('summary','영어 원문 근거'),el('p',issue.source_en));box.append(source);}if(issue.customer_confirmation)box.append(el('p','고객 확인 사항입니다. 기술분석에서 이어서 다루며 CSS로 조건을 바꾸지 않습니다.'));panel.append(box);}
   }

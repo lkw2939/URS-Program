@@ -1,0 +1,14 @@
+test_exact_quote_spans_and_unique_numbers_preserve_original (test_customer_questions.CustomerQuestionTests.test_exact_quote_spans_and_unique_numbers_preserve_original) ... ok
+test_failed_new_attempt_does_not_resurrect_old_questions (test_customer_questions.CustomerQuestionTests.test_failed_new_attempt_does_not_resurrect_old_questions) ... ok
+test_latest_empty_review_supersedes_previous_questions (test_customer_questions.CustomerQuestionTests.test_latest_empty_review_supersedes_previous_questions) ... ok
+test_legacy_customer_removed_but_program_and_translation_remain (test_customer_questions.CustomerQuestionTests.test_legacy_customer_removed_but_program_and_translation_remain) ... ok
+test_missing_or_ambiguous_location_not_guessed (test_customer_questions.CustomerQuestionTests.test_missing_or_ambiguous_location_not_guessed) ... ok
+test_new_descendant_review_replaces_ancestor_questions (test_customer_questions.CustomerQuestionTests.test_new_descendant_review_replaces_ancestor_questions) ... ok
+test_new_review_excludes_old_analysis_questions (test_customer_questions.CustomerQuestionTests.test_new_review_excludes_old_analysis_questions) ... ok
+test_owner_access_and_fingerprint_are_bound (test_customer_questions.CustomerQuestionTests.test_owner_access_and_fingerprint_are_bound) ... ok
+test_separate_schema_does_not_block_or_make_negative_counts (test_customer_questions.CustomerQuestionTests.test_separate_schema_does_not_block_or_make_negative_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 34.518s
+
+OK

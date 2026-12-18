@@ -342,6 +342,15 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.review_state import check_layout
                             enter(workspace,owner,document,1,body['revision'])
                             self.reply(200,check_layout(workspace,owner,document,body['revision'],body['expected_sha256']))
+                        elif not post and action in ('customer-questions.html','customer-report.html'):
+                            from urllib.parse import parse_qs
+                            query=parse_qs(urlparse(self.path).query)
+                            from urs.customer_questions import collect,render
+                            from urs.question_marks import build
+                            info=collect(workspace,owner,document)
+                            if query.get('revision',[''])[0] and query['revision'][0]!=str(info['revision']) or query.get('source',[''])[0] and query['source'][0]!=info['question_fingerprint']:raise Blocked('보고서 또는 최신 고객 질문이 변경됐습니다. 고객 질문 문서를 새로고침하세요.')
+                            marked,manifest=build(info)
+                            self.reply(200,marked if action=='customer-report.html' else render(info,manifest['locations']),'text/html; charset=utf-8',attachment=action if query.get('download',[''])[0]=='1' else None,report=action=='customer-report.html',review=action=='customer-questions.html')
                         elif not post and action == 'review-css-targets':
                             from urs.scoped_css import context
                             self.reply(200,context(workspace,owner,document))

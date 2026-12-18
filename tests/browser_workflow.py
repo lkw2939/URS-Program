@@ -104,7 +104,9 @@ def main():
     result.locator('#next-stage').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='4'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert result.locator('.flow-panel').count()==1;result.close()
     page.bring_to_front();page.wait_for_function("()=>!document.querySelector('#flow-next').disabled");screen(2);assert page.locator('#flow-next').is_enabled();next_step(3);run_review('기술 분석 실행');assert calls==['css','verify','analyze']
     with page.context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
-    technical=opened.value;technical.wait_for_load_state();assert '시험 시간의 적용 기준은 무엇인가요?' in technical.locator('body').inner_text();technical.close()
+    technical=opened.value;technical.wait_for_load_state();assert '시험 시간의 적용 기준은 무엇인가요?' not in technical.locator('.technical-narrative').inner_text()
+    with context.expect_page() as opened:technical.locator('#customer-question-document').click()
+    questions=opened.value;questions.wait_for_load_state();assert '시험 시간의 적용 기준은 무엇인가요?' in questions.locator('body').inner_text();questions.close();technical.close()
     next_step(4);page.locator('#approval-note').fill('직원 검토 메모 임시 저장');page.locator('#flow-back').click();screen(3);next_step(4);assert page.locator('#approval-note').input_value()=='직원 검토 메모 임시 저장'
     for index in (3,2,1,0):page.locator('#flow-back').click();screen(index)
     assert calls==['css','verify','analyze'];assert w.report_html('fixture',doc,revision=1)==original

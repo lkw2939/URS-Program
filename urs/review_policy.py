@@ -7,6 +7,15 @@ def decision(body):
     from urs.review_results import issues
     entries=issues(body)
     deferred=[i for i in entries if i['customer_confirmation']]
+    for item in deferred:
+        raw=body.get('issues',[])[int(item['id'])]
+        if isinstance(raw,dict):item['report_quote_ko']=raw.get('report_quote_ko') or raw.get('current_ko') or raw.get('before') or ''
+    extra=body.get('customer_questions',[])
+    if isinstance(extra,list):
+        for index,raw in enumerate(extra):
+            if not isinstance(raw,dict):continue
+            parsed=issues({'issues':[{**raw,'issue_type':'customer'}]})
+            if parsed:deferred.append({**parsed[0],'id':'customer:'+str(index),'report_quote_ko':raw.get('report_quote_ko') or ''})
     blocking=[i for i in entries if not i['customer_confirmation']]
     status=body.get('status','UNVERIFIED')
     # A bare failure, unknown finding, program defect or uncertain translation stays blocked.
@@ -19,8 +28,8 @@ def for_row(row):
     return decision(json.loads(row['payload']))['status']
 
 def customer_context(workspace,target):
-    """Carry pending source questions through CSS/correction ancestry, never old verdicts."""
-    result=[];seen=set();visited=set();current=target
+    """Use the nearest latest review only; an empty/new result supersedes old questions."""
+    current=target;visited=set()
     while current and current not in visited and len(visited)<100:
         visited.add(current)
         with workspace.workflow.connect() as db:
@@ -29,16 +38,16 @@ def customer_context(workspace,target):
             if current.startswith('displayed:'):
                 _,document,revision=current.split(':')
                 meta=db.execute("SELECT payload FROM artifacts WHERE document=? AND revision=? AND kind='report-metadata'",(document,int(revision))).fetchone()
-        if current==target and row and row['state']!='finished':return []
-        if row and row['state']=='finished' and row['payload']:
-            for item in decision(json.loads(row['payload']))['customer_findings']:
-                key=(''.join((item['question'] or item['problem'] or item['title']).split()),tuple(item['pages']))
-                if key not in seen:
-                    seen.add(key);result.append({**item,'origin_target':current,'origin_attempt':row['id']})
-        value=json.loads(meta['payload']) if meta else {}
-        parent=value.get('parent_revision')
-        current=f'displayed:{document}:{parent}' if value.get('generation_kind') in ('model_layout_edit','employee_selected_correction','employee_free_edit') and type(parent) is int and parent>0 else None
-    return result
+            if row:
+                if row['state']!='finished' or not row['payload']:return []
+                return [{**item,'origin_target':current,'origin_attempt':row['id']} for item in decision(json.loads(row['payload']))['customer_findings']]
+            value=json.loads(meta['payload']) if meta else {};parent=value.get('parent_revision')
+            if value.get('generation_kind') not in ('model_layout_edit','employee_selected_correction','employee_free_edit') or type(parent) is not int or not 0<parent<int(revision):return []
+            from urs.saved_reports import read_final
+            read_final(db,document,int(revision))
+        current=f'displayed:{document}:{parent}'
+    return []
+
 
 def context_part(findings):
     return {'type':'input_text','text':'독립검증에서 기술분석으로 이관한 고객 확인 사항입니다. 원문과 대조하여 questions에 중복 없이 포함하고 필요한 이유를 설명하세요. 고객 답변을 받은 것으로 간주하거나 보고서 문장을 임의로 바꾸지 마세요.\n'+json.dumps(findings,ensure_ascii=False)}

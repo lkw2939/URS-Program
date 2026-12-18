@@ -94,8 +94,10 @@ class TargetTests(unittest.TestCase):
    targets.run(self.w,'alice',self.doc,ident,'analyze')
    self.assertEqual(review_parts('technical_analysis',self.html.decode(),call.call_args.kwargs['customer_findings']),expected)
   info=targets.overview(self.w,'alice',self.doc,ident)
-  page=targets.result_html(self.w,'alice',self.doc,ident,'analyze',info['reviews']['analyze']['attempt']).decode();self.assertIn('어느 시험 시간을 적용하나요?',page)
-  with self.w.workflow.connect() as db:self.assertEqual(tuple(db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='verify'",(ident,)).fetchone()),old)
+  page=targets.result_html(self.w,'alice',self.doc,ident,'analyze',info['reviews']['analyze']['attempt']).decode();self.assertNotIn('어느 시험 시간을 적용하나요?',page);self.assertIn('customer-question-document',page)
+  with self.w.workflow.connect() as db:
+   self.assertEqual(tuple(db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='verify'",(ident,)).fetchone()),old)
+   saved=db.execute("SELECT evidence FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(ident,)).fetchone();self.assertEqual(json.loads(saved['evidence'])['customer_handoff']['findings'],context)
  def test_historical_customer_only_policy_is_read_only_and_latest_failure_blocks(self):
   ident=self.register();body={'status':'NEEDS_REVIEW','issues':[{'page':1,'category':'source_ambiguity','reason':'원문 기준 모호'}]}
   with self.w.workflow.connect() as db:db.execute('INSERT INTO target_reviews(target,stage,state,status,payload,evidence,created) VALUES(?,?,?,?,?,?,?)',(ident,'verify','finished','NEEDS_REVIEW',json.dumps(body),'{}','old'))

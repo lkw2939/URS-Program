@@ -13,6 +13,7 @@ INSTRUCTION='''Analyze equipment, processes, specification conflicts and custome
 이미 설명할 근거가 없는 영향·원문 인용·결론을 만들어 채우지 마세요. 작은 글자나 불확실한 숫자는 추측하지 말고 확인할 위치를 적으세요. 고객 질문은 답변 가능한 구체적인 문장으로 작성하고 필요한 도면/치수표/시험조건 등의 답변 형태도 제시하세요. 중복 질문은 합치고 관련 원문 쪽을 모두 남기세요. 중요한 질문을 먼저 제시하세요. 고객이 답한 것처럼 쓰거나 보류 사항을 해결됐다고 간주하지 마세요. 독립검증 이관 사항과 이번 URS 자체 분석에서 발견한 사항의 출처를 origin_ko로 구분하세요.
 기술 쟁점과 고객에게 확인할 사항만 자세히 작성하세요. 검토 배경, 주요 사양 나열, 설비/공정 개요, 일반적인 소개와 종합 인사말은 작성하지 마세요. 원본 전체를 검토하는 범위는 유지하되 결과는 실제 충돌·모호성·조건 누락·설계 적합성·고객 확인이 필요한 쟁점에 집중하세요.
 report.sections의 각 항목은 하나의 기술 쟁점입니다. 짧고 구체적인 title_ko와 충분한 설명을 담은 paragraphs_ko를 작성하세요. 제목에는 번호를 붙이지 마세요. 프로그램이 쟁점마다 1, 2, 3번을 붙입니다. 글머리표·기계적인 요약 목록으로 설명을 대신하지 마세요. 각 쟁점에서 원문은 어떤 조건과 수치·단위를 제시하는지, 서로 무엇이 충돌하거나 부족한지, 설계·부품 선정·견적·일정·검수에 왜 중요한지, 고객에게 무엇을 받아 어떤 판단을 해야 하는지를 연결된 한국어 문단으로 자세하게 설명하세요. 확정된 원문 사실과 가능한 영향·확인 전 판단을 구분하고, 원문 근거가 없는 수치·책임·영향을 만들어 넣지 마세요. 문단 하나에는 한 논점을 충분히 설명하고 논점이 바뀌면 문단을 나누세요. questions에는 이메일에 쓸 수 있는 구체적인 질문과 필요한 답변·자료를 기록하세요. introduction_ko와 conclusion_ko는 빈 문자열, 일반적인 주요 사양 목록인 sections는 빈 목록으로 반환하세요. 상세 분석은 report.sections, 충돌과 고객 질문 추적은 conflicts/questions에 남기세요. 실제 쟁점이 전혀 없다면 status:PASS와 빈 report.sections/sections/conflicts/questions/issues를 반환하고 빈자리를 채우기 위한 설명을 지어내지 마세요.
+고객 질문에는 report_quote_ko를 추가하여 현재 한국어 HTML의 정확한 대응 문장을 그대로 복사하세요. 원문 PDF 인용 source_en과 구분하고, 정확한 대응 문장을 확인할 수 없으면 빈 문자열로 두세요. 과거 질문을 무조건 반복하지 말고 현재 원본과 현재 전달 자료에서 유효한 질문만 작성하세요.
 Return JSON {status:PASS|FAIL|NEEDS_REVIEW,report:{introduction_ko:"",sections:[{title_ko:"한눈에 문제를 알 수 있는 기술 쟁점 제목",paragraphs_ko:["근거와 실무적 의미를 연결한 충분한 길이의 문단","다음 논점을 설명하는 문단"],pages:[],evidence:[{page,source_en}]}],conclusion_ko:""},sections:[],conflicts:[],questions:[],issues:[]}. 각 항목의 기본 형식은 {page,pages,title_ko,requirement_ko,concern_ko,why_ko,impact_ko,question_ko,reason_ko,expected_answer_ko,decision_effect_ko,priority,origin_ko,source_en,evidence:[{page,source_en}]}입니다. 해당하지 않거나 근거가 없는 필드는 비워 두세요. 일반 사양 목록 sections는 비워 두고, report.sections는 기술 쟁점별 상세 설명, conflicts는 원문 조건의 충돌/치수 이상/모호성, questions는 고객에게 물어볼 구체적인 질문과 실무적인 이유를 담습니다. issues에는 미해결 오류가 있으면 page,severity,reason을 포함하세요. PASS와 미해결 오류 issues를 동시에 반환하지 마세요. 확인되지 않은 사항을 PASS로 강제하지 마세요. 영어 원문은 source_en 또는 evidence에만 근거로 분리하고, 한국어 설명을 먼저 작성하세요. 기존 HTML·본문·수치·CSS·그림을 수정하지 마세요.'''
 
 FIELDS=[
@@ -177,3 +178,10 @@ def navigation(document,revision,target=None,attempt=None,bottom=False):
     if bottom:return nav
     data=json.dumps({'document':document,'revision':revision,'target':target,'attempt':attempt},ensure_ascii=False).replace('<','\\u003c')
     return nav+'<script type="application/json" id="analysis-context">'+data+'</script><script defer src="/analysis.js?v=visible-prose-4"></script>'
+
+
+def technical_view(body):
+    """Question text lives in the separate customer document; never mutate stored model JSON."""
+    if isinstance(body,list):return [technical_view(v) for v in body]
+    if isinstance(body,dict):return {k:technical_view(v) for k,v in body.items() if k not in ('questions','customer_questions','question','question_ko','customer_question_ko')}
+    return body

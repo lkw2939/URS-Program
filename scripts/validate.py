@@ -27,6 +27,7 @@ def main():
               ('saved-html-browser',[sys.executable,'tests/browser_saved_reports.py'],'final-saved-html-browser.txt'),
               ('staff-report-browser',[sys.executable,'tests/browser_staff_report_view.py'],'final-staff-report-browser.txt'),
               ('a4-generation-browser',[sys.executable,'tests/browser_a4_generation.py'],'final-a4-generation-browser.txt'),
+              ('customer-questions-browser',[sys.executable,'tests/browser_customer_questions.py'],'final-customer-questions-browser.txt'),
               ('review-css-selection-browser',[sys.executable,'tests/browser_review_css_selection.py'],'final-review-css-selection-browser.txt'),
               ('scoped-css-browser',[sys.executable,'tests/browser_scoped_css.py'],'final-scoped-css-browser.txt'),
               ('layout-editor-browser',[sys.executable,'tests/browser_layout_edit.py'],'final-layout-editor-browser.txt'),

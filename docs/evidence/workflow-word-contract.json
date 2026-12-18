@@ -8,7 +8,7 @@
   "word_selectable_without_converter": true,
   "missing_converter_failure_preserves_existing_report": true,
   "legacy_pdf_only_capability_does_not_hide_word": true,
-  "word_sha256": "ba50bdb779f0dcf2be68e084c8db675f2e854247404f55fbb7deafb7a9d7b8ea",
-  "pdf_sha256": "c78ae95c86bf84c4507d46ed3a124613961153a5818acd9343d561f622265013",
+  "word_sha256": "1f291c7f97d6567ca261d87aad010ddbaa128572a964f7986dc55eba5f4b9638",
+  "pdf_sha256": "af59cfd4cde36b78b96231b35358dbac84aa29dfa62308f38bf3a9e3db676562",
   "report_sha256": "c3e5ceb7296217230b801cbe4c780b0f317dfdaddd3b31808dfe2a56cff139fe"
 }
