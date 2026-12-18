@@ -55,7 +55,8 @@ class OpenAI:
             from urs.scoped_css import INSTRUCTION as scoped_instruction
             parts[0]={'type':'input_text','text':scoped_instruction}
         for image in screenshots:
-            parts.extend([{'type':'input_text','text':'실제 렌더링 · 원문 '+image['page']+'쪽'},
+            label=('직원이 첨부한 추가 CSS 요청 참고 캡처: '+image['name']+' · 원본 PDF의 사진/도면이 아닙니다. 이 캡처를 HTML 이미지로 삽입하지 마세요.') if image.get('employee_reference') else '실제 렌더링 · 원문 '+image['page']+'쪽'
+            parts.extend([{'type':'input_text','text':label},
                           {'type':'input_image','image_url':image['image_url'],'detail':'auto'}])
         return self._pdf_request('report_layout_refine',pdf,filename,parts,False)
 

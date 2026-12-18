@@ -39,3 +39,5 @@
 #message[data-operation="report"]{background:#e9f0fc;color:#244a80;border-left:4px solid #547eb8}
 #message[data-state="failed"]{background:#fff0ed;color:#973d2d;border-left:4px solid #c7614e}
 #message[data-state="cancelled"]{background:#f0f2f4;color:#4b5966;border-left:4px solid #8796a3}
+
+#review-css-capture-pages label{display:flex;align-items:center;gap:8px;margin:0;padding:8px;min-width:76px;font-size:14px}#review-css-capture-pages input{display:inline-block;width:18px;height:18px;padding:0;margin:0;flex:none}#review-css-capture-previews img{display:block;border:1px solid #dce6ed;border-radius:6px}#review-css-capture-previews button{margin:0}

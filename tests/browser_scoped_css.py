@@ -1,5 +1,5 @@
 """Actual logged-in stage3 -> scoped mocked CSS API -> append-only report/download."""
-import sys,tempfile,hashlib,threading
+import sys,tempfile,hashlib,threading,io,base64
 from pathlib import Path
 from unittest.mock import patch
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
@@ -17,8 +17,10 @@ def main():
   targets.run(w,'a',doc,f'displayed:{doc}:1','verify')
   attempt=targets.overview(w,'a',doc,f'displayed:{doc}:1')['reviews']['verify']['attempt']
   with w.workflow.connect() as db:review_before=[tuple(r) for r in db.execute('SELECT * FROM target_reviews')]
+  from PIL import Image
+  buffer=io.BytesIO();Image.new('RGB',(160,90),'green').save(buffer,format='PNG');reference=buffer.getvalue();reference_path=Path(tmp)/'employee-capture.png';reference_path.write_bytes(reference)
   def refine(*a):
-   calls.append(a);scope=a[5]['scoped_css_repair'];return a[4].replace('</style>','\n'+scope['selector']+' { margin-bottom: 20px; }</style>')
+   calls.append(a);scope=a[5]['scoped_css_repair'];assert scope['employee_capture_request'];assert any(s.get('employee_reference') and s['sha256']==hashlib.sha256(reference).hexdigest() for s in a[6]);selector=next(s for s in scope['allowed_selectors'] if 'h1:' in s);return a[4].replace('</style>','\n'+selector+' { margin-bottom: 20px; }</style>')
   provider.refine_report_html=refine;server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
   try:
    with sync_playwright() as p:
@@ -26,8 +28,8 @@ def main():
     with context.expect_page() as opened:result.locator('#open-scoped-css').click()
     page=opened.value;page.on('pageerror',lambda e:errors.append(str(e)));page.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='3'&&document.querySelector('#review').getAttribute('aria-busy')==='false'")
     assert result.url==result_url and result.locator('#open-scoped-css').is_visible();assert page.locator('#review-css-form').is_visible();assert len(calls)==0 and w.status('a',doc)['revision']==1
-    page.locator('#review-css-target option').first.wait_for(state='attached');options=page.locator('#review-css-target option').evaluate_all('(es)=>es.map(e=>({value:e.value,text:e.textContent}))');target=next(o for o in options if ' · 제목 · ' in o['text']);page.locator('#review-css-target').select_option(target['value']);page.locator('#review-css-notes').fill('제목 아래 간격만 20px로 조정');page.locator('#review-css-repair').screenshot(path=str(ROOT/'docs/evidence/workflow-scoped-css-form.png'));page.on('dialog',lambda d:d.accept());page.locator('#review-css-run').click();page.wait_for_function("()=>document.querySelector('#review-css-state').textContent.includes('새 버전 2')",timeout=90000)
-    assert page.locator('#review').get_attribute('data-current-step')=='3';assert len(calls)==1;assert calls[0][5]['employee_layout_request']=='제목 아래 간격만 20px로 조정';assert w.report_html('a',doc,revision=1)==old;new=w.report_html('a',doc,revision=2);assert b'margin-bottom: 20px' in new;assert len(provider.calls)==2
+    assert not page.locator('#review-css-manual').evaluate('(e)=>e.open');page.locator('#review-css-manual summary').click();page.locator('#review-css-captures').set_input_files(str(reference_path));page.locator('#review-css-capture-previews img').wait_for();page.wait_for_function("()=>[...document.querySelectorAll('#review-css-capture-previews img')].every(e=>e.complete&&e.naturalWidth>0)");page.locator('[data-capture-page="1"]').check();page.locator('#review-css-notes').fill('제목 아래 간격만 20px로 조정');page.locator('#review-css-repair').screenshot(path=str(ROOT/'docs/evidence/workflow-scoped-css-form.png'));page.on('dialog',lambda d:d.accept());page.locator('#review-css-run').click();page.wait_for_function("()=>document.querySelector('#review-css-state').textContent.includes('새 버전 2')",timeout=90000)
+    assert page.locator('#review').get_attribute('data-current-step')=='3';assert len(calls)==1;assert '제목 아래 간격만 20px로 조정' in calls[0][5]['employee_layout_request'];assert w.report_html('a',doc,revision=1)==old;new=w.report_html('a',doc,revision=2);assert b'margin-bottom: 20px' in new;assert len(provider.calls)==2
     with w.workflow.connect() as db:assert [tuple(r) for r in db.execute('SELECT * FROM target_reviews')]==review_before
     from urs.flow import state
     assert state(w,'a',doc)['steps'][2]['passed']
@@ -36,7 +38,7 @@ def main():
     response=context.request.get(report.url+'&download=1');assert response.body()==new
     report.screenshot(path=str(ROOT/'docs/evidence/workflow-scoped-css-report.png'));report.close();page.locator('#review-css-repair').screenshot(path=str(ROOT/'docs/evidence/workflow-scoped-css-control.png'));assert not errors,errors
     # A whole-document response is rejected by the same real HTTP/button path.
-    provider.refine_report_html=lambda *a:a[4].replace('margin: 23px','margin: 35px');page.locator('#review-css-open').click();page.wait_for_function("()=>document.querySelector('#review-css-state').textContent.includes('저장 버전 2')");page.locator('#review-css-notes').fill('이 요소만 수정');page.locator('#review-css-run').click();page.wait_for_function("()=>document.querySelector('#message').dataset.state==='failed'",timeout=90000);assert '기존 CSS' in page.locator('#message').inner_text();assert '수정 실패' in page.locator('#review-css-state').inner_text();assert w.status('a',doc)['revision']==2;assert w.report_html('a',doc,revision=2)==new
+    provider.refine_report_html=lambda *a:a[4].replace('margin: 23px','margin: 35px');page.locator('#review-css-open').click();page.wait_for_function("()=>document.querySelector('#review-css-state').textContent.includes('저장 버전 2')");page.locator('#review-css-manual summary').click();page.locator('#review-css-captures').set_input_files(str(reference_path));page.locator('#review-css-capture-previews img').wait_for();page.wait_for_function("()=>[...document.querySelectorAll('#review-css-capture-previews img')].every(e=>e.complete&&e.naturalWidth>0)");page.locator('[data-capture-page="1"]').check();page.locator('#review-css-notes').fill('이 쪽만 수정');page.locator('#review-css-run').click();page.wait_for_function("()=>document.querySelector('#message').dataset.state==='failed'",timeout=90000);assert '기존 CSS' in page.locator('#message').inner_text();assert '수정 실패' in page.locator('#review-css-state').inner_text();assert w.status('a',doc)['revision']==2;assert w.report_html('a',doc,revision=2)==new
     # A genuinely later generation makes this result historical, with CSS next.
     w.run('a',doc,'report');result.reload();result.wait_for_function("()=>document.querySelector('#work-title').textContent==='이전 검증 결과'");assert result.locator('#next-stage').is_enabled();historical_url=result.url
     with context.expect_page() as opened:result.locator('#next-stage').click()

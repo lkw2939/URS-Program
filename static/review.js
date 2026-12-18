@@ -58,7 +58,9 @@
   if(!data.current_matches&&$('verified-report'))$('verified-report').textContent='이전 보고서 보기 · 버전 '+data.revision;
   if($('review-completion'))$('review-completion').textContent=data.flow?.review_completion?.complete?data.flow.review_completion.reason+(data.flow.review_completion.reverification_recommended?' · 수치·단위·조건 변경은 재검증을 권합니다.':''):'';
   const cssLink=$('open-scoped-css');if(cssLink){
-   const checks=[...document.querySelectorAll('[data-css-finding]')],selected=checks.filter(c=>c.checked).map(c=>c.value);
+   const checks=[...document.querySelectorAll('[data-css-finding]')];const key='urs-css-selected:'+data.document+':'+data.target+':'+data.attempt+':'+data.review_payload_sha256;
+   const list=$('result-css-findings');if(list&&list.dataset.selectionKey!==key){try{const saved=JSON.parse(sessionStorage.getItem(key)||'null');if(Array.isArray(saved))for(const check of checks)check.checked=saved.includes(check.value);}catch{}list.dataset.selectionKey=key;}
+   const selected=checks.filter(c=>c.checked).map(c=>c.value);try{sessionStorage.setItem(key,JSON.stringify(selected));}catch{}
    const allowed=!!data.flow?.steps[2]?.can_enter&&(!checks.length||data.can_edit);for(const check of checks){check.disabled=!allowed;check.onchange=update;}
    if($('result-css-all')){$('result-css-all').disabled=!allowed;$('result-css-all').textContent=selected.length===checks.length?'선택 해제':'모두 선택';$('result-css-all').onclick=()=>{const choose=selected.length!==checks.length;for(const check of checks)check.checked=choose;update();};}
    if(allowed&&(!checks.length||selected.length)){const url=new URL('/?document='+encodeURIComponent(data.document)+'&step=3&repair=css',location.origin);if(checks.length){url.searchParams.set('css_issues',selected.join(','));url.searchParams.set('css_review_target',data.target);url.searchParams.set('css_review_attempt',String(data.attempt));url.searchParams.set('css_review_sha',data.review_payload_sha256);}cssLink.href=url.pathname+url.search;cssLink.removeAttribute('aria-disabled');}else{cssLink.removeAttribute('href');cssLink.setAttribute('aria-disabled','true');}

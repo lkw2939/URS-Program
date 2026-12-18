@@ -40,7 +40,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
             self.send_header('Content-Security-Policy',
                 "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; worker-src blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; img-src data: blob: https:; style-src 'unsafe-inline' https:; font-src data: blob: https:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" if report else
                 "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" if review else
-                "default-src 'self'; script-src 'self'; style-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
             if cookie:
                 self.send_header('Set-Cookie', cookie)
             if attachment:
@@ -349,7 +349,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.flow import enter
                             from urs import layout_edit
                             enter(workspace,owner,document,2,body['revision'])
-                            self.reply(202,layout_edit.start(workspace,owner,document,body['revision'],body.get('notes',''),body['scope']))
+                            self.reply(202,layout_edit.start(workspace,owner,document,body['revision'],body.get('notes',''),body['scope'],body.get('references')))
                         elif action == 'layout-edit':
                             from urs import layout_edit
                             if post:

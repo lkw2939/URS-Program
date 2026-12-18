@@ -151,3 +151,44 @@ class LayoutEditTests(unittest.TestCase):
   from urs.scoped_css import resolve
   ctx=self._saved_css_review([{'issue_type':'program','category':'image_visibility','title_ko':'그림의 숨김 CSS','problem_ko':'모든 그림에 숨김 CSS가 있습니다.'}]);scope=self._selection(ctx,['0']);target=resolve(self.before,scope,self.w,'a',self.d,1)
   entry=target['review_selection']['findings'][0];self.assertEqual(entry['recorded_pages'],[]);self.assertEqual(entry['scope_mode'],'actual_image_regions');self.assertTrue(any('img:' in s for s in target['allowed_selectors']));self.assertFalse(any('h1:' in s for s in target['allowed_selectors']))
+
+ def test_capture_css_requires_reference_before_any_paid_call(self):
+  from urs.layout_refinement import sha
+  with patch.object(self.provider,'refine_report_html',create=True) as call:
+   with self.assertRaises(Blocked):layout_edit.run(self.w,'a',self.d,1,'',scope={'sha256':sha(self.before),'custom_pages':[1]})
+   call.assert_not_called()
+ def test_capture_css_saves_reference_privately_without_inserting_report_image(self):
+  import io,base64
+  from PIL import Image
+  from urs.layout_refinement import sha
+  buffer=io.BytesIO();Image.new('RGB',(160,90),'green').save(buffer,format='PNG');raw=buffer.getvalue();url='data:image/png;base64,'+base64.b64encode(raw).decode();calls=[]
+  def refine(*args):
+   calls.append(args);self.assertNotIn('selected_review_findings',args[5]);self.assertEqual(args[5]['employee_capture_request']['pages'],[1]);self.assertEqual(args[6][-1]['image_url'],url)
+   selector=next(s for s in args[5]['scoped_css_repair']['allowed_selectors'] if 'h1:' in s);return args[4].replace('</style>',selector+' { margin-bottom:20px; }</style>')
+  self.provider.refine_report_html=refine;result=layout_edit.run(self.w,'a',self.d,1,'',scope={'sha256':sha(self.before),'custom_pages':[1]},references=[{'name':'capture.png','data_url':url}])
+  self.assertEqual(result['revision'],2);self.assertEqual(len(calls),1);final=self.w.report_html('a',self.d,revision=2);self.assertNotIn(url.encode(),final);self.assertEqual(final.count(b'data:image/'),self.before.count(b'data:image/'));self.assertEqual(self.w.report_html('a',self.d,revision=1),self.before)
+  with self.w.workflow.connect() as db:self.assertEqual(bytes(db.execute("SELECT payload FROM artifacts WHERE document=? AND revision=2 AND kind='css-reference-1.png'",(self.d,)).fetchone()[0]),raw)
+ def test_capture_request_uses_image_parts_with_employee_reference_label(self):
+  import io,base64
+  from PIL import Image
+  from urs.css_references import validate
+  from urs.ai import OpenAI
+  buffer=io.BytesIO();Image.new('RGB',(16,16),'green').save(buffer,format='PNG');url='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode();reference=validate([{'name':'capture.png','data_url':url}])[0];client=OpenAI(self.w.workflow,self.d)
+  with patch.object(client,'_pdf_request',return_value=self.raw) as call:client.refine_report_html(b'pdf','source.pdf','PROMPT','GUIDE',self.raw,{'css_only':True,'scoped_css_repair':{'selector':'x'}},[reference])
+  parts=call.call_args.args[3];self.assertEqual(parts[-1],{'type':'input_image','image_url':url,'detail':'auto'});self.assertIn('직원이 첨부한',parts[-2]['text']);self.assertIn('삽입하지 마세요',parts[-2]['text'])
+
+class CSSReferenceTests(unittest.TestCase):
+ def reference(self,mime='image/png',image_format='PNG'):
+  import io,base64
+  from PIL import Image
+  output=io.BytesIO();Image.new('RGB',(16,12),'green').save(output,format=image_format)
+  return {'name':'capture.png','data_url':'data:'+mime+';base64,'+base64.b64encode(output.getvalue()).decode()},output.getvalue()
+ def test_actual_image_bytes_are_validated_without_resizing(self):
+  from urs.css_references import validate
+  from urs.layout_refinement import sha
+  item,raw=self.reference();entry=validate([item])[0];self.assertEqual(entry['image_url'],item['data_url']);self.assertEqual(entry['sha256'],sha(raw));self.assertEqual((entry['width'],entry['height']),(16,12));self.assertTrue(entry['employee_reference'])
+ def test_invalid_capture_count_format_mime_and_corruption_are_rejected(self):
+  from urs.css_references import validate
+  item,_=self.reference();wrong,_=self.reference(mime='image/jpeg')
+  for values in ([item]*4,[wrong],[{'name':'x.svg','data_url':'data:image/svg+xml;base64,AAAA'}],[{'name':'x.png','data_url':'data:image/png;base64,AAAA'}],{'not':'list'}):
+   with self.assertRaises(Blocked):validate(values)

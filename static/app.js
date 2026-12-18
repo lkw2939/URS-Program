@@ -37,30 +37,37 @@ function mountFlow(){
   const form=element('div');form.id='review-css-form';form.hidden=true;form.style.cssText='max-width:720px;margin-top:16px';
   const findings=element('div');findings.id='review-css-records';const chooseAll=element('button','모두 선택');chooseAll.type='button';chooseAll.id='review-css-all';
   const runSelected=element('button','선택한 문제 수정 · 유료 API','primary');runSelected.id='review-css-selected-run';runSelected.type='button';runSelected.disabled=true;
-  const manual=element('details');manual.id='review-css-manual';manual.append(element('summary','직접 요청 (선택사항)'));
-  const label=element('label','수정할 쪽·요소');label.htmlFor='review-css-target';const select=element('select');select.id='review-css-target';
+  const manual=element('details');manual.id='review-css-manual';manual.append(element('summary','화면 캡처로 추가 수정 (선택)'));
+  const captureLabel=element('label','참고 화면 캡처 첨부');captureLabel.htmlFor='review-css-captures';const captureInput=element('input');captureInput.type='file';captureInput.multiple=true;captureInput.accept='image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';captureInput.id='review-css-captures';captureInput.hidden=true;const chooseCapture=element('button','캡처 파일 선택');chooseCapture.type='button';chooseCapture.id='review-css-choose-capture';chooseCapture.onclick=()=>captureInput.click();const captureCount=element('span','0 / 3장');captureCount.id='review-css-capture-count';captureCount.style.marginLeft='12px';
+  const previews=element('div');previews.id='review-css-capture-previews';const drop=element('div','캡처를 붙여넣기(Ctrl+V), 끌어 놓기 또는 파일 선택 · 최대 3장');drop.tabIndex=0;drop.id='review-css-capture-drop';drop.style.cssText='border:1px dashed #91abb8;padding:14px;margin:12px 0';
+  const pagesLabel=element('p','고칠 원문 쪽 선택 (여러 쪽 선택 가능)');const capturePages=element('div');capturePages.id='review-css-capture-pages';capturePages.style.cssText='display:flex;flex-wrap:wrap;gap:12px;max-height:160px;overflow:auto;margin:12px 0';
   const noteLabel=element('label','추가 요청 (선택사항)');noteLabel.htmlFor='review-css-notes';const notes=element('textarea');notes.id='review-css-notes';notes.rows=3;notes.placeholder='추가로 원하는 사항이 있을 때만 적으세요.';
-  const runManual=element('button','직접 요청한 부분 수정 · 유료 API','primary');runManual.id='review-css-run';runManual.type='button';
+  const runManual=element('button','캡처 요청으로 CSS 수정 · 유료 API','primary');runManual.id='review-css-run';runManual.type='button';
   const hint=element('p','체크한 검증 기록을 그대로 보냅니다. 번역 문구는 바꾸지 않고 성공하면 새 버전으로 저장합니다. 유료 API 1회.');
   const state=element('p');state.id='review-css-state';state.setAttribute('role','status');const link=element('a','수정된 보고서 보기');link.id='review-css-result';link.target='_blank';link.rel='noopener';link.hidden=true;
-  manual.append(label,select,noteLabel,notes,runManual);form.append(findings,chooseAll,runSelected,hint,manual);box.append(toggle,form,state,link);verifyPanel.append(box);
-  let targetContext=null,cssRunning=false;
+  manual.append(captureLabel,captureInput,chooseCapture,captureCount,drop,previews,pagesLabel,capturePages,noteLabel,notes,element('p','이 캡처는 수정 참고용이며 보고서 사진으로 삽입하지 않습니다.','muted small'),runManual);form.append(findings,chooseAll,runSelected,hint,manual);box.append(toggle,form,state,link);verifyPanel.append(box);
+  let targetContext=null,cssRunning=false,selectionKey='',referenceFiles=[];
+  function resetCustom(){referenceFiles=[];captureInput.value='';previews.replaceChildren();captureCount.textContent='0 / 3장';notes.value='';manual.open=false;for(const n of capturePages.querySelectorAll('input'))n.checked=false;}
+  box.resetCSSRequest=resetCustom;
+  function drawCaptures(){captureCount.textContent=`${referenceFiles.length} / 3장`;previews.replaceChildren();for(const [index,file] of referenceFiles.entries()){const figure=element('div');figure.style.cssText='display:inline-flex;flex-direction:column;gap:8px;margin:10px';const image=element('img');image.src=file.data_url;image.alt=file.name;image.style.cssText='max-width:200px;max-height:140px;object-fit:contain';const remove=element('button','이 캡처 제거');remove.type='button';remove.disabled=cssRunning;remove.onclick=()=>{referenceFiles.splice(index,1);drawCaptures();};figure.append(image,element('span',file.name),remove);previews.append(figure);}}
+  async function addCaptures(files){if(cssRunning)return;try{const picked=[...files];if(picked.length+referenceFiles.length>3)throw new Error('캡처는 최대 3장까지 첨부하세요.');if(picked.some(f=>f.size>5*1024*1024)||picked.reduce((n,f)=>n+f.size,0)+referenceFiles.reduce((n,f)=>n+f.bytes,0)>10*1024*1024)throw new Error('한 장 5MB·전체 10MB 이하로 첨부하세요.');const next=[];for(const file of picked){const mime=file.type||({'png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp'})[file.name.split('.').pop().toLowerCase()];if(!['image/png','image/jpeg','image/webp'].includes(mime))throw new Error('PNG·JPG·WebP 캡처를 선택하세요.');const bytes=new Uint8Array(await file.arrayBuffer());let data='';for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192));next.push({name:file.name,data_url:`data:${mime};base64,${btoa(data)}`,bytes:file.size});}referenceFiles.push(...next);drawCaptures();state.textContent=`참고 캡처 ${referenceFiles.length}장 첨부 · 아직 API를 호출하지 않았습니다.`;}catch(error){state.textContent=error.message;}finally{captureInput.value='';}}
+  captureInput.onchange=()=>addCaptures(captureInput.files);drop.onpaste=event=>{const files=[...(event.clipboardData?.files||[])];if(files.length){event.preventDefault();addCaptures(files);}};drop.ondragover=event=>event.preventDefault();drop.ondrop=event=>{event.preventDefault();addCaptures(event.dataTransfer.files);};
   function selection(){return [...findings.querySelectorAll('input[type=checkbox]:checked')].map(n=>n.value);}
-  function updateSelection(){const ids=selection();runSelected.disabled=cssRunning||!ids.length;chooseAll.disabled=cssRunning;runManual.disabled=cssRunning;toggle.disabled=cssRunning;for(const input of findings.querySelectorAll('input,select'))input.disabled=cssRunning;notes.readOnly=cssRunning;select.disabled=cssRunning;runSelected.textContent=ids.length?`선택한 문제 ${ids.length}개 수정 · 유료 API`:'선택한 문제 수정 · 유료 API';chooseAll.textContent=ids.length===findings.querySelectorAll('input[type=checkbox]').length?'선택 해제':'모두 선택';}
+  function updateSelection(){const ids=selection();runSelected.disabled=cssRunning||!ids.length;chooseAll.disabled=cssRunning;runManual.disabled=cssRunning;toggle.disabled=cssRunning;for(const input of [...findings.querySelectorAll('input,select'),...capturePages.querySelectorAll('input')])input.disabled=cssRunning;notes.readOnly=cssRunning;captureInput.disabled=cssRunning;chooseCapture.disabled=cssRunning;for(const button of previews.querySelectorAll('button'))button.disabled=cssRunning;runSelected.textContent=ids.length?`선택한 문제 ${ids.length}개 CSS 수정 · 유료 API`:'선택한 문제 CSS 수정 · 유료 API';if(selectionKey)try{sessionStorage.setItem(selectionKey,JSON.stringify(ids));}catch{}chooseAll.textContent=ids.length===findings.querySelectorAll('input[type=checkbox]').length?'선택 해제':'모두 선택';}
   chooseAll.onclick=()=>{const check=selection().length!==findings.querySelectorAll('input[type=checkbox]').length;for(const n of findings.querySelectorAll('input[type=checkbox]'))n.checked=check;updateSelection();};
   toggle.onclick=async()=>{
    form.hidden=!form.hidden;if(form.hidden)return;toggle.disabled=true;
    try{
-    const docId=activeDoc.id;targetContext=await api(`/api/documents/${docId}/review-css-targets`);select.replaceChildren();
-    for(const target of targetContext.targets){const option=element('option',target.label);option.value=target.id;select.append(option);}
+    const docId=activeDoc.id;targetContext=await api(`/api/documents/${docId}/review-css-targets`);capturePages.replaceChildren();for(const number of [...new Set(targetContext.targets.map(t=>t.page))]){const label=element('label');const check=element('input');check.type='checkbox';check.value=number;check.dataset.capturePage=number;label.append(check,document.createTextNode(' '+number+'쪽'));capturePages.append(label);}
     findings.replaceChildren();const review=targetContext.review;const entries=review?.issues||[];
     findings.append(element('p',review?`독립검증 기록 · 보고서 버전 ${review.revision} → 수정 대상 버전 ${targetContext.revision}`:'현재 보고서에 연결된 독립검증 기록이 없습니다.'));
+    selectionKey=review?'urs-css-selected:'+docId+':'+review.target+':'+review.attempt+':'+review.payload_sha256:'';let remembered=[];try{remembered=JSON.parse(sessionStorage.getItem(selectionKey)||'[]');if(!Array.isArray(remembered))remembered=[];}catch{}
     const params=new URL(location.href).searchParams;const preset=params.get('css_issues')?.split(',')||[];
     const matches=review&&params.get('css_review_target')===review.target&&Number(params.get('css_review_attempt'))===review.attempt&&params.get('css_review_sha')===review.payload_sha256;
     if(preset.length&&!matches)state.textContent='검증 기록이 변경됐습니다. 현재 목록에서 다시 선택하세요.';
     for(const item of entries){
      const row=element('section');row.style.cssText='padding:16px 0;border-bottom:1px solid #dce6ed;margin-bottom:12px';
-     const check=element('input');check.type='checkbox';check.value=item.id;check.dataset.cssIssue=item.id;check.checked=!!matches&&preset.includes(item.id);check.onchange=updateSelection;
+     const check=element('input');check.type='checkbox';check.value=item.id;check.dataset.cssIssue=item.id;check.checked=(matches?preset:remembered).includes(item.id);check.onchange=updateSelection;
      const text=element('span',`${item.pages.length?'원문 '+item.pages.join('·')+'쪽':'쪽수 기록 없음'} · ${item.title}`);const title=element('label');title.style.cssText='display:flex;align-items:flex-start;gap:12px;font-weight:650';check.style.cssText='width:18px;height:18px;flex:none;margin-top:5px';title.append(check,text);row.append(title);
      if(item.problem)row.append(element('p',item.problem));
      if(item.scope?.mode==='actual_image_regions')row.append(element('p','기록에 쪽수가 없어 현재 HTML의 '+item.scope.pages.join('·')+'쪽 사진·도면 영역에 한해 수정합니다.','muted small'));
@@ -68,7 +75,7 @@ function mountFlow(){
      findings.append(row);
     }
     if(!entries.length)findings.append(element('p','CSS로 수정할 검증 항목이 없습니다. 번역 수정과 고객 확인은 해당 항목에서 처리하세요.'));
-    chooseAll.hidden=entries.length<2;runSelected.hidden=!entries.length;manual.open=!entries.length;updateSelection();
+    chooseAll.hidden=entries.length<2;runSelected.hidden=!entries.length;updateSelection();
     if(!preset.length||matches)state.textContent=`저장 버전 ${targetContext.revision} · 고칠 문제를 체크하세요. 직접 설명을 다시 쓰지 않아도 됩니다.`;
     const url=new URL(location.href);for(const key of ['css_issues','css_review_target','css_review_attempt','css_review_sha'])url.searchParams.delete(key);history.replaceState(history.state,'',url);
    }catch(error){state.textContent=error.message;form.hidden=true;}finally{toggle.disabled=false;}
@@ -81,15 +88,15 @@ function mountFlow(){
      const review=targetContext.review,ids=selection(),pages={};if(!review||!ids.length)throw new Error('수정할 검증 항목을 체크하세요.');
      for(const ident of ids){const item=review.issues.find(i=>i.id===ident);if(!item.scope?.ready){const value=findings.querySelector(`[data-css-page="${ident}"]`)?.value;if(!value)throw new Error('쪽수가 없는 항목의 수정할 쪽을 선택하세요.');pages[ident]=Number(value);}}
      scope.review_selection={target:review.target,attempt:review.attempt,payload_sha256:review.payload_sha256,issue_ids:ids,page_overrides:pages};
-    }else{if(!notes.value.trim())throw new Error('직접 요청할 내용을 입력하세요.');scope.id=select.value;}
-    if(!confirm((selected?`체크한 검증 문제 ${selection().length}개`:'직접 요청한 영역')+'의 CSS만 수정합니다. 유료 API를 1회 호출하고 성공하면 새 버전으로 저장합니다. 진행할까요?'))return {cancelled:true};
-    cssRunning=true;updateSelection();const docId=activeDoc.id,base=`/api/documents/${docId}`;const accepted=await api(base+'/review-css-edit',{revision:targetContext.revision,notes:notes.value,scope});state.textContent='선택한 검증 문제 CSS 수정 중 · 기존 보고서는 유지됩니다.';
-    while(true){await new Promise(r=>setTimeout(r,1000));const response=await api(base+'/layout-edit');const job=accepted.attempt?response.history.find(j=>j.id===accepted.attempt):response;if(!job)throw new Error('접수한 수정 작업 상태를 확인할 수 없습니다. 자동 재호출하지 않습니다.');if(job.state==='failed')throw new Error(job.reason);if(job.state==='finished'){link.href=base+`/report.html?revision=${job.result_revision}`;link.hidden=false;state.textContent=`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`;targetContext=null;form.hidden=true;if(activeDoc?.id===docId)await refreshReview();return {state:'completed',message:`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`};}}
+    }else{const pages=[...capturePages.querySelectorAll('input:checked')].map(n=>Number(n.value));if(!referenceFiles.length)throw new Error('추가 수정에 참고할 화면 캡처를 첨부하세요.');if(!pages.length)throw new Error('캡처 요청으로 고칠 원문 쪽을 체크하세요. 여러 쪽을 선택할 수 있습니다.');scope.custom_pages=pages;}
+    if(!confirm((selected?`체크한 검증 문제 ${selection().length}개`:'캡처로 요청한 영역')+'의 CSS만 수정합니다. 유료 API를 1회 호출하고 성공하면 새 버전으로 저장합니다. 진행할까요?'))return {cancelled:true};
+    cssRunning=true;updateSelection();const docId=activeDoc.id,base=`/api/documents/${docId}`;const accepted=await api(base+'/review-css-edit',{revision:targetContext.revision,notes:selected?'':notes.value,scope,references:selected?[]:referenceFiles.map(({name,data_url})=>({name,data_url}))});state.textContent='선택한 검증 문제 CSS 수정 중 · 기존 보고서는 유지됩니다.';
+    while(true){await new Promise(r=>setTimeout(r,1000));const response=await api(base+'/layout-edit');const job=accepted.attempt?response.history.find(j=>j.id===accepted.attempt):response;if(!job)throw new Error('접수한 수정 작업 상태를 확인할 수 없습니다. 자동 재호출하지 않습니다.');if(job.state==='failed')throw new Error(job.reason);if(job.state==='finished'){link.href=base+`/report.html?revision=${job.result_revision}`;link.hidden=false;state.textContent=`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`;targetContext=null;form.hidden=true;resetCustom();if(activeDoc?.id===docId)await refreshReview();return {state:'completed',message:`선택 부분 CSS 수정 완료 · 새 버전 ${job.result_revision}`};}}
    }catch(error){state.textContent='선택 부분 CSS 수정 실패 · '+error.message;throw error;}finally{cssRunning=false;updateSelection();}
   }
   runSelected.onclick=()=>busy(runSelected,()=>execute(true));runManual.onclick=()=>busy(runManual,()=>execute(false));
  }
- if($('review-css-repair').dataset.document!==activeDoc.id){$('review-css-repair').dataset.document=activeDoc.id;$('review-css-form').hidden=true;$('review-css-state').textContent='';$('review-css-result').hidden=true;}
+ if($('review-css-repair').dataset.document!==activeDoc.id){$('review-css-repair').dataset.document=activeDoc.id;$('review-css-form').hidden=true;$('review-css-state').textContent='';$('review-css-result').hidden=true;$('review-css-repair').resetCSSRequest();}
  if(index===2&&new URL(location.href).searchParams.get('repair')==='css'){const url=new URL(location.href);url.searchParams.delete('repair');history.replaceState(history.state,'',url);$('review-css-form').hidden=true;queueMicrotask(()=>$('review-css-open').click());}
  $('review-results').hidden=true;$('advanced-targets').hidden=true;$('approval-panel').hidden=false;
  if($('process-buttons').parentNode!==panels[index])panels[index].prepend($('process-buttons'));

@@ -44,6 +44,12 @@ def context(workspace,owner,document):
 
 def resolve(html,scope,workspace=None,owner=None,document=None,revision=None):
  if not isinstance(scope,dict) or scope.get('sha256')!=sha(html):raise Blocked('보고서가 변경됐습니다. 다시 열어 수정 대상을 선택하세요.')
+ if 'custom_pages' in scope:
+  pages=scope['custom_pages']
+  if not isinstance(pages,list) or not pages or not all(type(p) is int and p>0 for p in pages) or len(pages)!=len(set(pages)):raise Blocked('캡처 요청으로 수정할 원문 쪽을 선택하세요. 여러 쪽을 선택할 수 있습니다.')
+  from urs.review_css import scopes
+  mapped=scopes(html.decode(),{'pages':pages})
+  return {'selector':mapped['roots'][0]['selector'],'page':mapped['roots'][0]['page'],'roots':mapped['roots'],'allowed_selectors':mapped['allowed_selectors'],'employee_capture_request':True}
  if 'review_selection' in scope:
   from urs.review_css import resolve as resolve_review
   return resolve_review(workspace,owner,document,revision,html.decode(),scope['review_selection'])

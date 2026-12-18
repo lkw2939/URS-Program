@@ -1,4 +1,9 @@
+test_actual_image_bytes_are_validated_without_resizing (test_layout_edit.CSSReferenceTests.test_actual_image_bytes_are_validated_without_resizing) ... ok
+test_invalid_capture_count_format_mime_and_corruption_are_rejected (test_layout_edit.CSSReferenceTests.test_invalid_capture_count_format_mime_and_corruption_are_rejected) ... ok
 test_browser_failure_blocks_before_paid_call (test_layout_edit.LayoutEditTests.test_browser_failure_blocks_before_paid_call) ... ok
+test_capture_css_requires_reference_before_any_paid_call (test_layout_edit.LayoutEditTests.test_capture_css_requires_reference_before_any_paid_call) ... ok
+test_capture_css_saves_reference_privately_without_inserting_report_image (test_layout_edit.LayoutEditTests.test_capture_css_saves_reference_privately_without_inserting_report_image) ... ok
+test_capture_request_uses_image_parts_with_employee_reference_label (test_layout_edit.LayoutEditTests.test_capture_request_uses_image_parts_with_employee_reference_label) ... ok
 test_checked_findings_reject_empty_duplicate_non_css_and_forged_hash (test_layout_edit.LayoutEditTests.test_checked_findings_reject_empty_duplicate_non_css_and_forged_hash) ... ok
 test_checked_review_findings_use_original_records_without_manual_writing (test_layout_edit.LayoutEditTests.test_checked_review_findings_use_original_records_without_manual_writing) ... ok
 test_content_change_is_rejected_and_recorded (test_layout_edit.LayoutEditTests.test_content_change_is_rejected_and_recorded) ... ok
@@ -21,6 +26,6 @@ test_unknown_image_css_scope_uses_actual_image_regions_not_body_translation (tes
 test_unknown_page_requires_selection_without_inventing_source_reference (test_layout_edit.LayoutEditTests.test_unknown_page_requires_selection_without_inventing_source_reference) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 79.702s
+Ran 26 tests in 86.434s
 
 OK

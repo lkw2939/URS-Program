@@ -295,7 +295,7 @@ def render(workspace,owner,document,target,attempt):
     s+='<!-- review-record-details --></details>'
     from urs.review_css import eligible as css_eligible
     css_items=[i for i in data['issues'] if css_eligible(i)]
-    s+='<section class="screen-only result-css-repair" id="result-css-repair"><h2>검증에서 찾은 CSS 문제</h2><p>고칠 항목을 체크하세요. 검증 기록을 그대로 보내므로 다시 설명할 필요가 없습니다.</p><div id="result-css-findings">'
+    s+='<section class="screen-only result-css-repair" id="result-css-repair"><h2>검증에서 찾은 CSS 문제</h2><p>여러 항목을 함께 체크할 수 있습니다. 체크한 검증 기록만 보내므로 다시 설명할 필요가 없습니다.</p><div id="result-css-findings">'
     for item in css_items:
         pages='원문 '+'·'.join(map(str,item['pages']))+'쪽' if item['pages'] else '쪽수 기록 없음'
         s+='<label class="css-finding"><input type="checkbox" data-css-finding value="'+esc(item['id'])+'"><span><strong>'+esc(pages+' · '+item['title'])+'</strong>'+('<span>'+esc(item['problem'])+'</span>' if item['problem'] else '')+'</span></label>'
