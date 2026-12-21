@@ -1,3 +1,4 @@
+from stored_report_seed import clone_seed,store_seed
 import tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -7,7 +8,9 @@ from urs import layout_edit
 from urs.workflow import Blocked
 class LayoutEditTests(unittest.TestCase):
  def setUp(self):
+  if clone_seed(self):return
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.w=Workspace(Path(self.tmp.name)/'t.sqlite');self.w.add_user('a','fixture-password-123');p=self.w.create_project('a','fixture');self.d=self.w.upload('a',p,'source.pdf',visual_pdf());self.w.save_report_settings('a',PROMPT);self.raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1');self.provider=ReportAI(self.raw);self.w.processing.provider=self.provider;self.w.run('a',self.d,'report');self.before=self.w.report_html('a',self.d,revision=1)
+  store_seed(self)
  def test_layout_edit_saves_new_report_without_generation_or_overwriting(self):
   self.provider.refine_report_html=lambda *args:args[4].replace('margin: 23px','margin: 25px')
   result=layout_edit.run(self.w,'a',self.d,1,'여백을 다듬으세요.');self.assertEqual(result['revision'],2);self.assertEqual(self.w.report_html('a',self.d,revision=1),self.before);self.assertIn(b'margin: 25px',self.w.report_html('a',self.d,revision=2));self.assertEqual(len(self.provider.calls),1);self.assertEqual(layout_edit.latest(self.w,'a',self.d)['state'],'finished')

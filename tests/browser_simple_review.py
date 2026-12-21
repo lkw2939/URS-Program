@@ -43,7 +43,7 @@ def main():
     assert '무료' in page.locator('#next-stage-reason').inner_text()
     with w.workflow.connect() as db:before_usage=[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
     css=context.new_page();css.goto(base+f'/documents/{program}/css')
-    css.locator('#confirm-layout').click();css.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
+    css.locator('#confirm-layout').click();css.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'",timeout=180000)
     page.bring_to_front();page.evaluate("()=>window.dispatchEvent(new Event('focus'))")
     page.wait_for_function("()=>document.querySelector('#next-stage').textContent.includes('기술분석으로 이동')")
     assert page.locator('#next-stage').is_enabled() and len(program_provider.calls)==1
@@ -60,7 +60,7 @@ def main():
     assert card.locator('textarea').first.is_visible();assert page.locator('[data-select],#bulk-corrections').count()==0;assert card.locator('.proposal').evaluate('(e)=>e.open');card.evaluate('(e)=>e.classList.remove("advanced-mode")')
     page.screenshot(path=str(ROOT/'docs/evidence/simple-review-before.png'),full_page=True)
     with w.workflow.connect() as db:old=tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(attempt,)).fetchone())
-    assert w.report_html('fixture',doc,revision=1)==original;card.locator('[data-save-item]').click();page.wait_for_function("()=>document.querySelector('#work-title').textContent.includes('모두 고쳤습니다')")
+    assert w.report_html('fixture',doc,revision=1)==original;card.locator('[data-save-item]').click();page.wait_for_function("()=>document.querySelector('#work-title').textContent.includes('모두 고쳤습니다')",timeout=180000)
     assert page.locator('#next-stage').is_enabled();assert 'CSS로 이동' in page.locator('#next-stage').inner_text();assert '무료' in page.locator('#next-stage').inner_text();assert '유료 API' in page.locator('#next-stage-reason').inner_text();assert page.locator('.finish-rule').count()==0
     assert AFTER.encode() in w.report_html('fixture',doc,revision=2) and BEFORE.encode() not in w.report_html('fixture',doc,revision=2);assert w.report_html('fixture',doc,revision=1)==original
     with w.workflow.connect() as db:assert tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(attempt,)).fetchone())==old

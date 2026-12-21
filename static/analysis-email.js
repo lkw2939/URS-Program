@@ -1,6 +1,6 @@
-(() => {
- const section=document.getElementById('customer-email'),body=document.getElementById('email-body');if(!section||!body)return;
- const subject=document.getElementById('email-subject'),choices=[...section.querySelectorAll('[data-email-question]')],copy=document.getElementById('email-copy'),rebuild=document.getElementById('email-rebuild'),count=document.getElementById('email-selection-count'),feedback=document.getElementById('email-feedback');
+window.URSAnalysisEmail={mount(root=document){
+ const section=root.querySelector('#customer-email'),body=root.querySelector('#email-body');if(!section||!body||section.dataset.mounted)return;section.dataset.mounted='yes';
+ const subject=root.querySelector('#email-subject'),choices=[...root.querySelectorAll('[data-email-question]')],copy=root.querySelector('#email-copy'),rebuild=root.querySelector('#email-rebuild'),count=root.querySelector('#email-selection-count'),feedback=root.querySelector('#email-feedback');
  let lastAuto=body.value,pending=false;
  const selected=()=>choices.filter(c=>c.checked);
  const say=text=>feedback.textContent=text;
@@ -31,5 +31,6 @@
   }
  }
  copy.onclick=()=>{if(!copy.disabled)copyText(body.value,body,'이메일 본문을 복사했습니다. 메일 작성창 본문에 붙여넣으세요.');};
- document.getElementById('email-subject-copy').onclick=()=>copyText(subject.value,subject,'이메일 제목을 복사했습니다. 메일 제목 칸에 붙여넣으세요.');
-})();
+ root.querySelector('#email-subject-copy').onclick=()=>copyText(subject.value,subject,'이메일 제목을 복사했습니다. 메일 제목 칸에 붙여넣으세요.');
+}};
+window.URSAnalysisEmail.mount();

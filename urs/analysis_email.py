@@ -31,12 +31,12 @@ def questions(body,page_count=None):
     return result
 
 
-def composer(body,name='URS',page_count=None):
+def composer(body,name='URS',page_count=None,external_choices=False):
     items=questions(body,page_count)
     html='<section id="customer-email" class="customer-email analysis-screen-only" aria-labelledby="customer-email-title"><h2 id="customer-email-title">고객 문의 이메일</h2>'
     if not items:return html+'<p>저장된 기술분석 결과에 고객 질문이 없습니다.</p></section>'
     html+='<p>보낼 질문을 선택한 뒤 이메일을 복사하세요. 초안은 직접 고칠 수 있습니다.</p><div class="email-options"><button type="button" data-email-select="all">전체 선택</button><button type="button" data-email-select="none">선택 해제</button><span id="email-selection-count" role="status">0개 선택</span></div><div class="email-questions">'
-    for i,item in enumerate(items):
+    for i,item in enumerate([] if external_choices else items):
         page='원문 '+'·'.join(str(p) for p in item['pages'])+'쪽' if item['pages'] else ''
         html+='<label class="email-question"><input type="checkbox" data-email-question data-email-page="'+escape(page,quote=True)+'" value="'+escape(item['text'],quote=True)+'"><span>'
         if page:html+='<small>'+escape(page)+'</small>'

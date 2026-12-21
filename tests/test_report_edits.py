@@ -1,3 +1,4 @@
+from stored_report_seed import clone_seed,store_seed
 """Free edits without review records: exact text, preservation and no paid calls."""
 import tempfile,unittest,json,hashlib,uuid,copy
 from pathlib import Path
@@ -10,8 +11,10 @@ from urs.report_edits import context,find,save
 class ReportEditsTests(unittest.TestCase):
  def setUp(self):
   self.network=self.enterContext(patch('urllib.request.urlopen',side_effect=AssertionError('Paid API forbidden')))
+  if clone_seed(self):return
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.w=Workspace(Path(self.tmp.name)/'fixture.sqlite');self.w.add_user('alice','fixture-password-123');self.w.add_user('bob','fixture-password-456');p=self.w.create_project('alice','Free edit fixture');self.doc=self.w.upload('alice',p,'fixture.pdf',visual_pdf());self.w.save_report_settings('alice',PROMPT)
   self.raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1').replace('</section>','<p>첫 조건은 장비 점검입니다.</p><p>두 번째 조건도 장비 점검입니다.</p><p>고객은 <strong>반드시</strong> 시험합니다.</p><p>A &amp; B</p></section>');self.provider=ReportAI(self.raw);self.w.processing.provider=self.provider;self.w.run('alice',self.doc,'report');self.old=self.w.report_html('alice',self.doc,revision=1)
+  store_seed(self)
  def body(self,before='장비 점검',after='설비 점검',**kw):
   c=context(self.w,'alice',self.doc);return dict(expected_revision=c['revision'],expected_sha256=c['sha256'],before=before,after=after,delete=False,request_id=uuid.uuid4().hex,**kw)
  def snapshot(self):

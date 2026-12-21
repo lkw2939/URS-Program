@@ -5,6 +5,15 @@ else for(const id of ['process-buttons','html-access','html-result','technical-d
 const flowOperations=new Map();
 let flowRouteTicket=0,approvalDraftContext=null;
 const flowScreens=new Map();
+function mountUnifiedTechnical(panel,info){
+ let host=$('technical-stage-report');if(!host){host=element('section');host.id='technical-stage-report';panel.insertBefore(host,$('analysis-archive'));}
+ const doc=activeDoc.id,key=JSON.stringify([doc,info.revision,info.analysis,info.initial_review]);
+ if(host.dataset.doc!==doc){host.replaceChildren();host.dataset.doc=doc;host.dataset.key='';host.dataset.dirty='';}
+ if(host.dataset.key===key||host.dataset.loading===key)return;
+ if(host.dataset.dirty&&host.querySelector('#unified-technical')){if(!host.querySelector('.technical-refresh-notice')){const note=element('aside','','technical-refresh-notice');note.append(element('p','새 자료가 저장됐습니다. 작성 중인 내용은 유지했습니다. 현재 화면은 이전 자료입니다. 새 결과를 불러오면 작성 중인 내용은 초기화됩니다.'));const reload=element('button','새 결과 불러오기');reload.type='button';reload.onclick=()=>{host.dataset.dirty='';host.dataset.key='';note.remove();mountUnifiedTechnical(panel,detail.flow);};note.append(reload);host.prepend(note);}return;}
+ host.dataset.loading=key;const ticket=host.dataset.ticket=String(Date.now()+Math.random());if(!host.querySelector('#unified-technical'))host.textContent='통합 기술분석 보고서를 불러오는 중…';
+ api(`/api/documents/${doc}/technical-report`).then(value=>{if(activeDoc?.id!==doc||host.dataset.ticket!==ticket)return;host.innerHTML=value.html;host.dataset.key=key;host.dataset.dirty='';host.oninput=()=>host.dataset.dirty='yes';host.onchange=()=>host.dataset.dirty='yes';window.URSTechnicalReport?.mount(host,doc);}).catch(error=>{if(host.dataset.ticket===ticket)host.textContent=error.message;}).finally(()=>{if(host.dataset.ticket===ticket)host.dataset.loading='';});
+}
 function mountFlow(){
  if(!activeDoc||!detail)return;
  if(!detail.flow)throw new Error('단계별 화면 API가 없는 이전 서버입니다. 서버 업데이트·재시작이 필요합니다.');
@@ -30,14 +39,13 @@ function mountFlow(){
  $('flow-dots').replaceChildren();for(const step of info.steps){const dot=element('span','','flow-dot'+(step.passed?' done':'')+(step.index===index?' active':''));dot.setAttribute('aria-label',`${step.index+1}단계 ${step.passed?'완료':'미완료'}`);if(step.index===index)dot.setAttribute('aria-current','step');$('flow-dots').append(dot);}
  const panels=Array.from({length:5},(_,i)=>$('flow-panel-'+i));
  for(const id of ['html-access','html-result'])if($(id).parentNode!==panels[0])panels[0].append($(id));if($('layout-editor').parentNode!==panels[1])panels[1].append($('layout-editor'));
- const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[2];if(verifyBox.parentNode!==verifyPanel)verifyPanel.append(verifyBox);const analysisBox=$('view-analysis').parentElement;if(analysisBox.parentNode!==panels[3])panels[3].append(analysisBox);if($('approval-panel').parentNode!==panels[4])panels[4].append($('approval-panel'));
+ const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[2];if(verifyBox.parentNode!==verifyPanel)verifyPanel.append(verifyBox);$('view-analysis').textContent='분석 실행 기록 보기 (상세)';const analysisBox=$('view-analysis').parentElement;if(!$('analysis-archive')){const archive=element('details');archive.id='analysis-archive';archive.append(element('summary','분석 실행·저장 기록 (상세)'));panels[3].append(archive);}if(analysisBox.parentNode!==$('analysis-archive'))$('analysis-archive').append(analysisBox);if($('approval-panel').parentNode!==panels[4])panels[4].append($('approval-panel'));
  if(!$('review-css-repair')){
   const box=element('section','','review-css-repair');box.id='review-css-repair';box.style.cssText='border-top:1px solid #dce6ed;margin-top:20px;padding-top:16px';
   const toggle=element('button','독립검증에서 찾은 항목 선택');toggle.type='button';toggle.id='review-css-open';
   const form=element('div');form.id='review-css-form';form.hidden=true;form.style.cssText='max-width:720px;margin-top:16px';
   const findings=element('div');findings.id='review-css-records';const chooseAll=element('button','모두 선택');chooseAll.type='button';chooseAll.id='review-css-all';
   const runSelected=element('button','선택한 문제 수정 · 유료 API','primary');runSelected.id='review-css-selected-run';runSelected.type='button';runSelected.disabled=true;
-  const customerLink=element('a','고객 질문 문서 보기');customerLink.id='review-customer-questions';customerLink.target='_blank';customerLink.rel='noopener';const markedLink=element('a','고객 확인 표시 보고서 보기');markedLink.id='review-customer-report';markedLink.target='_blank';markedLink.rel='noopener';
   const selectionNote=element('p');selectionNote.id='review-selected-summary';selectionNote.setAttribute('role','status');const selectedLink=element('a','선택한 항목 확인·수정 (무료 새 탭)');selectedLink.id='review-selected-details';selectedLink.target='_blank';selectedLink.rel='noopener';selectedLink.className='download';selectedLink.style.cssText='margin-right:12px;margin-bottom:12px';selectedLink.hidden=true;
   const manual=element('details');manual.id='review-css-manual';manual.append(element('summary','화면 캡처로 추가 수정 (선택)'));
   const captureLabel=element('label','참고 화면 캡처 첨부');captureLabel.htmlFor='review-css-captures';const captureInput=element('input');captureInput.type='file';captureInput.multiple=true;captureInput.accept='image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';captureInput.id='review-css-captures';captureInput.hidden=true;const chooseCapture=element('button','캡처 파일 선택');chooseCapture.type='button';chooseCapture.id='review-css-choose-capture';chooseCapture.onclick=()=>captureInput.click();const captureCount=element('span','0 / 3장');captureCount.id='review-css-capture-count';captureCount.style.marginLeft='12px';
@@ -47,7 +55,7 @@ function mountFlow(){
   const runManual=element('button','캡처 요청으로 CSS 수정 · 유료 API','primary');runManual.id='review-css-run';runManual.type='button';
   const hint=element('p','독립검증의 수정·점검 항목입니다. 원문 자체의 고객 확인 사항은 고객 질문 문서로 분리했습니다.');
   const state=element('p');state.id='review-css-state';state.setAttribute('role','status');const link=element('a','수정된 보고서 보기');link.id='review-css-result';link.target='_blank';link.rel='noopener';link.hidden=true;
-  manual.append(captureLabel,captureInput,chooseCapture,captureCount,drop,previews,pagesLabel,capturePages,noteLabel,notes,element('p','이 캡처는 수정 참고용이며 보고서 사진으로 삽입하지 않습니다.','muted small'),runManual);form.append(findings,chooseAll,customerLink,document.createTextNode(' · '),markedLink,selectionNote,selectedLink,runSelected,hint,manual);box.append(toggle,form,state,link);verifyPanel.append(box);
+  manual.append(captureLabel,captureInput,chooseCapture,captureCount,drop,previews,pagesLabel,capturePages,noteLabel,notes,element('p','이 캡처는 수정 참고용이며 보고서 사진으로 삽입하지 않습니다.','muted small'),runManual);form.append(findings,chooseAll,selectionNote,selectedLink,runSelected,hint,manual);box.append(toggle,form,state,link);verifyPanel.append(box);
   let targetContext=null,cssRunning=false,selectionKey='',referenceFiles=[];
   function resetCustom(){referenceFiles=[];captureInput.value='';previews.replaceChildren();captureCount.textContent='0 / 3장';notes.value='';manual.open=false;for(const n of capturePages.querySelectorAll('input'))n.checked=false;}
   box.resetCSSRequest=resetCustom;
@@ -64,7 +72,7 @@ function mountFlow(){
   toggle.onclick=async()=>{
    form.hidden=!form.hidden;if(form.hidden)return;toggle.disabled=true;
    try{
-    const docId=activeDoc.id;customerLink.href=`/api/documents/${docId}/customer-questions.html`;markedLink.href=`/api/documents/${docId}/customer-report.html`;targetContext=await api(`/api/documents/${docId}/review-css-targets`);capturePages.replaceChildren();for(const number of [...new Set(targetContext.targets.map(t=>t.page))]){const label=element('label');const check=element('input');check.type='checkbox';check.value=number;check.dataset.capturePage=number;label.append(check,document.createTextNode(' '+number+'쪽'));capturePages.append(label);}
+    const docId=activeDoc.id;targetContext=await api(`/api/documents/${docId}/review-css-targets`);capturePages.replaceChildren();for(const number of [...new Set(targetContext.targets.map(t=>t.page))]){const label=element('label');const check=element('input');check.type='checkbox';check.value=number;check.dataset.capturePage=number;label.append(check,document.createTextNode(' '+number+'쪽'));capturePages.append(label);}
     findings.replaceChildren();const review=targetContext.review;const entries=review?.issues||[];
     findings.append(element('p',review?`독립검증 기록 · 보고서 버전 ${review.revision} → 수정 대상 버전 ${targetContext.revision}`:'현재 보고서에 연결된 독립검증 기록이 없습니다.'));
     selectionKey=review?'urs-css-selected:'+docId+':'+review.target+':'+review.attempt+':'+review.payload_sha256:'';let remembered=[];try{remembered=JSON.parse(sessionStorage.getItem(selectionKey)||'[]');if(!Array.isArray(remembered))remembered=[];}catch{}
@@ -124,8 +132,18 @@ function mountFlow(){
   const note=review?.running?'현재 보고서 버전 '+info.revision+' 독립검증 실행 중입니다.':review?.failure?'현재 보고서 버전 '+info.revision+' 독립검증 실패: '+review.failure:info.review_completion.reason;
   $('verification-result-note').textContent=note+(older.length?' · 이전 보고서 버전 '+[...new Set(older.map(r=>r.revision))].join(', ')+'의 검증 결과가 저장돼 있습니다. 상단 저장된 검증 결과에서 볼 수 있습니다.':'');
  }
+ if(!$('review-journey')){const guide=element('section','','review-journey');guide.id='review-journey';const title=element('h3');title.id='review-journey-title';const text=element('p');text.id='review-journey-text';const action=element('button','','primary');action.type='button';action.id='review-primary-action';guide.append(title,text,action);verifyPanel.prepend(guide);}
+ const complete=info.review_completion?.complete;const pending=info.review_completion?.pending?.length||0;const running=!!detail.current_review?.reviews.verify?.running;const failed=detail.current_review?.reviews.verify?.failure;const hasResult=!$('view-verification').disabled;const startVerify=[...$('process-buttons').querySelectorAll('button')].find(b=>b.textContent==='독립 검증 실행');
+ $('review-journey').classList.toggle('complete',!!complete);
+ $('review-journey-title').textContent=complete?'독립검증 검토가 끝났습니다':failed?'최근 독립검증에 실패했습니다':running?'독립검증 실행 중입니다':pending?`남은 확인 항목 ${pending}개`:'독립검증 결과를 확인하세요';
+ $('review-journey-text').textContent=complete?'다음 화살표를 누르면 기술 쟁점·고객 질문·이메일을 함께 보는 기술분석 보고서로 이동합니다. 이동은 무료입니다.':failed?failed+' 이전 검증 기록은 보존된 열람용 자료입니다. 새 검증은 실행 버튼을 눌렀을 때만 유료로 진행합니다.':hasResult?'검증 결과에서 남은 항목을 확인하세요. 문구 항목은 ‘수정 저장’ 또는 ‘수정 불필요’로 처리합니다. '+info.review_completion.reason:running?'결과가 저장되면 이 화면의 버튼이 자동으로 바뀝니다.':info.review_completion.reason+' 독립검증 실행 버튼을 누른 뒤 결과를 확인하세요. 실행할 때만 API 비용이 발생합니다.';
+ $('review-primary-action').textContent=complete?'기술분석 보고서로 →':running?'독립검증 실행 중…':failed&&hasResult?'이전 검증 기록 보기':hasResult?'검증 결과 열고 처리하기':'독립검증 시작 · 유료 API';
+ $('review-primary-action').disabled=running||!complete&&!hasResult&&(!startVerify||startVerify.disabled);
+ $('review-primary-action').onclick=()=>complete?$('flow-next').click():hasResult?$('view-verification').click():startVerify?.click();
+
+ if(index===3)mountUnifiedTechnical(panels[3],info);
  $('edit-layout').disabled=$('edit-layout').disabled||!info.steps[1].can_enter;
- $('flow-next').textContent=index===3?'검토 마치고 다음 →':'다음 단계 →';
+ $('flow-next').textContent=index===3?'검토 마치고 다음 →':index===2?'다음: 기술분석 보고서 →':'다음 단계 →';
  $('flow-back').disabled=index===0;$('flow-next').disabled=index===4||!info.steps[index].passed||!info.steps[index+1].can_enter;
  $('flow-state').textContent=index===3&&info.steps[index].passed?'분석 결과 저장됨 · '+({PASS:'AI 판정 PASS',NEEDS_REVIEW:'확인 필요',FAIL:'오류 발견'}[info.analysis?.status]||'판정 확인'):(info.steps[index].passed?'완료':info.steps[index].reason);$('flow-state').classList.toggle('passed',info.steps[index].passed);
  $('flow-report-link').hidden=!info.revision;if(info.revision){$('flow-report-link').href=`/api/documents/${activeDoc.id}/report.html?revision=${info.revision}`;$('flow-report-link').textContent=`사진 포함 보고서 열기 · 버전 ${info.revision}`;}

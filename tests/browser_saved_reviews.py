@@ -37,7 +37,7 @@ def main():
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
     result=opened.value;result.wait_for_load_state();result.set_viewport_size({'width':1280,'height':1600});assert '남은 확인 1개'==result.locator('#work-title').inner_text();finding=result.locator('[data-issue="0"]')
     finding.locator('[data-after]').fill(TYPED);assert w.status('fixture',doc)['revision']==1
-    finding.screenshot(path=str(ROOT/'docs/evidence/saved-review-easy-edit.png'));finding.locator('[data-save-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 2')");assert finding.locator('[data-before]').get_attribute('readonly') is not None;assert finding.locator('[data-select]').count()==0,'Batch selection must not exist'
+    finding.screenshot(path=str(ROOT/'docs/evidence/saved-review-easy-edit.png'));finding.locator('[data-save-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 2')",timeout=180000);assert finding.locator('[data-before]').get_attribute('readonly') is not None;assert finding.locator('[data-select]').count()==0,'Batch selection must not exist'
     with result.context.expect_page() as opened:result.locator('#corrected-report').click()
     corrected=opened.value;corrected.wait_for_load_state();assert TYPED in corrected.locator('body').inner_text() and BEFORE not in corrected.locator('body').inner_text();corrected.close()
     assert w.report_html('fixture',doc,revision=1)==original;assert TYPED.encode() in w.report_html('fixture',doc,revision=2)

@@ -102,8 +102,9 @@ class ReportTransportTests(unittest.TestCase):
                 self.assertEqual(http(path+'/report-task')[1]['state'],'running')
                 self.assertEqual(http('/api/me')[0],200)
                 self.assertEqual(http(path+'/run',{'stage':'report','background':True})[0],202)
-                gate.set();deadline=time.monotonic()+5
-                while http(path+'/report-task')[1]['state']=='running' and time.monotonic()<deadline:time.sleep(.05)
+                gate.set();deadline=time.monotonic()+180
+                # Poll at a realistic UI rate while Chromium validates the completed fixture.
+                while http(path+'/report-task')[1]['state']=='running' and time.monotonic()<deadline:time.sleep(.5)
                 self.assertEqual(http(path+'/report-task')[1]['state'],'finished')
                 self.assertEqual(len(calls),1);self.assertEqual(calls[0][0]['max_output_tokens'],16000);self.assertIsNone(calls[0][1]['timeout'])
                 self.assertEqual(http(path+'/detail')[1]['reports']['state'],'current')

@@ -55,7 +55,8 @@ def main():
     assert page.locator('#flow-next').inner_text()=='검토 마치고 다음 →' and page.locator('#flow-next').is_disabled();assert page.locator('.flow-panel').count()==1
     page.get_by_role('button',name='기술 분석 실행',exact=True).click();page.locator('#confirm-review-run').click();page.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
     assert calls==['technical_analysis'] and page.locator('#flow-next').is_enabled()
-    with context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
+    page.locator('#analysis-archive').evaluate('(e)=>e.open=true')
+    with context.expect_page() as opened:page.get_by_role('button',name='분석 실행 기록 보기 (상세)',exact=True).click()
     result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.wait_for_function("()=>!document.querySelector('#analysis-next').disabled")
     for text in [QUESTION,IMPACT,ANSWER,EFFECT,'SKU-5']:assert text in result.locator('main').inner_text(),text
     assert result.locator('.technical-summary').count()==0

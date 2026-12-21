@@ -1,3 +1,4 @@
+from stored_report_seed import clone_seed,store_seed
 import tempfile,json,sqlite3,unittest,hashlib
 from pathlib import Path
 from unittest.mock import patch
@@ -8,12 +9,14 @@ from urs import targets
 from urs.usage_audit import preview
 class TargetTests(unittest.TestCase):
  def setUp(self):
+  if clone_seed(self):return
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.w=Workspace(Path(self.tmp.name)/'db.sqlite');self.w.add_user('alice','fixture-password-123');self.w.add_user('bob','fixture-password-456')
   p=self.w.create_project('alice','target fixture');self.doc=self.w.upload('alice',p,'source.pdf',visual_pdf());self.w.save_report_settings('alice',PROMPT);self.w.processing.provider=ReportAI(RAW.replace('src=urs-image:9:8','src=urs-image:1:1'));self.w.run('alice',self.doc,'report')
   # Preserve r1 and failed current r2, matching SG6 state, without changing old rows.
   with self.w.workflow.connect() as db:
    job=self.w.workflow._job(db,self.doc);content=json.loads(job['content']);content['revision']=2;db.execute('UPDATE jobs SET revision=2,content=? WHERE id=?',(json.dumps(content),self.doc))
   self.html=b'<!doctype html><html><body>A4 exact bytes</body></html>'
+  store_seed(self)
  def snapshot(self):
   with self.w.workflow.connect() as db:return {t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in ('jobs','artifacts','results','events','approvals','documents','report_settings','ai_usage')}
  def register(self):return targets.register(self.w,'alice',self.doc,1,'report-a4.html',self.html)

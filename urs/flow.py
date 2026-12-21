@@ -3,7 +3,7 @@ import json
 from urs.workflow import Blocked
 from urs.review_state import assessment,layout
 
-TITLES=['보고서 확인','CSS 배치','독립검증·문구 수정','기술분석','직원 승인']
+TITLES=['보고서 확인','CSS 배치','독립검증·문구 수정','기술분석 보고서','직원 승인']
 
 def state(workspace,owner,document):
     original=workspace.original(owner,document)
@@ -13,11 +13,15 @@ def state(workspace,owner,document):
     css=layout(workspace,owner,document,revision)['prepared'] if selected else False
     with workspace.workflow.connect() as db:
         analysis=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(f'displayed:{document}:{revision}',)).fetchone() if selected else None
-    analyzed=bool(checked['complete'] and analysis and analysis['state']=='finished' and analysis['payload'] is not None)
+    from urs.review_policy import analysis_matches
+    with workspace.workflow.connect() as db:verification=db.execute('SELECT * FROM target_reviews WHERE id=?',(checked['source']['attempt'],)).fetchone() if checked.get('source') else None
+    current_analysis=analysis_matches(analysis,verification)
+    analyzed=bool(checked['complete'] and current_analysis)
     analysis_reason='현재 보고서의 기술분석을 실행하세요.'
     if analysis:
         if analysis['state']=='running':analysis_reason='기술분석 실행 중입니다. 결과가 저장될 때까지 기다리세요.'
         elif analysis['state']=='failed':analysis_reason='기술분석 실행 실패: '+json.loads(analysis['evidence']).get('reason','실패 기록을 확인하세요.')
+        elif not current_analysis:analysis_reason='현재 독립검증 이후의 기술분석 결과가 필요합니다. 이전 결과는 이력에 보존됩니다.'
         elif analysis['status']!='PASS':analysis_reason='결과 확인 후 다음으로 이동할 수 있습니다. 미해결 사항과 AI 판정은 그대로 남습니다.'
     legacy=workspace.status(owner,document)
     done=[bool(selected),css,checked['complete'],analyzed,bool(legacy['approved'])]

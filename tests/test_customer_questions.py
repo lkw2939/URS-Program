@@ -9,9 +9,17 @@ from urs.review_state import check_layout
 from urs.review_policy import customer_context,decision
 
 class CustomerQuestionTests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  cls.seed=tempfile.TemporaryDirectory();cls.seed_path=Path(cls.seed.name)/'seed.sqlite';w=Workspace(cls.seed_path);w.add_user('a','fixture-password-123');project=w.create_project('a','fixture');cls.doc=w.upload('a',project,'fixture.pdf',visual_pdf());w.save_report_settings('a',PROMPT)
+  cls.raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1').replace('</section>','<p>시험은 <strong>6시간</strong>입니다.</p><p>폭은 48인치(1217 mm)입니다.</p></section>');w.processing.provider=ReportAI(cls.raw);w.run('a',cls.doc,'report');cls.html=w.report_html('a',cls.doc,revision=1);check_layout(w,'a',cls.doc,1,hashlib.sha256(cls.html).hexdigest())
+ @classmethod
+ def tearDownClass(cls):cls.seed.cleanup()
  def setUp(self):
-  self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.w=Workspace(Path(self.tmp.name)/'fixture.sqlite');self.w.add_user('a','fixture-password-123');project=self.w.create_project('a','fixture');self.doc=self.w.upload('a',project,'fixture.pdf',visual_pdf());self.w.save_report_settings('a',PROMPT)
-  raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1').replace('</section>','<p>시험은 <strong>6시간</strong>입니다.</p><p>폭은 48인치(1217 mm)입니다.</p></section>');self.provider=ReportAI(raw);self.w.processing.provider=self.provider;self.w.run('a',self.doc,'report');self.html=self.w.report_html('a',self.doc,revision=1);check_layout(self.w,'a',self.doc,1,hashlib.sha256(self.html).hexdigest());self.target=f'displayed:{self.doc}:1'
+  import sqlite3
+  self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);path=Path(self.tmp.name)/'fixture.sqlite'
+  with sqlite3.connect(self.seed_path) as source,sqlite3.connect(path) as destination:source.backup(destination)
+  self.w=Workspace(path);self.provider=ReportAI(self.raw);self.w.processing.provider=self.provider;self.target=f'displayed:{self.doc}:1'
  def review(self,body):
   with patch.object(self.provider,'review_pdf',return_value=body):targets.run(self.w,'a',self.doc,self.target,'verify')
  def question(self,**extra):

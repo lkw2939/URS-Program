@@ -1,3 +1,4 @@
+from stored_report_seed import clone_seed,store_seed
 """Temporary documents only; no paid calls, including correction preview/apply."""
 import hashlib,html,json,os,tempfile,unittest
 from pathlib import Path
@@ -23,6 +24,7 @@ ISSUES=[{'page':1,'severity':'오류','title_ko':'원문은 권장인데 번역�
 class CorrectionTests(unittest.TestCase):
  def setUp(self):
   self.enterContext(patch.dict(os.environ,ENV,clear=True));self.network=self.enterContext(patch('urllib.request.urlopen',side_effect=AssertionError('Paid API forbidden')))
+  if clone_seed(self):return
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.w=Workspace(Path(self.tmp.name)/'fixture.sqlite');self.w.add_user('alice','fixture-password-123');self.w.add_user('bob','fixture-password-456');project=self.w.create_project('alice','Repair fixture');self.doc=self.w.upload('alice',project,'URS fixture.pdf',visual_pdf());self.w.save_report_settings('alice',PROMPT)
   self.raw=RAW.replace('src=urs-image:9:8','src=urs-image:1:1').replace('</section>','<p>'+BEFORE+'</p></section>');self.provider=ReportAI(self.raw);self.w.processing.provider=self.provider;self.w.run('alice',self.doc,'report')
   with patch.object(self.provider,'report_html',side_effect=AIError('모의 새 생성 실패')):self.w.run('alice',self.doc,'report')
@@ -35,6 +37,7 @@ class CorrectionTests(unittest.TestCase):
    db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(self.doc,1,'employee-answers',b'{"kept":"answer"}'))
    db.execute('INSERT INTO approvals VALUES(?,?,?)',(self.doc,1,'alice'))
   self.old=self.w.report_html('alice',self.doc,revision=1)
+  store_seed(self)
  def proposed(self,changes=None):
   return corrections.preview(self.w,'alice',self.doc,self.target,self.attempt,changes or [{'issue_id':'0','before':BEFORE,'after':AFTER}])
  def test_result_distinguishes_errors_confirmation_layout_and_unknown_transport(self):

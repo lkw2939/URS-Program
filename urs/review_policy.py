@@ -2,6 +2,7 @@
 import json
 
 VERSION='translation-only-v1'
+CONTEXT_FIELDS=('requirement_ko','requirement','specification','concern_ko','description','impact_ko','impact','expected_answer_ko','required_information_ko','decision_effect_ko')
 
 def decision(body):
     from urs.review_results import issues
@@ -9,13 +10,15 @@ def decision(body):
     deferred=[i for i in entries if i['customer_confirmation']]
     for item in deferred:
         raw=body.get('issues',[])[int(item['id'])]
-        if isinstance(raw,dict):item['report_quote_ko']=raw.get('report_quote_ko') or raw.get('current_ko') or raw.get('before') or ''
+        if isinstance(raw,dict):
+            item.update({k:raw[k] for k in CONTEXT_FIELDS if k in raw})
+            item['report_quote_ko']=raw.get('report_quote_ko') or raw.get('current_ko') or raw.get('before') or ''
     extra=body.get('customer_questions',[])
     if isinstance(extra,list):
         for index,raw in enumerate(extra):
             if not isinstance(raw,dict):continue
             parsed=issues({'issues':[{**raw,'issue_type':'customer'}]})
-            if parsed:deferred.append({**parsed[0],'id':'customer:'+str(index),'report_quote_ko':raw.get('report_quote_ko') or ''})
+            if parsed:deferred.append({**{k:raw[k] for k in CONTEXT_FIELDS if k in raw},**parsed[0],'id':'customer:'+str(index),'report_quote_ko':raw.get('report_quote_ko') or ''})
     blocking=[i for i in entries if not i['customer_confirmation']]
     status=body.get('status','UNVERIFIED')
     # A bare failure, unknown finding, program defect or uncertain translation stays blocked.
@@ -74,3 +77,21 @@ def analysis_body(body,findings):
                     if not questions[index].get(field) and value:questions[index][field]=value
     result['questions']=questions
     return result
+
+
+def analysis_matches(row,verification):
+    """A finished analysis belongs to the latest verification, never a newer verification."""
+    if not row or row['state']!='finished' or not row['payload']:return False
+    evidence=json.loads(row['evidence'] or '{}');handoff=evidence.get('customer_handoff',{}).get('findings',[])
+    if not verification:return not bool(handoff)
+    if verification['state']!='finished' or not verification['payload']:return False
+    from datetime import datetime,timezone
+    try:
+        a=datetime.fromisoformat(row['created']);v=datetime.fromisoformat(verification['created'])
+        if a.tzinfo is None:a=a.replace(tzinfo=timezone.utc)
+        if v.tzinfo is None:v=v.replace(tzinfo=timezone.utc)
+        if a<v:return False
+    except (TypeError,ValueError):return False
+    basis=evidence.get('review_basis',{}).get('source')
+    if basis and (basis.get('attempt')!=verification['id'] or basis.get('target')!=verification['target']):return False
+    return all(item.get('origin_attempt')==verification['id'] for item in handoff if isinstance(item,dict))

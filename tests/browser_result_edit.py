@@ -38,7 +38,7 @@ def main():
     assert '저장된 원문 인용이 없습니다.' in page.locator('[data-issue="0"] .source-context').inner_text()
     uncertain.screenshot(path=str(ROOT/'docs/evidence/review-source-visible.png'))
     def save(row,revision):
-     row.locator('[data-save-item]').click();page.wait_for_function("n=>document.querySelector('#correction-status').textContent.includes('버전 '+n)",arg=revision)
+     row.locator('[data-save-item]').click();page.wait_for_function("n=>document.querySelector('#correction-status').textContent.includes('버전 '+n)",arg=revision,timeout=180000)
     row=page.locator('[data-issue="0"]');assert page.locator('#next-stage').is_disabled();assert row.locator('[data-before]').evaluate('(e)=>e.getBoundingClientRect().width')>600
     save(row,2);assert row.locator('[data-before]').get_attribute('readonly') is not None;assert page.locator('[data-issue="1"] [data-after]').is_editable();assert page.locator('[data-issue="2"] [data-after]').is_editable();assert page.locator('#next-stage').is_disabled()
     uncertain=page.locator('[data-issue="1"]');uncertain.locator('[data-page]').select_option('1');save(uncertain,3);assert page.locator('#next-stage').is_disabled()

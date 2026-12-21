@@ -49,7 +49,7 @@ def main():
      if index!=4:assert page.locator('#approval-panel').count()==0
     def next_step(index):page.locator('#flow-next').click();screen(index)
     def run_review(name):
-     page.get_by_role('button',name=name,exact=True).click();page.wait_for_function("()=>!!document.querySelector('#confirm-review-run')||['completed','failed'].includes(document.querySelector('#message').dataset.state)");
+     (page.locator('#review-primary-action') if name=='독립 검증 실행' else page.get_by_role('button',name=name,exact=True)).click();page.wait_for_function("()=>!!document.querySelector('#confirm-review-run')||['completed','failed'].includes(document.querySelector('#message').dataset.state)");
      assert page.locator('#message').get_attribute('data-state')!='failed',page.locator('#message').inner_text()
      if page.locator('#confirm-review-run').count():page.locator('#confirm-review-run').click()
      page.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
@@ -58,7 +58,7 @@ def main():
     page.screenshot(path=str(ROOT/'docs/evidence/workflow-report.png'),full_page=True)
     next_step(1);assert page.locator('#flow-next').is_disabled();assert page.locator('#confirm-layout').is_visible();old_detail=page.request.get(base+f'/api/documents/{doc}/detail').json()
     worker=context.new_page();worker.goto(base+f'/documents/{doc}/css');worker.locator('#edit-layout').click()
-    worker.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'",timeout=60000)
+    worker.wait_for_function("()=>['completed','failed'].includes(document.querySelector('#message').dataset.state)",timeout=180000);assert worker.locator('#message').get_attribute('data-state')=='completed',worker.locator('#message').inner_text()
     assert worker.locator('#flow-next').is_enabled() and calls==['css']
     assert worker.locator('#message').get_attribute('data-operation')=='css'
     assert 'CSS 작업이 완료되었습니다.' in worker.locator('#message').inner_text()
@@ -97,13 +97,14 @@ def main():
     assert '독립검증 결과가 저장되었습니다.' in page.locator('#message').inner_text()
     assert page.locator('#message').get_attribute('data-operation')=='verify'
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
-    result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.locator('[data-issue="0"] [data-after]').fill(AFTER);result.locator('[data-issue="0"] [data-save-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 3')")
+    result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.locator('[data-issue="0"] [data-after]').fill(AFTER);result.locator('[data-issue="0"] [data-save-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 3')",timeout=180000)
     result.wait_for_function("()=>!document.querySelector('#next-stage').disabled");assert '기술분석으로 이동' in result.locator('#next-stage').inner_text();assert 'AI 재검증 전' in result.locator('#review-completion').inner_text();assert result.locator('#reverify').is_enabled();assert calls==['css','verify']
     result.screenshot(path=str(ROOT/'docs/evidence/workflow-corrected.png'),full_page=True)
     # Actual next button goes directly to analysis on the corrected report; no final-review screen.
     result.locator('#next-stage').click();result.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='4'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert result.locator('.flow-panel').count()==1;result.close()
     page.bring_to_front();page.wait_for_function("()=>!document.querySelector('#flow-next').disabled");screen(2);assert page.locator('#flow-next').is_enabled();next_step(3);run_review('기술 분석 실행');assert calls==['css','verify','analyze']
-    with page.context.expect_page() as opened:page.get_by_role('button',name='기술분석 결과 보기',exact=True).click()
+    page.locator('#analysis-archive').evaluate('(e)=>e.open=true')
+    with page.context.expect_page() as opened:page.get_by_role('button',name='분석 실행 기록 보기 (상세)',exact=True).click()
     technical=opened.value;technical.wait_for_load_state();assert '시험 시간의 적용 기준은 무엇인가요?' not in technical.locator('.technical-narrative').inner_text()
     with context.expect_page() as opened:technical.locator('#customer-question-document').click()
     questions=opened.value;questions.wait_for_load_state();assert '시험 시간의 적용 기준은 무엇인가요?' in questions.locator('body').inner_text();questions.close();technical.close()

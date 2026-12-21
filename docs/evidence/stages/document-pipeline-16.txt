@@ -9,6 +9,6 @@ test_owner_access_and_fingerprint_are_bound (test_customer_questions.CustomerQue
 test_separate_schema_does_not_block_or_make_negative_counts (test_customer_questions.CustomerQuestionTests.test_separate_schema_does_not_block_or_make_negative_counts) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 34.518s
+Ran 9 tests in 50.365s
 
 OK

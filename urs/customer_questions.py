@@ -28,7 +28,7 @@ def collect(workspace,owner,document):
   if not isinstance(item,dict):return
   question=_text(item.get('question_ko'),item.get('question'))
   if not question:return
-  key=re.sub(r'[\s?.。]+','',question);pages=_pages(item,original['pages'])
+  pages=_pages(item,original['pages']);key=(re.sub(r'[\s?.。]+','',question),tuple(pages),_text(item.get('requirement_ko'),item.get('requirement')),_text(item.get('concern_ko'),item.get('problem_ko')),_text(item.get('source_en')),json.dumps(item.get('evidence',item.get('references',[])),ensure_ascii=False,sort_keys=True))
   refs=item.get('evidence',item.get('references',[]));refs=refs if isinstance(refs,list) else []
   why=_text(item.get('why_ko'),item.get('reason_ko'),item.get('why'),item.get('problem_ko'),item.get('problem'),item.get('concern_ko'),item.get('reason'),item.get('purpose_ko'),item.get('rationale'),item.get('impact_ko'))
   quote=_text(item.get('report_quote_ko'),item.get('current_ko'),item.get('before'))
@@ -36,29 +36,27 @@ def collect(workspace,owner,document):
   for label,keys in [('원문 조건',('requirement_ko','requirement','specification')),('확인할 내용',('concern_ko','problem_ko','description')),('실무에 미치는 영향',('impact_ko','impact')),('필요한 답변·자료',('expected_answer_ko','required_information_ko')),('확인 후 결정할 내용',('decision_effect_ko',))]:
    value=_text(*(item.get(k) for k in keys))
    if value and value not in (why,question) and value not in [d['text'] for d in details]:details.append({'label':label,'text':value})
+  record={'origin':origin,'reason':why,'details':details}
   if key in seen:
    q=questions[seen[key]];q['pages']=sorted(set(q['pages']+pages));q['origins'].append(origin)
-   if not q['reason']:q['reason']=why
+   if why and why not in q['reason'].split('\n\n'):q['reason']='\n\n'.join(v for v in (q['reason'],why) if v)
+   q['records'].append(record)
    if not q['report_quote_ko']:q['report_quote_ko']=quote
    q['evidence']+=refs
    for detail in details:
     if detail not in q['details']:q['details'].append(detail)
    return
-  seen[key]=len(questions);questions.append({'id':'Q'+str(len(questions)+1),'title':_text(item.get('title_ko'),item.get('title'),question),'question':question,'reason':why,'pages':pages,'source_en':_text(item.get('source_en')),'evidence':refs,'report_quote_ko':quote,'origins':[origin],'details':details})
+  seen[key]=len(questions);questions.append({'id':'Q'+str(len(questions)+1),'title':_text(item.get('title_ko'),item.get('title'),question),'question':question,'reason':why,'pages':pages,'source_en':_text(item.get('source_en')),'evidence':refs,'report_quote_ko':quote,'origins':[origin],'details':details,'records':[record]})
  for item in findings:add(item,{'kind':'verify','target':item['origin_target'],'attempt':item['origin_attempt']})
  with workspace.workflow.connect() as db:
   verification=db.execute('SELECT * FROM target_reviews WHERE id=?',(source['attempt'],)).fetchone() if source else None
   analysis=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(target,)).fetchone()
- analysis_used=False
+ analysis_used=False;analysis_body=None
  if analysis:
-  valid=analysis['state']=='finished' and bool(analysis['payload']);evidence=json.loads(analysis['evidence'] or '{}');handoff=evidence.get('customer_handoff',{}).get('findings',[])
-  if verification:
-   av,vv=_when(analysis['created']),_when(verification['created'])
-   valid=valid and bool(av and vv and av>=vv) and verification['state']=='finished'
-   valid=valid and all(i.get('origin_attempt')==verification['id'] for i in handoff if isinstance(i,dict))
-  elif handoff:valid=False
+  from urs.review_policy import analysis_matches
+  valid=analysis_matches(analysis,verification)
   if valid:
-   body=json.loads(analysis['payload']);groups=[body.get(k,[]) for k in ('questions','customer_questions','conflicts','sections','issues')]
+   body=json.loads(analysis['payload']);analysis_body=body;groups=[body.get(k,[]) for k in ('questions','customer_questions','conflicts','sections','issues')]
    if isinstance(body.get('report'),dict):groups.append(body['report'].get('sections',[]))
    for group in groups:
     if isinstance(group,list):
@@ -68,7 +66,7 @@ def collect(workspace,owner,document):
    analysis_used=True
   else:notes.append('저장된 기술분석은 최신 독립검증과 연결되지 않았거나 완료되지 않아 현재 질문에 섞지 않았습니다. 이전 결과는 이력에 보존됩니다.')
  if verification and verification['state']!='finished':notes.append('최근 독립검증이 완료되지 않아 이전 질문을 현재 질문으로 재사용하지 않았습니다.')
- data={'document':document,'name':original['name'],'revision':revision,'html':html,'html_sha256':hashlib.sha256(html).hexdigest(),'questions':questions,'review_source':source,'analysis_used':analysis_used,'notes':notes}
+ data={'page_count':original['pages'],'document':document,'name':original['name'],'revision':revision,'html':html,'html_sha256':hashlib.sha256(html).hexdigest(),'questions':questions,'review_source':source,'analysis_used':analysis_used,'analysis_body':analysis_body,'analysis_record':{'attempt':analysis['id'],'created':analysis['created'],'status':analysis['status'],'state':analysis['state'],'reason':json.loads(analysis['evidence'] or '{}').get('reason','')} if analysis else None,'notes':notes}
  data['question_fingerprint']=hashlib.sha256(json.dumps({'report':data['html_sha256'],'questions':questions,'source':source},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
  return data
 

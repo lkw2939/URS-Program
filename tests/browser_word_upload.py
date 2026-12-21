@@ -65,6 +65,8 @@ def main():
                 page.get_by_role('button', name='HTML 보고서 비용 확인 (무료)', exact=True).click()
                 page.wait_for_function("() => ![...document.querySelectorAll('#process-buttons button')].find(b=>b.textContent==='보고서 생성').disabled")
                 page.get_by_role('button', name='보고서 생성', exact=True).click()
+                page.wait_for_function("()=>!document.querySelector('#view-html').disabled||document.querySelector('#message').dataset.state==='failed'",timeout=180000)
+                assert page.locator('#view-html').is_enabled(),page.locator('#message').inner_text()
                 page.get_by_role('button', name='최종 보고서 보기(사진 포함)', exact=True).click()
                 frame = page.frame_locator('#report-preview')
                 frame.locator('img').wait_for()

@@ -293,7 +293,7 @@ def render(workspace,owner,document,target,attempt):
     s+='<p id="verification-verdict">독립검증 적용 판정: '+esc(data['status'])+' · '+verdict+'. 원문 조건에 대한 고객 확인은 기술분석에서 다루며 이 판정을 막지 않습니다. 번역 오류·미확인 번역·프로그램 문제는 별도 해결이 필요합니다.</p>'
     s+=f'<nav class="screen-only"><a id="verified-report" href="{base}/report.html?revision={data["revision"]}" target="_blank" rel="noopener">검증에 사용한 직원용 보고서 보기 · 버전 {data["revision"]}</a><a href="/?document={document}&amp;step=3">URS 보고서 검토로 돌아가기</a></nav>'
     s+='<!-- review-record-details --></details>'
-    s+='<p><a target="_blank" rel="noopener" href="'+base+'/customer-questions.html">고객 질문 문서</a> · <a target="_blank" rel="noopener" href="'+base+'/customer-report.html">고객 확인 표시 보고서</a></p>'
+    s+='<p class="review-next-hint">고객 질문과 기술 쟁점은 다음 단계의 기술분석 보고서에서 함께 확인합니다.</p>'
     from urs.review_css import action as review_action
     css_items=[i for i in data['issues'] if not i['customer_confirmation']]
     s+='<section class="screen-only result-css-repair" id="result-css-repair"><h2>독립검증에서 찾은 항목</h2><p>번역·오타·표·사진·프로그램 점검 항목을 보여 줍니다. 원문 자체의 고객 확인 사항은 고객 질문 문서에서 확인하세요.</p><div id="result-css-findings">'
@@ -304,7 +304,7 @@ def render(workspace,owner,document,target,attempt):
 
     s+='<section class="result-step-nav screen-only"><button type="button" id="next-stage" disabled>다음 단계 →</button><a id="return-workflow" href="/?document='+esc(document)+'&amp;step=3">작업 화면</a><p id="next-stage-reason" role="status"></p></section>'
     if data['status']!=data['stored_status']:s+='<details class="past-policy"><summary>이전 판정</summary><p class="notice">과거 저장 판정 '+esc(data['stored_status'])+'은 보존했습니다. 고객 확인 분리 정책을 적용한 현재 판정입니다. 새 AI 검증을 실행한 결과는 아닙니다.</p></details>'
-    if data['customer_count']:s+='<p class="customer-handoff" id="customer-handoff"><a target="_blank" rel="noopener" href="'+base+'/customer-questions.html">고객 질문 문서 보기</a> · '+str(data['customer_count'])+'건 · 독립검증 수정 목록과 분리했습니다.</p>'
+    if data['customer_count']:s+='<p class="customer-handoff" id="customer-handoff">고객 확인 '+str(data['customer_count'])+'건은 다음 기술분석 보고서로 넘겼습니다. 답변 대기는 독립검증 완료를 막지 않습니다.</p>'
     s+='<section id="findings"><h2>고칠 항목</h2>'
     if data['customer_count'] and all(i['customer_confirmation'] for i in data['issues']):s+='<p>고칠 문구가 없습니다.</p>'
     elif not data['issues']:s+='<p>고칠 문구가 없습니다.</p>'

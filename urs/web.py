@@ -76,9 +76,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 path = urlparse(self.path).path
                 if not post and re.fullmatch(r'/documents/[a-fA-F0-9]{32}/css/?',path):
                     self.reply(200,(STATIC / 'index.html').read_bytes(),'text/html; charset=utf-8');return
-                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/server-status.js', '/report-text-edit.js'):
-                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/analysis-email.js':'analysis-email.js','/server-status.js':'server-status.js','/report-text-edit.js':'report-text-edit.js'}[path]
-                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/analysis-email.js':'text/javascript','/server-status.js':'text/javascript','/report-text-edit.js':'text/javascript'}[path]
+                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/server-status.js', '/report-text-edit.js', '/technical-report.js', '/technical-report.css'):
+                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/analysis-email.js':'analysis-email.js','/server-status.js':'server-status.js','/report-text-edit.js':'report-text-edit.js','/technical-report.js':'technical-report.js','/technical-report.css':'technical-report.css'}[path]
+                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/analysis-email.js':'text/javascript','/server-status.js':'text/javascript','/report-text-edit.js':'text/javascript','/technical-report.js':'text/javascript','/technical-report.css':'text/css'}[path]
                     self.reply(200, (STATIC / file).read_bytes(), kind + '; charset=utf-8')
                     return
                 body = {}
@@ -342,6 +342,13 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.review_state import check_layout
                             enter(workspace,owner,document,1,body['revision'])
                             self.reply(200,check_layout(workspace,owner,document,body['revision'],body['expected_sha256']))
+                        elif not post and action in ('technical-report','technical-report.html'):
+                            from urs.unified_technical import load,fragment,document as technical_document
+                            info=load(workspace,owner,document)
+                            self.reply(200,{'html':fragment(info),'source':info['fingerprint'],'revision':info['revision'],'completed':info['completed']} if action=='technical-report' else technical_document(info),'application/json; charset=utf-8' if action=='technical-report' else 'text/html; charset=utf-8',review=action=='technical-report.html')
+                        elif post and action=='technical-question-note':
+                            from urs.unified_technical import save_note
+                            self.reply(200,save_note(workspace,owner,document,body))
                         elif not post and action in ('customer-questions.html','customer-report.html'):
                             from urllib.parse import parse_qs
                             query=parse_qs(urlparse(self.path).query)

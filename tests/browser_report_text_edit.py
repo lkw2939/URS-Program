@@ -29,7 +29,7 @@ def main():
     def edit(before,after):
      page.locator('#edit-report-text').click();page.locator('#report-text-before').wait_for(state='visible');page.wait_for_function("()=>!document.querySelector('#report-text-before').disabled");page.locator('#report-text-before').fill(before);page.locator('#report-text-after').fill(after);page.wait_for_function("()=>document.querySelector('#report-text-match-list').children.length>0")
     def saved(revision):
-     page.locator('#report-text-save').click();page.wait_for_function('(n)=>document.querySelector("#message").textContent.includes("새 버전 "+n)&&!document.querySelector("#report-text-editor").open',arg=revision)
+     page.locator('#report-text-save').click();page.wait_for_function('(n)=>document.querySelector("#message").textContent.includes("새 버전 "+n)&&!document.querySelector("#report-text-editor").open',arg=revision,timeout=180000)
      page.wait_for_function("()=>document.querySelector('#review').dataset.currentStep==='1'")
      assert 'revision='+str(revision) in page.locator('#final-html').get_attribute('href')
     edit('첫 번째','첫 단계');page.wait_for_function("()=>!document.querySelector('#report-text-save').disabled");assert page.locator('#report-text-preview-before').inner_text()=='첫 번째' and page.locator('#report-text-preview-after').inner_text()=='첫 단계';assert w.status('fixture',doc)['revision']==1

@@ -84,9 +84,9 @@
   const pending=data.issues.filter(i=>!i.applied&&!i.no_change&&!applied.has(i.id)&&!i.customer_confirmation&&(i.kind==='error'||i.kind==='review'||i.text_integrity));
   if(!pending.length&&!data.flow?.review_completion?.complete&&data.issues.some(i=>i.kind==='program'&&!i.text_integrity||i.kind==='layout'))next=1;
   const historical=!data.can_edit;
-  const eligible=historical||!!steps[next]?.can_enter&&!pending.length;const reason=pending.length?'남은 '+pending.length+'개 항목을 수정하거나 수정 불필요로 저장하세요.':eligible?'이 단계의 문구 수정이 끝났습니다. 다음 단계로 이동하세요.':steps.find((s,i)=>i<next&&!s.passed)?.reason||'남은 수정 항목과 실행 상태를 확인하세요.';
+  const eligible=historical||!!steps[next]?.can_enter&&!pending.length;const reason=pending.length?'남은 '+pending.length+'개 항목을 수정하거나 수정 불필요로 저장하세요.':eligible?'독립검증 항목 처리가 끝났습니다. ‘기술분석으로 이동’ 화살표를 누르세요. 이동은 무료입니다.':steps.find((s,i)=>i<next&&!s.passed)?.reason||'남은 수정 항목과 실행 상태를 확인하세요.';
   if($('work-title'))$('work-title').textContent=historical?'이전 검증 결과':pending.length?'남은 확인 '+pending.length+'개':eligible?(data.no_change_count?'검토를 마쳤습니다':'모두 고쳤습니다'):'확인이 필요합니다';
-  if($('work-instruction'))$('work-instruction').textContent=!historical&&!pending.length&&!eligible?reason:'';
+  if($('work-instruction'))$('work-instruction').textContent=historical?'현재 보고서 작업으로 돌아가 다음 단계를 확인하세요.':reason;
   for(const id of ['next-stage','next-stage-bottom'])if($(id)){const button=$(id);button.textContent=historical?'현재 보고서 작업으로 돌아가기 →':eligible?titles[next]:pending.length?'남은 '+pending.length+'개 처리 후 다음 →':'먼저 실행 상태를 확인하세요';button.disabled=!eligible;button.onclick=()=>{const destination=historical?((data.flow?.frontier??0)+1):next+1;const url=workflowUrl(data.document,destination);if(destination===2)window.open(url,'_blank','noopener');else location.href=url;};}
   for(const id of ['next-stage-reason','next-stage-reason-bottom'])if($(id))$(id).textContent=!historical&&eligible&&next===1?'이동과 현재 배치 확인은 무료입니다. 실제 사진·표의 잘림이 남아 CSS·배치 다듬기를 실행할 때만 유료 API를 사용합니다.':historical||eligible||pending.length?'':reason;
   if($('next-action-summary'))$('next-action-summary').textContent='다음에 할 일 · '+(eligible?titles[next].replace(' →','')+' 버튼을 누르세요.':reason);
