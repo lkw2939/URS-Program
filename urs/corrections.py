@@ -81,7 +81,7 @@ def decide(workspace,owner,document,body,direct_choice=False):
         if not state['can_edit']:raise Blocked('현재 보고서의 최신 검증 결과에서 판단을 저장하세요.')
         if body.get('expected_revision')!=state['editable_revision'] or body.get('expected_sha256')!=state['editable_sha256']:raise Blocked('보고서가 변경됐습니다. 현재 내용을 다시 확인하세요.')
         item=next((i for i in state['issues'] if i['id']==body.get('issue_id')),None)
-        if not item or item.get('applied') or item['customer_confirmation'] or not (item['can_propose'] or item.get('can_manual')):raise Blocked('이 항목은 수정 불필요로 처리할 수 없습니다.')
+        if not item or item.get('applied') or item['customer_confirmation']:raise Blocked('이 항목은 수정 불필요로 처리할 수 없습니다.')
         action=body.get('decision');reason=body.get('reason','')
         if action not in ('no_change','reopen'):raise ValueError('처리 방법을 확인하세요.')
         if action=='no_change' and not direct_choice and (body.get('confirmed') is not True or not isinstance(reason,str) or not 5<=len(reason.strip())<=2000):raise Blocked('원문을 대조한 뒤 수정이 필요 없는 이유를 5자 이상 적어 주세요.')

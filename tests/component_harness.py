@@ -18,7 +18,7 @@ def install(page):
         const host=document.querySelector('#flow-details');
         for(const id of ['technical-details','check-results']){const n=document.getElementById(id);if(n&&n.parentNode!==host)host.append(n);}
         document.querySelectorAll('.flow-panel,#process-buttons .execution-cost,#advanced-targets').forEach(n=>n.hidden=false);
-        document.querySelectorAll('.flow-cost,#flow-details').forEach(d=>d.open=true);
+        document.querySelectorAll('.flow-cost,#flow-details,#review-run-options,#review-result-archive').forEach(d=>d.open=true);
       };
       new MutationObserver(open).observe(document.body,{subtree:true,childList:true});open();
     });})();''')

@@ -18,6 +18,8 @@ def main():
   finding={'page':1,'severity':'오류','issue_type':'translation','title_ko':'권장 사항을 의무로 번역했습니다.','before':BEFORE,'after':AFTER,'reason':'원문은 권장 사항입니다. 의무 조건으로 견적하지 않도록 수정합니다.','source_en':'The customer should perform the test.'}
   def fixture(name,extra,items):
    doc=w.upload('fixture',project,name,visual_pdf());provider=ReportAI(base_raw.replace('</section>',extra+'</section>'));w.processing.provider=provider;w.run('fixture',doc,'report');target=f'displayed:{doc}:1'
+   from urs.review_state import check_layout
+   check_layout(w,'fixture',doc,1,__import__('hashlib').sha256(w.report_html('fixture',doc,revision=1)).hexdigest())
    with patch.object(provider,'review_pdf',return_value={'status':'FAIL','issues':items}):targets.run(w,'fixture',doc,target,'verify')
    return doc,target,targets.overview(w,'fixture',doc,target)['reviews']['verify']['attempt']
   doc,target,attempt=fixture('모의 간단 수정.pdf','<p>'+BEFORE+'</p>',[finding,{'page':1,'issue_type':'customer','severity':'확인 필요','reason':'원문의 시험 시간 확인 필요','question_ko':'4시간과 2시간 중 어느 시험 기준을 적용하나요?'}]);original=w.report_html('fixture',doc,revision=1)
@@ -39,34 +41,30 @@ def main():
     def open_result(d,t,a):page.goto(base+f'/api/documents/{d}/target-result.html?target={t}&stage=verify&attempt={a}');page.locator('#work-title').wait_for()
 
     open_result(program,program_target,program_attempt)
-    assert 'CSS로 이동' in page.locator('#next-stage').inner_text()
-    assert '무료' in page.locator('#next-stage-reason').inner_text()
+    assert page.locator('#next-stage').is_disabled()
     with w.workflow.connect() as db:before_usage=[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
-    css=context.new_page();css.goto(base+f'/documents/{program}/css')
-    css.locator('#confirm-layout').click();css.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'",timeout=180000)
+    page.locator('#review-check-layout').click();page.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('배치 확인 완료')",timeout=180000)
     page.bring_to_front();page.evaluate("()=>window.dispatchEvent(new Event('focus'))")
     page.wait_for_function("()=>document.querySelector('#next-stage').textContent.includes('기술분석으로 이동')")
     assert page.locator('#next-stage').is_enabled() and len(program_provider.calls)==1
     with w.workflow.connect() as db:
      assert before_usage==[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
      assert db.execute('SELECT status FROM target_reviews WHERE id=?',(program_attempt,)).fetchone()[0]=='FAIL'
-    css.close()
     open_result(doc,target,attempt);assert '남은 확인 1개'==page.locator('#work-title').inner_text();assert page.locator('#next-stage').is_disabled()
     card=page.locator('[data-issue="0"]');assert card.locator('[data-before]').input_value()==BEFORE and card.locator('[data-after]').input_value()==AFTER
-    assert card.locator('[data-before]').is_visible() and card.locator('[data-after]').is_visible();assert card.locator('[data-save-item]').is_visible() and card.locator('[data-save-item]').is_enabled();assert not card.locator('.finding-explanation').evaluate('(e)=>e.open');assert not page.locator('.review-records').evaluate('(e)=>e.open');assert page.locator('#bulk-corrections,[data-select]').count()==0;assert '여러 항목을 함께 저장할 때 선택' not in page.locator('body').text_content()
+    assert card.locator('[data-before]').is_visible() and card.locator('[data-after]').is_visible();assert card.locator('[data-save-item]').is_visible() and card.locator('[data-save-item]').is_enabled();assert card.locator('.finding-problem').is_visible();assert card.locator('.finding-explanation').count()==0 or not card.locator('.finding-explanation').evaluate('(e)=>e.open');assert not page.locator('.review-records').evaluate('(e)=>e.open');assert page.locator('#bulk-corrections,[data-select]').count()==0;assert '여러 항목을 함께 저장할 때 선택' not in page.locator('body').text_content()
     assert page.locator('#new-result').is_hidden()
     assert '실제 전송' not in page.locator('body').inner_text() and 'SHA-256' not in page.locator('body').inner_text()
     paragraph=card.locator('[data-before]');assert paragraph.evaluate('(e)=>parseFloat(getComputedStyle(e).lineHeight)')>=30;assert paragraph.evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')>=16
     assert card.locator('textarea').first.is_visible();assert page.locator('[data-select],#bulk-corrections').count()==0;assert card.locator('.proposal').evaluate('(e)=>e.open');card.evaluate('(e)=>e.classList.remove("advanced-mode")')
     page.screenshot(path=str(ROOT/'docs/evidence/simple-review-before.png'),full_page=True)
     with w.workflow.connect() as db:old=tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(attempt,)).fetchone())
-    assert w.report_html('fixture',doc,revision=1)==original;card.locator('[data-save-item]').click();page.wait_for_function("()=>document.querySelector('#work-title').textContent.includes('모두 고쳤습니다')",timeout=180000)
-    assert page.locator('#next-stage').is_enabled();assert 'CSS로 이동' in page.locator('#next-stage').inner_text();assert '무료' in page.locator('#next-stage').inner_text();assert '유료 API' in page.locator('#next-stage-reason').inner_text();assert page.locator('.finish-rule').count()==0
+    assert w.report_html('fixture',doc,revision=1)==original;card.locator('[data-save-item]').click();page.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 2')",timeout=180000);page.locator('#review-check-layout').click();page.wait_for_function("()=>document.querySelector('#work-title').textContent.includes('모두 고쳤습니다')",timeout=180000)
+    assert page.locator('#next-stage').is_enabled();assert '기술분석으로 이동' in page.locator('#next-stage').inner_text();assert page.locator('.finish-rule').count()==0
     assert AFTER.encode() in w.report_html('fixture',doc,revision=2) and BEFORE.encode() not in w.report_html('fixture',doc,revision=2);assert w.report_html('fixture',doc,revision=1)==original
     with w.workflow.connect() as db:assert tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(attempt,)).fetchone())==old
     page.screenshot(path=str(ROOT/'docs/evidence/simple-review-done.png'),full_page=True);result_url=page.url
-    with page.context.expect_page() as css_opened:page.locator('#next-stage').click()
-    css_tab=css_opened.value;css_tab.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='2'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert '버전 2' in css_tab.locator('#layout-edit-state').inner_text();assert page.url==result_url and page.locator('#work-title').is_visible();css_tab.close()
+    page.locator('#next-stage').click();page.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='4'")
     # Duplicate locations and missing proposals must never be silently guessed or marked done.
     open_result(duplicate,duplicate_target,duplicate_attempt);page.locator('[data-issue="0"] [data-save-item]').click();page.wait_for_function("()=>document.querySelector('[data-item-status]').textContent.includes('수정 위치')");assert w.status('fixture',duplicate)['revision']==1 and page.locator('#next-stage').is_disabled()
     open_result(unknown,unknown_target,unknown_attempt);assert page.locator('[data-use-recommendation]').count()==0;assert page.locator('[data-issue="0"] [data-after]').is_visible() and page.locator('[data-issue="0"] [data-after]').input_value()=='';assert page.locator('#next-stage').is_disabled()
@@ -77,8 +75,7 @@ def main():
     row.locator('[data-no-change]').click();page.wait_for_function("()=>!document.querySelector('#next-stage').disabled");assert w.report_html('fixture',unchanged,revision=1)==unchanged_html
     with w.workflow.connect() as db:assert db.execute('SELECT status FROM target_reviews WHERE id=?',(unchanged_attempt,)).fetchone()[0]=='FAIL';assert db.execute('SELECT COUNT(*) FROM artifacts WHERE document=? AND kind LIKE ?',(unchanged,'review-decision:%')).fetchone()[0]==3
     result_url=page.url
-    with context.expect_page() as css_opened:page.locator('#next-stage').click()
-    css_tab=css_opened.value;css_tab.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='2'&&document.querySelector('#review').getAttribute('aria-busy')==='false'");assert '버전 1' in css_tab.locator('#layout-edit-state').inner_text();assert page.url==result_url;css_tab.close()
+    page.locator('#next-stage').click();page.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='4'")
     # Analysis formatting uses stored mocked data, without rewriting it or invoking a provider.
     report=w.report_html('fixture',doc,revision=2).decode();analysis={'status':'PASS','issues':[],'sections':[{'title_ko':'주요 사양','text':'첫 문단: 치수 120 mm를 유지합니다.\n\n두 번째 문단: 모델 SKU-5를 사용합니다.'}],'conflicts':[{'page':1,'text':'시운전 조건은 4시간, 실제 인수 시험은 2시간입니다.','reason':'적용 기준을 고객에게 확인해야 합니다.'}],'questions':[{'question_ko':'어느 시험 시간을 적용하나요?','reason_ko':'견적과 인수 조건을 확정하기 위해 필요합니다.'}]}
     from urs.review_state import check_layout

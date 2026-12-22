@@ -90,7 +90,7 @@ def assessment(w,owner,doc,rev):
         accepted=decisions(w,owner,doc,rev,row['target'],row['id'])
         entries=issues(json.loads(row['payload']),w.original(owner,doc)['pages'])
         def resolved(item):
-            if item['customer_confirmation']:return True
+            if item['customer_confirmation'] or item['id'] in accepted:return True
             if item['kind']=='layout':return quality['prepared']
             if item['kind']=='program' and not item.get('text_integrity'):
                 # A browser audit proves display only, not every program/mapping defect.
@@ -105,8 +105,8 @@ def assessment(w,owner,doc,rev):
         # A recommendation only. No automatic paid call, no invented source-check evidence.
         critical=re.compile(r'\b[A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*\b|\d+(?:[.,]\d+)*|%|mm|kg|MPa|필수|의무|금지|이상|이하|반드시|않|조건|최소|최대',re.I)
         result['reverification_recommended']=any(critical.findall(p.get('before',''))!=critical.findall(p.get('after','')) for p in applied.values())
-        result['reason']=('AI 검증 통과' if result['status']=='AI_PASS' else '직원 검토·수정 완료 · AI 재검증 전') if result['complete'] else '수정본의 배치 확인이 필요합니다. CSS 단계에서 무료로 확인하세요.' if reviewed else '남은 항목을 수정 저장하거나 수정 불필요로 저장하세요.'
-        if not reviewed and any(i['id'] in pending and i['kind']=='program' and not i.get('text_integrity') for i in entries):result['reason']='프로그램 점검이 남아 있습니다. 사진·배치는 CSS에서 확인하고, 그 밖의 프로그램 문제는 운영 담당자가 해결해야 합니다.'
+        result['reason']=('AI 검증 통과' if result['status']=='AI_PASS' else '직원 검토·수정 완료 · AI 재검증 전') if result['complete'] else '수정본의 배치 확인이 필요합니다. 독립검증 화면의 현재 배치 확인을 누르세요.' if reviewed else '남은 항목을 수정 저장하거나 수정 불필요로 저장하세요.'
+        if not reviewed and any(i['id'] in pending and i['kind']=='program' and not i.get('text_integrity') for i in entries):result['reason']='프로그램 점검 항목을 확인하세요. 수정이 필요 없으면 해당 항목의 수정 불필요를 누르세요.'
         return result
     return result
 

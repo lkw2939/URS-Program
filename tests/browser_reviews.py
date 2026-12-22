@@ -35,12 +35,13 @@ def main():
     assert page.get_by_role('button',name='독립 검증 실행',exact=True).is_enabled();assert page.get_by_role('button',name='기술 분석 실행',exact=True).is_disabled()
     assert '독립검증' in page.locator('#process-buttons').inner_text()
     assert '이전 실행 실패 기록 (당시 90초 제한)' in page.locator('#process-buttons').inner_text()
-    page.get_by_role('button',name='독립 검증 비용 확인 (무료)',exact=True).click();page.wait_for_function("() => document.querySelector('#process-buttons').textContent.includes('이번 1회 (설정 단가 기준)')")
+    page.locator('#review-run-options').evaluate_all('(es)=>es.forEach(e=>e.open=true)');page.get_by_role('button',name='독립 검증 비용 확인 (무료)',exact=True).click();page.wait_for_function("() => document.querySelector('#process-buttons').textContent.includes('이번 1회 (설정 단가 기준)')")
     # A stale/different screen identity must be rejected before any model request.
     rejected=page.evaluate('''async (doc) => {const me=await (await fetch('/api/me')).json();const r=await fetch('/api/documents/'+doc+'/current-review-run',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify({stage:'verify',expected_revision:99,expected_sha256:'wrong'})});return {status:r.status,body:await r.json()};}''',doc)
     assert rejected['status']==409 and not calls,rejected
-    page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.wait_for_function("() => document.querySelector('#process-buttons').textContent.includes('실행 중')")
-    gate.set();page.get_by_role('button',name='독립검증 결과 보기',exact=True).wait_for();page.wait_for_function("() => !document.querySelector('#view-verification').disabled")
+    page.locator('#review-run-options').evaluate_all('(es)=>es.forEach(e=>e.open=true)');page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.wait_for_function("() => document.querySelector('#process-buttons').textContent.includes('실행 중')")
+    gate.set();page.locator('#view-verification').wait_for(state='attached');page.wait_for_function("() => !document.querySelector('#view-verification').disabled")
+    page.locator('#review-result-archive').evaluate('(e)=>e.open=true')
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
     result=opened.value;result.wait_for_load_state();assert '보고서 버전 2' in result.locator('header').inner_text();assert '독립검증' in result.title();assert '독립검증 적용 판정: PASS' in result.locator('#verification-verdict').text_content();assert result.locator('.finding:not(.manual)').count()==0;assert '1건' in result.locator('#customer-handoff').inner_text();result.screenshot(path=str(ROOT/'docs/evidence/review-verification.png'),full_page=True)
     page.get_by_role('button',name='기술 분석 비용 확인 (무료)',exact=True).click();page.wait_for_timeout(200)

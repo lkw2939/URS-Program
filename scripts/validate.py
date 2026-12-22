@@ -31,6 +31,7 @@ def main():
               ('staff-report-browser',[sys.executable,'tests/browser_staff_report_view.py'],'final-staff-report-browser.txt'),
               ('a4-generation-browser',[sys.executable,'tests/browser_a4_generation.py'],'final-a4-generation-browser.txt'),
               ('unified-technical-browser',[sys.executable,'tests/browser_unified_technical.py'],'final-unified-technical-browser.txt'),
+              ('inline-review-browser',[sys.executable,'tests/browser_inline_review.py'],'final-inline-review-browser.txt'),
               ('customer-questions-browser',[sys.executable,'tests/browser_customer_questions.py'],'final-customer-questions-browser.txt'),
               ('review-css-selection-browser',[sys.executable,'tests/browser_review_css_selection.py'],'final-review-css-selection-browser.txt'),
               ('scoped-css-browser',[sys.executable,'tests/browser_scoped_css.py'],'final-scoped-css-browser.txt'),
@@ -42,11 +43,12 @@ def main():
               ('technical-analysis-browser',[sys.executable,'tests/browser_technical_analysis.py'],'final-technical-analysis-browser.txt'),
               ('report-text-edit-browser',[sys.executable,'tests/browser_report_text_edit.py'],'final-report-text-edit-browser.txt'),
               ('html-artifacts',[sys.executable,'tests/html_smoke.py'],'final-html.txt')]
-    runs=[]
+    runs=[];prior_targeted=[]
     if '--resume' in sys.argv:
         # Reuse only a verified successful prefix. Shared/application source changes
         # invalidate it; a failed browser's own script may be corrected and rerun.
         previous=json.loads((OUT/'validation-summary.json').read_text())
+        prior_targeted=previous.get('targeted_rechecks',[])
         prior=previous['runs']
         prefix=[]
         for entry in prior:
@@ -82,7 +84,7 @@ def main():
     evidence={str(p.relative_to(OUT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.rglob('*') if p.is_file() and p.parent==OUT and (p.name.startswith(('final-','html-report-','ai-settings-','synthetic-model-','saved-html-','report-timeout-','review-','a4-target-','cost-','immediate-','correction-','staff-report-','a4-generation-','model-layout-','layout-editor','workflow-','result-edit-','saved-review-','simple-review-','technical-readable','report-edit-')) or p.name in ('html-comparison.json','html-request-contract.json'))}
     stage_file=OUT/'stages/stage-results.json'
     unit_stages=json.loads(stage_file.read_text()) if stage_file.exists() else []
-    summary={'resumed_validation':resumed,'unit_stages':unit_stages,'scope':'synthetic fixtures and mocked AI transport only','runs':runs,'source_sha256':manifest,'evidence_sha256':evidence,
+    summary={'resumed_validation':resumed,'targeted_rechecks':prior_targeted,'unit_stages':unit_stages,'scope':'synthetic fixtures and mocked AI transport only','runs':runs,'source_sha256':manifest,'evidence_sha256':evidence,
              'real_openai_verified':False,'real_customer_urs_verified':False,'accuracy_99_demonstrated':False,
              'all_requirements_completed':False}
     (OUT/'validation-summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')

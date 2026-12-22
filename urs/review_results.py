@@ -96,7 +96,18 @@ def load(workspace,owner,document,target,attempt):
     derived,applied=continuation(workspace,owner,document,editable_revision,selected['parent_revision'],target,attempt) if current and selected['kind']=='stored_final' else (False,{})
     from urs.correction_context import decisions
     assessments=decisions(workspace,owner,document,editable_revision,target,attempt) if current else {}
+    css_applied={}
+    if derived:
+        cursor=editable_revision;visited=set();payload_sha=hashlib.sha256(row['payload'].encode() if isinstance(row['payload'],str) else row['payload']).hexdigest()
+        with workspace.workflow.connect() as db:
+            while cursor!=selected['parent_revision'] and cursor not in visited:
+                visited.add(cursor);parts={r['kind']:json.loads(r['payload']) for r in db.execute("SELECT kind,payload FROM artifacts WHERE document=? AND revision=? AND kind IN ('report-metadata','layout-refinement')",(document,cursor))};receipt=parts.get('layout-refinement',{});selection=receipt.get('scoped_css_repair',{}).get('review_selection',{})
+                if receipt.get('accepted') and selection.get('target')==target and selection.get('attempt')==attempt and selection.get('payload_sha256')==payload_sha:
+                    for ident in selection.get('issue_ids',[]):css_applied.setdefault(ident,cursor)
+                cursor=parts.get('report-metadata',{}).get('parent_revision')
+                if type(cursor) is not int:break
     for entry in entries:
+        entry['css_applied_revision']=css_applied.get(entry['id'])
         entry['applied']=applied.get(entry['id']);entry['no_change']=assessments.get(entry['id'])
     from urs.flow import state as flow_state
     flow=flow_state(workspace,owner,document)
@@ -295,13 +306,8 @@ def render(workspace,owner,document,target,attempt):
     s+='<!-- review-record-details --></details>'
     s+='<p class="review-next-hint">고객 질문과 기술 쟁점은 다음 단계의 기술분석 보고서에서 함께 확인합니다.</p>'
     from urs.review_css import action as review_action
-    css_items=[i for i in data['issues'] if not i['customer_confirmation']]
-    s+='<section class="screen-only result-css-repair" id="result-css-repair"><h2>독립검증에서 찾은 항목</h2><p>번역·오타·표·사진·프로그램 점검 항목을 보여 줍니다. 원문 자체의 고객 확인 사항은 고객 질문 문서에서 확인하세요.</p><div id="result-css-findings">'
-    for item in css_items:
-        pages='원문 '+'·'.join(map(str,item['pages']))+'쪽' if item['pages'] else '쪽수 기록 없음'
-        s+='<label class="css-finding"><input type="checkbox" data-css-finding value="'+esc(item['id'])+'"><span><strong>'+esc(review_action(item)['label']+' · '+pages+' · '+item['title'])+'</strong>'+('<span>'+esc(item['problem'])+'</span>' if item['problem'] else '')+'</span></label>'
-    s+='</div>'+('<button type="button" id="result-css-all">모두 선택</button>' if len(css_items)>1 else '')+'<a id="open-scoped-css" class="button" target="_blank" rel="noopener" href="/?document='+esc(document)+'&amp;step=3&amp;repair=css">CSS 수정하기 (새 탭)</a><p id="scoped-css-context" class="muted"></p></section>'
-
+    # A single editor per finding; the CSS action is mounted beside these findings.
+    css_items=[i for i in data['issues'] if not i['customer_confirmation'] and review_action(i)['kind']=='css']
     s+='<section class="result-step-nav screen-only"><button type="button" id="next-stage" disabled>다음 단계 →</button><a id="return-workflow" href="/?document='+esc(document)+'&amp;step=3">작업 화면</a><p id="next-stage-reason" role="status"></p></section>'
     if data['status']!=data['stored_status']:s+='<details class="past-policy"><summary>이전 판정</summary><p class="notice">과거 저장 판정 '+esc(data['stored_status'])+'은 보존했습니다. 고객 확인 분리 정책을 적용한 현재 판정입니다. 새 AI 검증을 실행한 결과는 아닙니다.</p></details>'
     if data['customer_count']:s+='<p class="customer-handoff" id="customer-handoff">고객 확인 '+str(data['customer_count'])+'건은 다음 기술분석 보고서로 넘겼습니다. 답변 대기는 독립검증 완료를 막지 않습니다.</p>'
@@ -309,12 +315,13 @@ def render(workspace,owner,document,target,attempt):
     if data['customer_count'] and all(i['customer_confirmation'] for i in data['issues']):s+='<p>고칠 문구가 없습니다.</p>'
     elif not data['issues']:s+='<p>고칠 문구가 없습니다.</p>'
     for item in data['issues']:
-        if item['kind']=='layout' or item['customer_confirmation']:continue
-        n=item['id'];kind='처리 완료' if item.get('applied') else {'error':'번역 오류','review':'번역 확인 필요','program':'프로그램 문제'}[item['kind']];can=editable and not item.get('applied') and (item['can_propose'] or item.get('can_manual'))
+        if item['customer_confirmation']:continue
+        n=item['id'];kind='처리 완료' if item.get('applied') else {'error':'번역 오류','review':'번역 확인 필요','program':'프로그램 문제','layout':'배치 확인'}[item['kind']];can=editable and not item.get('applied') and (item['can_propose'] or item.get('can_manual'))
         page_label=' · '.join(str(p)+'쪽' for p in item['pages']) or '쪽 미확인'
         s+=f'<article class="finding {item["kind"]}" id="issue-{n}" data-issue="{n}"><div class="finding-top"><span>{kind} · 원문 {page_label}</span></div><h3>{esc(item["title"])}</h3>'
+        if item['problem'] and item['problem'].rstrip('. ')!=item['title'].rstrip('. '):s+='<p class="finding-problem">'+esc(item['problem'])+'</p>'
+        if item in css_items:s+='<label class="inline-css-choice"><input type="checkbox" data-css-finding value="'+esc(n)+'"> 이 항목 배치 수정에 포함</label>'
         explanation=''
-        if item['problem'] and not (item['kind']=='review' and item['question'].endswith(item['problem'].rstrip('. '))):explanation+='<p>'+esc(item['problem'])+'</p>'
         if item['why']:explanation+='<p class="impact"><strong>실무 영향</strong> · '+esc(item['why'])+'</p>'
         if item['kind']=='review' and item['question']:explanation+='<aside class="customer-question"><strong>확인할 질문</strong><p>'+esc(item['question'])+'</p></aside>'
         if item['kind']=='program':
@@ -333,13 +340,17 @@ def render(workspace,owner,document,target,attempt):
             if item['before']:s+='<div><strong>현재 문장</strong><p>'+esc(item['before'])+'</p></div>'
             if item['after']:s+='<div><strong>고칠 문장</strong><p>'+esc(item['after'])+'</p></div>'
             s+='</div><p class="muted">이전 결과는 수정할 수 없습니다.</p>'
+        if not can and editable and not item.get('applied') and not item.get('no_change'):s+='<div class="item-actions"><button type="button" data-no-change>수정 불필요</button><p data-decision-status role="status"></p></div>'
         if explanation:s+='<details class="finding-explanation"><summary>왜 고쳐야 하나요? · 근거 보기</summary>'+explanation+'</details>'
         s+='</article>'
     if editable:
         manual={'id':'manual:'+str(data['manual_index']),'page':None,'pages':[],'before':'','after':'','can_manual':True}
         s+='<details id="manual-options"><summary>다른 문구 수정 (선택)</summary><article class="finding manual" data-issue="'+manual['id']+'"><h3>다른 문구 직접 수정</h3><p class="muted">이 추가 수정은 지적 항목 개수와 별개입니다.</p>'+editor_html(manual,data)+'</article><button type="button" id="add-manual-correction">직접 수정 항목 추가</button></details>'
     s+='</section>'
-    if data['layout_count']:s+='<details class="layout-notes"><summary>쪽수·줄바꿈 등 표시 차이 '+str(data['layout_count'])+'건 (번역 오류 수에 포함하지 않음)</summary>'+''.join('<p>'+esc(i['problem'] or i['title'])+'</p>' for i in data['issues'] if i['kind']=='layout')+'</details>'
+    s+='<section class="screen-only result-css-repair" id="result-css-repair">'
+    if css_items:s+=('<button type="button" id="result-css-all">배치 항목 모두 선택</button>' if len(css_items)>1 else '')+'<button type="button" id="open-scoped-css" disabled>선택한 배치 문제 수정</button>'
+    s+='<details class="optional-layout"><summary>기타 배치 수정 (선택)</summary><button type="button" id="open-custom-css">캡처로 추가 배치 수정</button></details>'
+    s+='<button type="button" id="review-check-layout">현재 배치 확인 · 무료</button><p id="scoped-css-context" role="status"></p><section id="review-inline-css" hidden><button type="button" id="close-inline-css">배치 수정 닫기</button><iframe id="review-css-editor" title="독립검증 안에서 배치 수정"></iframe></section></section>'
     s+='<p id="correction-status" class="save-status screen-only" role="status"></p>'
     current_link=base+'/report.html?revision='+str(ready['revision']) if ready else '#'
     s+='<section class="actions-panel screen-only" id="next-actions"><h2>'+'저장한 보고서'+'</h2><a id="corrected-report" '+('hidden' if ready and ready['revision']==data['revision'] else '')+' href="'+current_link+'" target="_blank" rel="noopener">'+('수정된 보고서 보기' if ready and ready['revision']!=data['revision'] else '현재 보고서 보기')+'</a><details id="other-review-actions"><summary>다른 작업</summary><button id="reverify" disabled>독립 재검증 실행</button><button id="analyze-current" disabled>기술분석 실행</button><p id="analysis-wait"></p><p id="run-status" role="status"></p><a id="new-result" hidden>새 독립검증 결과 보기</a></details></section>'

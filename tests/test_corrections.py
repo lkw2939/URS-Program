@@ -58,6 +58,18 @@ class CorrectionTests(unittest.TestCase):
   self.assertTrue(load(self.w,'alice',self.doc,self.target,self.attempt)['can_edit'])
   with self.assertRaises(Blocked):self.proposed()
   self.assertFalse(load(self.w,'alice',self.doc,self.target,self.attempt)['execution_report']['reviews']['analyze']['can_run'])
+ def test_program_and_layout_can_be_explicitly_kept_without_changing_ai_verdict(self):
+  from urs.review_state import assessment
+  findings=[{'page':1,'issue_type':'program','title_ko':'원본 사진 영역 확인','problem_ko':'사진에 옆 표가 포함되어 있습니다.'},{'page':1,'issue_type':'layout','category':'pagination','title_ko':'표 배치 확인','problem_ko':'페이지 배치를 확인하세요.'}]
+  with patch.object(self.provider,'review_pdf',return_value={'status':'FAIL','issues':findings}):targets.run(self.w,'alice',self.doc,self.target,'verify')
+  with self.w.workflow.connect() as db:row=db.execute("SELECT id,payload,status FROM target_reviews WHERE target=? AND stage='verify' ORDER BY id DESC",(self.target,)).fetchone();attempt=row['id'];before=(row['payload'],row['status'])
+  state=load(self.w,'alice',self.doc,self.target,attempt);original=self.w.report_html('alice',self.doc,revision=1)
+  for item in state['issues']:corrections.decide(self.w,'alice',self.doc,{'target':self.target,'attempt':attempt,'issue_id':item['id'],'decision':'no_change','expected_revision':state['editable_revision'],'expected_sha256':state['editable_sha256']},direct_choice=True)
+  self.assertTrue(assessment(self.w,'alice',self.doc,1)['complete']);self.assertEqual(assessment(self.w,'alice',self.doc,1)['status'],'EMPLOYEE_COMPLETE');self.assertEqual(self.w.report_html('alice',self.doc,revision=1),original)
+  with self.w.workflow.connect() as db:r=db.execute('SELECT payload,status FROM target_reviews WHERE id=?',(attempt,)).fetchone();self.assertEqual((r['payload'],r['status']),before)
+  corrections.decide(self.w,'alice',self.doc,{'target':self.target,'attempt':attempt,'issue_id':'0','decision':'reopen','expected_revision':state['editable_revision'],'expected_sha256':state['editable_sha256']},direct_choice=True)
+  self.assertFalse(assessment(self.w,'alice',self.doc,1)['complete'])
+
  def test_apply_is_idempotent_and_preserves_old_approval(self):
   p=self.proposed();a=corrections.apply(self.w,'alice',self.doc,p['plan_id']);b=corrections.apply(self.w,'alice',self.doc,p['plan_id']);self.assertEqual(a['revision'],b['revision']);self.assertEqual(self.w.status('alice',self.doc)['revision'],3)
   with self.w.workflow.connect() as db:self.assertEqual(db.execute('SELECT revision FROM approvals').fetchone()[0],1)
@@ -127,13 +139,13 @@ class NoChangeDecisionTests(unittest.TestCase):
   self.assertEqual(state['no_change_issue_ids'],['0']);self.assertEqual(state['error_count'],1);self.assertEqual(state['status'],'FAIL')
   with self.w.workflow.connect() as db:self.assertEqual(tuple(db.execute('SELECT * FROM target_reviews WHERE id=?',(self.attempt,)).fetchone()),original);self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM ai_usage')],usage)
   self.network.assert_not_called()
- def test_reason_confirmation_stale_and_nontext_items_are_blocked(self):
+ def test_stale_or_unconfirmed_decisions_are_blocked_but_layout_can_be_kept(self):
   for updates in ({'reason':''},{'reason':'짧음'},{'confirmed':False},{'expected_sha256':'wrong'},{'expected_revision':99}):
    with self.assertRaises((Blocked,ValueError)):self.decide(**updates)
-  with self.assertRaises(Blocked):self.decide('2')
+  self.decide('2');self.assertIn('2',load(self.w,'alice',self.doc,self.target,self.attempt)['no_change_issue_ids'])
   state=load(self.w,'alice',self.doc,self.target,self.attempt)
   with self.assertRaises(AccessDenied):corrections.decide(self.w,'bob',self.doc,{'target':self.target,'attempt':self.attempt})
-  self.assertEqual(state['no_change_count'],0)
+  self.assertEqual(state['no_change_count'],1)
   pending=self.proposed();self.decide()
   with self.assertRaises(Blocked):corrections.apply(self.w,'alice',self.doc,pending['plan_id'])
  def test_all_employee_decisions_unlock_css_but_never_forge_final_pass(self):

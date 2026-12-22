@@ -28,12 +28,12 @@ def main():
    with patch('urllib.request.urlopen',side_effect=network),sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':1280,'height':1000});__import__("component_harness").install(page);page.goto(f'http://127.0.0.1:{server.server_port}');page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible');page.get_by_role('button',name='Cost fixture',exact=True).click();page.get_by_role('button',name='보고서 검토',exact=True).click()
     assert not calls;assert page.get_by_role('button',name='독립 검증 실행',exact=True).is_enabled()
-    page.get_by_role('button',name='독립 검증 비용 확인 (무료)',exact=True).click();page.wait_for_function("() => document.querySelector('#process-buttons').textContent.includes('이번 1회 (설정 단가 기준)')")
+    page.locator('#review-run-options').evaluate_all('(es)=>es.forEach(e=>e.open=true)');page.get_by_role('button',name='독립 검증 비용 확인 (무료)',exact=True).click();page.wait_for_function("() => document.querySelector('#process-buttons').textContent.includes('이번 1회 (설정 단가 기준)')")
     assert len(calls)==1 and calls[0][0].endswith('/input_tokens');assert '예상 상한 $0.092000 / 1회 실행 한도 $10.00' in page.locator('#process-buttons').inner_text()
     with w.workflow.connect() as db:assert before==[tuple(r) for r in db.execute('SELECT * FROM ai_usage')]
     parts=calls[0][1]['input'][0]['content'];assert len([x for x in parts if x['type']=='input_image'])==3;assert 'data:image/' not in parts[2]['text'];assert base64.b64decode(parts[0]['file_data'].split(',')[1])==w.original('fixture',doc)['original']
     page.locator('#process-buttons').screenshot(path=str(ROOT/'docs/evidence/cost-preview.png'))
-    page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.wait_for_function("() => !document.querySelector('#view-verification').disabled")
+    page.locator('#review-run-options').evaluate_all('(es)=>es.forEach(e=>e.open=true)');page.get_by_role('button',name='독립 검증 실행',exact=True).click();page.wait_for_function("() => !document.querySelector('#view-verification').disabled")
     assert len(calls)==2 and calls[1][0].endswith('/responses');assert calls[0][1]['input']==calls[1][1]['input'];assert calls[1][1]['max_output_tokens']==16000 and calls[1][1]['reasoning']=={'effort':'high'}
     page.locator('#technical-details > summary').click()
     page.get_by_role('button',name='누적 사용량·정산 이력 (조회만)',exact=True).click();page.locator('#usage-preview').wait_for(state='visible');assert '정산 완료' in page.locator('#usage-preview').inner_text();assert '$0.014000' in page.locator('#usage-preview').inner_text();assert '미정산 4건' in page.locator('#usage-preview').inner_text()

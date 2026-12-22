@@ -31,3 +31,9 @@ textarea[data-before]{min-height:90px}textarea[data-after]{min-height:120px}text
 .selected-review-item{border-color:#16788a;box-shadow:0 0 0 2px #16788a18}.selected-review-reference{padding:16px 0;border-top:1px solid #d6e3e8}.selected-review-reference p{line-height:1.9;margin:12px 0}#selected-review-summary h3{margin:0 0 12px}
 
 .result-step-nav{padding:20px 24px;border:1px solid #bcd9d3;background:#eff8f5;border-radius:10px;margin:24px 0}.result-step-nav button{background:#087c77;color:white;padding:15px 24px;font-size:16px}.result-step-nav button:disabled{background:#dce7e7;color:#586e74}.result-step-nav-bottom{position:sticky;bottom:10px;z-index:10;box-shadow:0 6px 24px #183d4520}.review-next-hint{font-size:14px;color:#4c7079}.result-step-nav p{line-height:1.8;margin:12px 0 0}
+
+.inline-css-choice{display:flex;align-items:center;gap:12px;padding:14px 0}.inline-css-choice input{width:20px;height:20px;margin:0}#review-inline-css{margin-top:24px;padding:18px;border:1px solid #cbdde4;border-radius:10px;background:#f8fbfc}#review-css-editor{width:100%;height:700px;border:0;background:#fff;margin-top:16px}.embedded-review{margin:0!important;padding:0!important;max-width:none!important;background:#fff}.embedded-review>main{margin:0;padding:4px}.embedded-review>main>header,.embedded-review .result-step-nav,.embedded-review #other-review-actions{display:none!important}.embedded-review .finding{margin:22px 0}.embedded-review #next-actions{padding:10px 0}
+
+.embedded-review>main{width:100%;max-width:none}.embedded-review .action-progress{display:none!important}.no-change-complete [data-no-change]{display:none!important}.css-complete-note{padding:14px 18px;background:#eaf5ef;border-radius:6px;color:#286b53}
+
+.no-change-complete .item-actions{display:none!important}

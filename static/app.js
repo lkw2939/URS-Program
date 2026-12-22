@@ -39,7 +39,7 @@ function mountFlow(){
  $('flow-dots').replaceChildren();for(const step of info.steps){const dot=element('span','','flow-dot'+(step.passed?' done':'')+(step.index===index?' active':''));dot.setAttribute('aria-label',`${step.index+1}단계 ${step.passed?'완료':'미완료'}`);if(step.index===index)dot.setAttribute('aria-current','step');$('flow-dots').append(dot);}
  const panels=Array.from({length:5},(_,i)=>$('flow-panel-'+i));
  for(const id of ['html-access','html-result'])if($(id).parentNode!==panels[0])panels[0].append($(id));if($('layout-editor').parentNode!==panels[1])panels[1].append($('layout-editor'));
- const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[2];if(verifyBox.parentNode!==verifyPanel)verifyPanel.append(verifyBox);$('view-analysis').textContent='분석 실행 기록 보기 (상세)';const analysisBox=$('view-analysis').parentElement;if(!$('analysis-archive')){const archive=element('details');archive.id='analysis-archive';archive.append(element('summary','분석 실행·저장 기록 (상세)'));panels[3].append(archive);}if(analysisBox.parentNode!==$('analysis-archive'))$('analysis-archive').append(analysisBox);if($('approval-panel').parentNode!==panels[4])panels[4].append($('approval-panel'));
+ const verifyBox=$('view-verification').parentElement;const verifyPanel=panels[2];if(verifyBox.parentNode!==verifyPanel&&verifyBox.parentNode?.id!=='review-result-archive')verifyPanel.append(verifyBox);$('view-analysis').textContent='분석 실행 기록 보기 (상세)';const analysisBox=$('view-analysis').parentElement;if(!$('analysis-archive')){const archive=element('details');archive.id='analysis-archive';archive.append(element('summary','분석 실행·저장 기록 (상세)'));panels[3].append(archive);}if(analysisBox.parentNode!==$('analysis-archive'))$('analysis-archive').append(analysisBox);if($('approval-panel').parentNode!==panels[4])panels[4].append($('approval-panel'));
  if(!$('review-css-repair')){
   const box=element('section','','review-css-repair');box.id='review-css-repair';box.style.cssText='border-top:1px solid #dce6ed;margin-top:20px;padding-top:16px';
   const toggle=element('button','독립검증에서 찾은 항목 선택');toggle.type='button';toggle.id='review-css-open';
@@ -65,6 +65,7 @@ function mountFlow(){
   function selection(){return [...findings.querySelectorAll('input[type=checkbox]:checked')].map(n=>n.value);}
   function cssSelection(){return selection().filter(id=>targetContext?.review?.issues.some(i=>i.id===id&&i.css_eligible));}
   function updateSelection(){const ids=selection(),css=cssSelection(),items=(targetContext?.review?.issues||[]).filter(i=>ids.includes(i.id));runSelected.disabled=cssRunning||!css.length;chooseAll.disabled=cssRunning;runManual.disabled=cssRunning;toggle.disabled=cssRunning;for(const input of [...findings.querySelectorAll('input,select'),...capturePages.querySelectorAll('input')])input.disabled=cssRunning;notes.readOnly=cssRunning;captureInput.disabled=cssRunning;chooseCapture.disabled=cssRunning;for(const button of previews.querySelectorAll('button'))button.disabled=cssRunning;runSelected.textContent=css.length?`선택한 CSS 문제 ${css.length}개 수정 · 유료 API`:'선택한 CSS 문제 수정 · 유료 API';
+   let needsPage=false;for(const row of findings.children){const input=row.querySelector('[data-css-issue]'),needed=!!row.querySelector('[data-css-page]')&&ids.includes(input?.value);row.classList.toggle('needs-page-row',needed);needsPage||=needed;}findings.classList.toggle('needs-page-selection',needsPage);
    selectionNote.textContent=ids.length?`선택 ${ids.length}개 · CSS ${css.length}개 · 문구 ${items.filter(i=>i.action?.kind==='text').length}개 · 프로그램 점검 ${items.filter(i=>i.action?.kind==='program').length}개`:'확인할 항목을 여러 개 체크할 수 있습니다.';selectedLink.hidden=!ids.length;
    if(ids.length&&targetContext?.review){const r=targetContext.review,url=new URL(`/api/documents/${activeDoc.id}/target-result.html`,location.origin);url.searchParams.set('target',r.target);url.searchParams.set('stage','verify');url.searchParams.set('attempt',r.attempt);url.searchParams.set('selected_issues',ids.join(','));url.searchParams.set('selected_source_sha',r.payload_sha256);url.hash='findings';selectedLink.href=url.pathname+url.search+url.hash;}
    for(const panel of findings.querySelectorAll('[data-review-details]'))panel.hidden=!ids.includes(panel.dataset.reviewDetails);if(selectionKey)try{sessionStorage.setItem(selectionKey,JSON.stringify(ids));}catch{}chooseAll.textContent=ids.length===findings.querySelectorAll('input[type=checkbox]').length?'선택 해제':'모두 선택';}
@@ -118,7 +119,7 @@ function mountFlow(){
   runSelected.onclick=()=>busy(runSelected,()=>execute(true));runManual.onclick=()=>busy(runManual,()=>execute(false));
  }
  if($('review-css-repair').dataset.document!==activeDoc.id){$('review-css-repair').dataset.document=activeDoc.id;$('review-css-form').hidden=true;$('review-css-state').textContent='';$('review-css-result').hidden=true;$('review-css-repair').resetCSSRequest();}
- if(index===2&&new URL(location.href).searchParams.get('repair')==='css'){const url=new URL(location.href);url.searchParams.delete('repair');history.replaceState(history.state,'',url);$('review-css-form').hidden=true;queueMicrotask(()=>$('review-css-open').click());}
+ if(index===2&&new URL(location.href).searchParams.get('repair')==='css'){const url=new URL(location.href);url.searchParams.delete('repair');history.replaceState(history.state,'',url);$('review-css-form').hidden=true;$('review-css-repair').dataset.inlineOpened='yes';queueMicrotask(()=>$('review-css-open').click());}
  $('review-results').hidden=true;$('advanced-targets').hidden=true;$('approval-panel').hidden=false;
  if($('process-buttons').parentNode!==panels[index])panels[index].prepend($('process-buttons'));
  for(const group of [...$('process-buttons').children])if(group.dataset.operation)flowOperations.set(group.dataset.operation,group);
@@ -137,9 +138,26 @@ function mountFlow(){
  $('review-journey').classList.toggle('complete',!!complete);
  $('review-journey-title').textContent=complete?'독립검증 검토가 끝났습니다':failed?'최근 독립검증에 실패했습니다':running?'독립검증 실행 중입니다':pending?`남은 확인 항목 ${pending}개`:'독립검증 결과를 확인하세요';
  $('review-journey-text').textContent=complete?'다음 화살표를 누르면 기술 쟁점·고객 질문·이메일을 함께 보는 기술분석 보고서로 이동합니다. 이동은 무료입니다.':failed?failed+' 이전 검증 기록은 보존된 열람용 자료입니다. 새 검증은 실행 버튼을 눌렀을 때만 유료로 진행합니다.':hasResult?'검증 결과에서 남은 항목을 확인하세요. 문구 항목은 ‘수정 저장’ 또는 ‘수정 불필요’로 처리합니다. '+info.review_completion.reason:running?'결과가 저장되면 이 화면의 버튼이 자동으로 바뀝니다.':info.review_completion.reason+' 독립검증 실행 버튼을 누른 뒤 결과를 확인하세요. 실행할 때만 API 비용이 발생합니다.';
- $('review-primary-action').textContent=complete?'기술분석 보고서로 →':running?'독립검증 실행 중…':failed&&hasResult?'이전 검증 기록 보기':hasResult?'검증 결과 열고 처리하기':'독립검증 시작 · 유료 API';
+ $('review-primary-action').textContent=complete?'검토한 항목 보기':running?'독립검증 실행 중…':failed&&hasResult?'이전 검증 기록 보기':hasResult?'검증 결과 열고 처리하기':'독립검증 시작 · 유료 API';
  $('review-primary-action').disabled=running||!complete&&!hasResult&&(!startVerify||startVerify.disabled);
- $('review-primary-action').onclick=()=>complete?$('flow-next').click():hasResult?$('view-verification').click():startVerify?.click();
+ const availableReview=detail.current_review?.reviews.verify;const displayedReview=failed&&availableReview?.attempt?{target:detail.current_review?.id||`displayed:${activeDoc.id}:${info.revision}`,attempt:availableReview.attempt}:info.initial_review;
+ const inlineCSS=new URL(location.href).searchParams.get('inline_css')==='1';
+ if(inlineCSS){
+  document.body.classList.add('inline-css-editor');$('review-css-repair').hidden=false;
+  if(!$('review-css-repair').dataset.inlineOpened){$('review-css-repair').dataset.inlineOpened='yes';if(!new URL(location.href).searchParams.has('repair')&&$('review-css-form').hidden)queueMicrotask(()=>$('review-css-open').click());}
+ }else{
+  $('review-css-repair').hidden=true;
+  $('review-primary-action').hidden=!hasResult;
+  if(index===2&&hasResult){if(!$('review-run-options')){const advanced=element('details');advanced.id='review-run-options';advanced.append(element('summary','독립 재검증 (선택·유료)'));verifyPanel.append(advanced);}if($('process-buttons').parentElement!==$('review-run-options'))$('review-run-options').append($('process-buttons'));}
+  if(!$('review-result-archive')){const archive=element('details');archive.id='review-result-archive';archive.append(element('summary','검증 기록·별도 창 (상세)'));verifyPanel.append(archive);}if(verifyBox.parentElement!==$('review-result-archive'))$('review-result-archive').append(verifyBox);
+  if(!$('review-inline-result')){const frame=element('iframe');frame.id='review-inline-result';frame.title='독립검증 항목 확인·수정';frame.hidden=true;verifyPanel.append(frame);}
+  const reviewFrame=$('review-inline-result'),binding=JSON.stringify([activeDoc.id,displayedReview?.target,displayedReview?.attempt]);if(reviewFrame.dataset.binding!==binding){reviewFrame.hidden=true;reviewFrame.removeAttribute('src');reviewFrame.style.height='';reviewFrame.dataset.binding=binding;}
+  $('review-primary-action').textContent=complete?'검토한 항목 보기':running?'독립검증 실행 중…':failed&&hasResult?'이전 검증 기록 확인':hasResult?'검증 항목 확인·수정':'독립검증 시작 · 유료 API';
+ }
+ $('review-primary-action').onclick=()=>{if(!hasResult)return startVerify?.click();const source=displayedReview;if(!source)return;const frame=$('review-inline-result'),url=`/api/documents/${activeDoc.id}/target-result.html?target=${encodeURIComponent(source.target)}&stage=verify&attempt=${source.attempt}&embedded=1`;if(frame.getAttribute('src')!==url)frame.src=url;frame.hidden=false;frame.scrollIntoView({block:'start'});};
+ const repairLink=$('review-css-open');if(inlineCSS)repairLink.hidden=true;
+ if(inlineCSS&&!document.body.dataset.inlineResize){document.body.dataset.inlineResize='yes';new ResizeObserver(()=>parent.postMessage({type:'urs-inline-height',height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)).observe(document.body);}
+
 
  if(index===3)mountUnifiedTechnical(panels[3],info);
  $('edit-layout').disabled=$('edit-layout').disabled||!info.steps[1].can_enter;
@@ -495,3 +513,5 @@ if('BroadcastChannel' in window){const updates=new BroadcastChannel('urs-report-
 window.addEventListener('focus',queueStateRefresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueStateRefresh();});
 window.addEventListener('pagehide',()=>clearTimeout(stateRefreshTimer));
+
+window.addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.type!=='urs-inline-height')return;const frame=document.getElementById('review-inline-result');if(frame&&event.source===frame.contentWindow&&Number.isFinite(event.data.height))frame.style.height=Math.min(60000,Math.max(350,event.data.height+20))+'px';});

@@ -49,7 +49,8 @@ def main():
      if index!=4:assert page.locator('#approval-panel').count()==0
     def next_step(index):page.locator('#flow-next').click();screen(index)
     def run_review(name):
-     (page.locator('#review-primary-action') if name=='독립 검증 실행' else page.get_by_role('button',name=name,exact=True)).click();page.wait_for_function("()=>!!document.querySelector('#confirm-review-run')||['completed','failed'].includes(document.querySelector('#message').dataset.state)");
+     if name=='독립 검증 실행' and page.locator('#review-run-options').count():page.locator('#review-run-options').evaluate('(e)=>e.open=true')
+     page.get_by_role('button',name=name,exact=True).click();page.wait_for_function("()=>!!document.querySelector('#confirm-review-run')||['completed','failed'].includes(document.querySelector('#message').dataset.state)");
      assert page.locator('#message').get_attribute('data-state')!='failed',page.locator('#message').inner_text()
      if page.locator('#confirm-review-run').count():page.locator('#confirm-review-run').click()
      page.wait_for_function("()=>document.querySelector('#message').dataset.state==='completed'")
@@ -96,6 +97,7 @@ def main():
     run_review('독립 검증 실행');assert calls==['css','verify']
     assert '독립검증 결과가 저장되었습니다.' in page.locator('#message').inner_text()
     assert page.locator('#message').get_attribute('data-operation')=='verify'
+    page.locator('#review-result-archive').evaluate('(e)=>e.open=true')
     with page.context.expect_page() as opened:page.get_by_role('button',name='독립검증 결과 보기',exact=True).click()
     result=opened.value;result.on('pageerror',lambda e:errors.append(str(e)));result.wait_for_load_state();result.locator('[data-issue="0"] [data-after]').fill(AFTER);result.locator('[data-issue="0"] [data-save-item]').click();result.wait_for_function("()=>document.querySelector('#correction-status').textContent.includes('버전 3')",timeout=180000)
     result.wait_for_function("()=>!document.querySelector('#next-stage').disabled");assert '기술분석으로 이동' in result.locator('#next-stage').inner_text();assert 'AI 재검증 전' in result.locator('#review-completion').inner_text();assert result.locator('#reverify').is_enabled();assert calls==['css','verify']
