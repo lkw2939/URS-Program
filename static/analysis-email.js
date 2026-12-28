@@ -3,23 +3,26 @@ window.URSAnalysisEmail={mount(root=document){
  const subject=root.querySelector('#email-subject'),choices=[...root.querySelectorAll('[data-email-question]')],copy=root.querySelector('#email-copy'),rebuild=root.querySelector('#email-rebuild'),count=root.querySelector('#email-selection-count'),feedback=root.querySelector('#email-feedback');
  const language=section.querySelector('#email-language'),translate=section.querySelector('#email-translate');
  let lastAuto=body.value,pending=false,translating=false,lastSubject=subject.value;
- const koreanSubject=subject.value;
+ const koreanSubject=subject.dataset.subjectKo||subject.value;
  const missing=()=>selected().filter(c=>!c.dataset.emailEn?.trim());
  const bilingual=()=>language?.value==='en-ko';
- function controls(){const absent=bilingual()?missing():[];if(translate){translate.hidden=false;translate.disabled=translating||!selected().length;translate.textContent=translating?'영문 질문 변환 중…':'영문 질문으로 변환';translate.title=missing().length?'저장된 영문은 무료. 없는 질문만 비용 확인·동의 후 번역합니다.':'저장된 영문 질문을 무료로 불러옵니다.';}return absent;}
+ const usesEnglish=()=>language?.value!=='ko';
+ const placeholder='[English translation needed]';
+ function pageLabel(choice){const label=choice.dataset.emailPage||'';if(!usesEnglish()||!label)return label;const match=label.match(/^원문\s+([0-9]+(?:·[0-9]+)*)쪽$/);return match?(match[1].includes('·')?'Source pp. ':'Source p. ')+match[1].replaceAll('·',', '):/[가-힣]/.test(label)?'Source page not recorded':label;}
+ function controls(){const absent=usesEnglish()?missing():[];if(translate){translate.hidden=false;translate.disabled=translating||!selected().length;translate.textContent=translating?'영문 질문 변환 중…':'영문 질문으로 변환';translate.title=missing().length?'저장된 영문은 무료. 없는 질문만 비용 확인·동의 후 번역합니다.':'저장된 영문 질문을 무료로 불러옵니다.';}return absent;}
 
 
  const selected=()=>choices.filter(c=>c.checked);
  const say=text=>feedback.textContent=text;
  function make(){
   const absent=controls();
-  const questions=selected().map((c,i)=>(i+1)+'. '+(c.dataset.emailPage?'['+c.dataset.emailPage+'] ':'')+(bilingual()?(c.dataset.emailEn||'[영문 질문이 아직 없습니다]')+'\n한국어: '+c.value:c.value));
-  body.value=[bilingual()?body.dataset.emailIntroEn:body.dataset.emailIntro,...questions,bilingual()?body.dataset.emailEndingEn:body.dataset.emailEnding].join('\n\n');lastAuto=body.value;pending=false;rebuild.hidden=true;
+  const questions=selected().map((c,i)=>(i+1)+'. '+(pageLabel(c)?'['+pageLabel(c)+'] ':'')+(usesEnglish()?(c.dataset.emailEn||placeholder)+(bilingual()?'\n한국어: '+c.value:''):c.value));
+  body.value=[usesEnglish()?body.dataset.emailIntroEn:body.dataset.emailIntro,...questions,usesEnglish()?body.dataset.emailEndingEn:body.dataset.emailEnding].join('\n\n');lastAuto=body.value;pending=false;rebuild.hidden=true;
   copy.disabled=!questions.length||!!absent.length;say(absent.length?'선택한 질문 '+absent.length+'개의 영문이 없습니다. 영문 만들기를 누르거나 본문의 표시 문구를 직접 영문 질문으로 바꿔 주세요.':questions.length?'초안이 준비됐습니다. 내용을 확인한 뒤 이메일 본문 복사를 누르세요.':'위에서 보낼 질문을 선택하세요.');
  }
  function changed(){
   count.textContent=selected().length+'개 선택';controls();
-  if(subject.value===lastSubject){subject.value=bilingual()?subject.dataset.subjectEn:koreanSubject;lastSubject=subject.value;}
+  if(subject.value===lastSubject){subject.value=usesEnglish()?subject.dataset.subjectEn:koreanSubject;lastSubject=subject.value;}
   if(body.value!==lastAuto){pending=true;rebuild.hidden=false;copy.disabled=true;say('직접 고친 초안은 보존했습니다. 바뀐 질문을 넣으려면 ‘선택한 질문으로 초안 다시 만들기’를 누르세요.');}
   else make();
  }
@@ -27,10 +30,10 @@ window.URSAnalysisEmail={mount(root=document){
  choices.forEach(c=>c.addEventListener('change',changed));
  section.querySelectorAll('[data-email-select]').forEach(button=>button.onclick=()=>{choices.forEach(c=>c.checked=button.dataset.emailSelect==='all');changed();});
  rebuild.onclick=make;
- body.oninput=()=>{copy.disabled=pending||!selected().length||!body.value.trim()||bilingual()&&!!missing().length&&body.value.includes('[영문 질문이 아직 없습니다]');if(!pending)say('초안을 직접 수정했습니다. 이메일 본문 복사를 누르면 현재 내용이 복사됩니다.');};
+ body.oninput=()=>{copy.disabled=pending||!selected().length||!body.value.trim()||usesEnglish()&&!!missing().length&&body.value.includes(placeholder);if(!pending)say('초안을 직접 수정했습니다. 이메일 본문 복사를 누르면 현재 내용이 복사됩니다.');};
  if(translate)translate.onclick=async()=>{
   if(translating||!selected().length)return;
-  language.value='en-ko';changed();
+  if(!usesEnglish())language.value='en';changed();
   if(!missing().length)return;
   if(!translate.dataset.document){say('이 과거 결과에는 영문 질문이 없습니다. 현재 기술분석 화면에서 영문을 만들거나 초안을 직접 작성해 주세요.');return;}
   translating=true;controls();say('선택한 질문의 비용을 확인하는 중…');

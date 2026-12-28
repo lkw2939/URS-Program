@@ -73,7 +73,7 @@ def main():
     with context.expect_page() as opened:analysis_result.locator('#customer-question-document').click()
     result=opened.value;result.wait_for_load_state()
     context.grant_permissions(['clipboard-read','clipboard-write'],origin=base)
-    choices=result.locator('[data-email-question]');assert choices.count()==2
+    result.locator('#email-language').select_option('ko');choices=result.locator('[data-email-question]');assert choices.count()==2
     choices=result.locator('[data-email-question]')
     assert result.locator('#email-copy').is_disabled()
     choices.nth(1).check();assert QUESTION in result.locator('#email-body').input_value()

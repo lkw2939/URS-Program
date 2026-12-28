@@ -87,3 +87,8 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 ## Latest testing preference (2026-12-22)
 
 - Exact user request: “완성 후 딱 두번 테스트 후 수정하는 방식으로 바꾸자”. Use complete implementation → first integrated check → fixes → second final check as the normal delivery flow. Avoid repeated stage-by-stage test loops and unnecessary broad reruns. Preserve the result logs; neither a test cap nor an employee action converts a failed or unrun check into PASS. This policy concerns this URS repository, not global Codex personalization.
+
+## Customer email defaults to English (latest user preference)
+
+- The copy-ready customer email defaults to English: subject prefix, greeting, questions, source-page labels and closing. English with Korean meanings and Korean-only remain optional modes. Keep the company proper name unless the user supplies its official English spelling; never invent a legal/company name.
+- Reuse saved current-source English when opening either the integrated technical page or separate customer-question document. Do not call a model for greetings, selection, mode changes or copying. Missing English must not silently become Korean in an English email or enable incomplete copying; the existing explicit paid-conversion consent remains necessary. Preserve manual drafts and stored reports/reviews.

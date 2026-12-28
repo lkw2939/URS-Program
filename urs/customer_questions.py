@@ -71,9 +71,15 @@ def collect(workspace,owner,document):
  data['question_fingerprint']=hashlib.sha256(json.dumps({'report':data['html_sha256'],'questions':questions,'source':source},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
  return data
 
-def render(data,locations=None):
+def render(data,locations=None,workspace=None):
  from urs.analysis_email import composer,CSS as EMAIL_CSS
  from urs.unified_technical import question_id,email_text
+ from urs.email_translation import english,attach
+ if workspace is not None:
+  from copy import deepcopy
+  data=deepcopy(data)
+  for q in data['questions']:q['key']=question_id(q)
+  attach(workspace,data)
  doc=escape(data['document'],quote=True);base='/api/documents/'+doc;marked_url=base+'/customer-report.html?revision='+str(data['revision'])+'&amp;source='+data['question_fingerprint']
  s='<header><p>고객 질문 문서</p><h1>'+escape(data['name'])+'</h1><p>현재 보고서 버전 '+str(data['revision'])+'</p><a class="button" target="_blank" rel="noopener" href="'+marked_url+'">고객 확인 표시 보고서 보기 · 사진 포함</a> <a target="_blank" rel="noopener" href="'+base+'/report.html?revision='+str(data['revision'])+'">저장 원본 HTML 보기</a> · <a href="'+marked_url+'&amp;download=1">표시본 HTML 내려받기</a></header>'
  for note in data['notes']:s+='<p class="notice">'+escape(note)+'</p>'
@@ -87,6 +93,6 @@ def render(data,locations=None):
   quotes=[q['source_en']]+[r.get('source_en',r.get('quote','')) for r in q['evidence'] if isinstance(r,dict)]
   quotes=list(dict.fromkeys(v for v in quotes if v))
   if quotes:s+='<details><summary>영어 원문 근거</summary>'+''.join('<blockquote>'+escape(v)+'</blockquote>' for v in quotes)+'</details>'
-  s+='</section>';email.append({'question_ko':email_text(q,data['questions']),'question_key':question_id(q),'question_en':q.get('question_en','') if email_text(q,data['questions'])==q['question'] else '', 'pages':q['pages']})
+  s+='</section>';email.append({'question_ko':email_text(q,data['questions']),'question_key':question_id(q),'question_en':english(q,data['questions']), 'pages':q['pages']})
  s+=composer({'questions':email},data['name'],translation_context={'document':data['document'],'revision':data['revision'],'source':data['question_fingerprint']})
  return ('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고객 질문 문서</title><style>body{margin:0;background:#edf2f5;color:#18374a;font:16px/1.9 Arial,sans-serif}main{max-width:210mm;margin:24px auto;background:white;padding:32px 40px;box-sizing:border-box}h1{font-size:23px}h2{font-size:19px;margin:0 0 12px}.question{padding:24px 0;border-bottom:1px solid #d9e3ea}.pages{font-size:13px;color:#577288}.question-detail{white-space:pre-line;font-size:15px;margin:20px 0}.reason{white-space:pre-line;font-size:14px;background:#fffbd6;padding:12px 16px}.notice{padding:12px;background:#fdf0df}a{color:#087778}.button{display:inline-block;border:1px solid #8daebb;padding:8px 12px;border-radius:6px}blockquote{font-size:14px} @page{size:A4 portrait;margin:16mm} @media print{body{background:white}main{margin:0;padding:0;max-width:none}.question{break-inside:avoid}}'+EMAIL_CSS+'</style><main>'+s+'</main></html>').encode()

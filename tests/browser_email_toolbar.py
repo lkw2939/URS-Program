@@ -42,9 +42,9 @@ def main():
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);context=browser.new_context(viewport={'width':1280,'height':1100});page=context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)));base=f'http://127.0.0.1:{server.server_port}'
     page.goto(base);page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible')
     # Start in the exact separate customer-question screen shown by the user.
-    page.goto(base+f'/api/documents/{doc}/customer-questions.html');button=page.get_by_role('button',name='영문 질문으로 변환',exact=True);assert button.is_visible() and button.is_disabled()
+    page.goto(base+f'/api/documents/{doc}/customer-questions.html');page.locator('#email-language').select_option('en-ko');button=page.get_by_role('button',name='영문 질문으로 변환',exact=True);assert button.is_visible() and button.is_disabled()
     assert button.evaluate("e=>e.previousElementSibling.dataset.emailSelect==='none'")
-    page.locator('[data-email-select="all"]').click();assert button.is_enabled();assert page.locator('#email-language').input_value()=='ko'
+    page.locator('[data-email-select="all"]').click();assert button.is_enabled();assert page.locator('#email-language').input_value()=='en-ko'
     assert abs(button.bounding_box()['y']-page.locator('[data-email-select="none"]').bounding_box()['y'])<2
     if number==1:
      cancel=lambda dialog:dialog.dismiss();page.on('dialog',cancel);button.click();page.locator('#email-feedback').filter(has_text='취소').wait_for();assert not calls;page.remove_listener('dialog',cancel)
