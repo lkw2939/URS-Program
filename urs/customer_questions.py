@@ -51,23 +51,20 @@ def collect(workspace,owner,document):
  for item in findings:add(item,{'kind':'verify','target':item['origin_target'],'attempt':item['origin_attempt']})
  with workspace.workflow.connect() as db:
   verification=db.execute('SELECT * FROM target_reviews WHERE id=?',(source['attempt'],)).fetchone() if source else None
-  analysis=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(target,)).fetchone()
- analysis_used=False;analysis_body=None
- if analysis:
-  from urs.review_policy import analysis_matches
-  valid=analysis_matches(analysis,verification)
-  if valid:
-   body=json.loads(analysis['payload']);analysis_body=body;groups=[body.get(k,[]) for k in ('questions','customer_questions','conflicts','sections','issues')]
-   if isinstance(body.get('report'),dict):groups.append(body['report'].get('sections',[]))
-   for group in groups:
-    if isinstance(group,list):
-     for item in group:
-      if isinstance(item,str) and group is not body.get('questions'):continue
-      add(item,{'kind':'analyze','target':target,'attempt':analysis['id']})
-   analysis_used=True
-  else:notes.append('저장된 기술분석은 최신 독립검증과 연결되지 않았거나 완료되지 않아 현재 질문에 섞지 않았습니다. 이전 결과는 이력에 보존됩니다.')
+ from urs.analysis_availability import resolve
+ available=resolve(workspace,owner,document,revision,verification);analysis=available['record']
+ analysis_used=available['available'];analysis_body=available['body']
+ if analysis_used:
+  body=analysis_body;groups=[body.get(k,[]) for k in ('questions','customer_questions','conflicts','sections','issues')]
+  if isinstance(body.get('report'),dict):groups.append(body['report'].get('sections',[]))
+  for group in groups:
+   if isinstance(group,list):
+    for item in group:
+     if isinstance(item,str) and group is not body.get('questions'):continue
+     add(item,{'kind':'analyze','target':analysis['target'] or target,'attempt':analysis['attempt'],**({'source_key':analysis['key']} if analysis['source']!='target_reviews' else {})})
+ if available['reason']:notes.append(available['reason'])
  if verification and verification['state']!='finished':notes.append('최근 독립검증이 완료되지 않아 이전 질문을 현재 질문으로 재사용하지 않았습니다.')
- data={'page_count':original['pages'],'document':document,'name':original['name'],'revision':revision,'html':html,'html_sha256':hashlib.sha256(html).hexdigest(),'questions':questions,'review_source':source,'analysis_used':analysis_used,'analysis_body':analysis_body,'analysis_record':{'attempt':analysis['id'],'created':analysis['created'],'status':analysis['status'],'state':analysis['state'],'reason':json.loads(analysis['evidence'] or '{}').get('reason','')} if analysis else None,'notes':notes}
+ data={'page_count':original['pages'],'document':document,'name':original['name'],'revision':revision,'html':html,'html_sha256':hashlib.sha256(html).hexdigest(),'questions':questions,'review_source':source,'analysis_used':analysis_used,'analysis_body':analysis_body,'analysis_record':analysis,'notes':notes}
  data['question_fingerprint']=hashlib.sha256(json.dumps({'report':data['html_sha256'],'questions':questions,'source':source},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
  return data
 

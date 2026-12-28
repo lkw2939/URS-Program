@@ -1,0 +1,41 @@
+COMMAND ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_unified_technical.py']
+.F.............
+======================================================================
+FAIL: test_bilingual_questions_are_paired_without_using_source_evidence_as_a_question (test_unified_technical.UnifiedTests.test_bilingual_questions_are_paired_without_using_source_evidence_as_a_question)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_unified_technical.py", line 30, in test_bilingual_questions_are_paired_without_using_source_evidence_as_a_question
+    data=merged.load(self.w,'a',self.doc);html=merged.fragment(data);self.assertIn('data-email-en="Which criterion applies?"',html);self.assertIn('English + 바로 아래 한국어 뜻',html);self.assertIn('question_en',__import__('urs.technical_analysis',fromlist=['INSTRUCTION']).INSTRUCTION)
+                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'English + 바로 아래 한국어 뜻' not found in '<article id="unified-technical" class="unified-technical" data-completed="true" data-source="916d5e90c165f6984e82edfe1c22c35db00b7896fb915f5a170ea58a388fa8cc" data-revision="1"><header class="unified-heading"><p class="unified-phase">4단계 · 기술분석 보고서</p><h2>fixture.pdf</h2><p>보고서 버전 1</p><p class="unified-state" id="unified-status">기술분석 완료 · 저장 결과</p><p class="unified-date" data-ai-verdict="PASS">분석 일시 2026-12-28 14:22 (한국시간) · AI 판정: 통과</p><div class="unified-links"><a target="_blank" rel="noopener" href="/api/documents/a6e2f6dd5260ad5a15d9d28d3679aa74/customer-report.html?revision=1&amp;source=076a3d311b8ebab2b38a58801eea12f8dfcb6e0f39583dd15e1014f90eba9b7c">한국어 보고서의 질문 표시 보기 · 사진 포함</a><a target="_blank" rel="noopener" href="/api/documents/a6e2f6dd5260ad5a15d9d28d3679aa74/technical-report.html">통합 보고서 새 탭으로 보기</a></div></header><section id="technical-findings"><div class="technical-narrative narrative-report"><section class="technical-section"><h2>기술 쟁점</h2><p class="readable-text">저장된 기술 쟁점이 없습니다.</p></section></div></section><section class="unified-questions"><h2>고객 확인과 후속 조치</h2><section class="unified-question" data-question-key="b93f00e781297c1cf79f126d3cfc94efe5d61277170c43673e7d1e4a966e990d"><p class="unified-origin">원문 1쪽 · 기술분석 발견</p><h3>1. 적용 기준은 무엇인가요?</h3><p class="unified-explanation"><strong>기술분석에서 기록한 사유</strong><br>시험 조건이 검수 비용에 영향을 줍니다.</p><details><summary>영어 원문 근거</summary><blockquote>English source evidence, not a question.</blockquote></details><label class="unified-mail-check"><input type="checkbox" data-email-question data-email-key="b93f00e781297c1cf79f126d3cfc94efe5d61277170c43673e7d1e4a966e990d" data-email-en="Which criterion applies?" data-email-page="원문 1쪽" value="적용 기준은 무엇인가요?"> 이메일에 이 질문 넣기</label><p class="question-note-state" role="status">답변 대기</p><details class="question-note"><summary>답변·검토 메모 남기기</summary><label>상태<select data-note-state><option value="waiting">답변 대기</option><option value="answered">답변 기록됨</option><option value="internal_checked">내부 검토 기록됨</option></select></label><label>받은 답변 또는 내부 검토 내용<textarea data-note-text rows="3" maxlength="20000"></textarea></label><button type="button" data-note-save>메모 저장</button><p class="muted">메모만 저장합니다. 번역문·AI 판정은 바꾸지 않습니다.</p></details></section></section><section id="customer-email" class="customer-email analysis-screen-only" aria-labelledby="customer-email-title"><h2 id="customer-email-title">고객 문의 이메일</h2><label for="email-language">이메일 언어</label><select id="email-language"><option value="en" selected>English · 고객 발송용</option><option value="en-ko">English + 한국어 뜻 보기</option><option value="ko">한국어</option></select><p>보낼 질문을 선택한 뒤 이메일을 복사하세요. 초안은 직접 고칠 수 있습니다.</p><div class="email-options"><button type="button" data-email-select="all">전체 선택</button><button type="button" data-email-select="none">선택 해제</button><button type="button" id="email-translate" disabled data-document="a6e2f6dd5260ad5a15d9d28d3679aa74" data-source="076a3d311b8ebab2b38a58801eea12f8dfcb6e0f39583dd15e1014f90eba9b7c" data-revision="1">영문 질문으로 변환</button><span id="email-selection-count" role="status">0개 선택</span></div><div class="email-questions"></div><label for="email-subject">이메일 제목</label><input id="email-subject" data-subject-ko="[URS 검토 문의] fixture" data-subject-en="[URS clarification request] fixture" value="[URS clarification request] fixture"><label for="email-body">이메일 본문</label><textarea id="email-body" rows="15" data-email-intro-en="Hello,\n\nWe are reviewing your URS and would appreciate your clarification on the following questions." data-email-ending-en="Thank you for your assistance.\nBest regards,\n우도산기" data-email-intro="안녕하세요. 우도산기입니다.\n\nURS 검토 중 궁금한 점이 있어 연락드립니다.\n아래 사항을 확인해 주시면 감사하겠습니다." data-email-ending="확인 후 회신 부탁드립니다.\n감사합니다.\n우도산기 드림">Hello,\n\nWe are reviewing your URS and would appreciate your clarification on the following questions.\n\nThank you for your assistance.\nBest regards,\n우도산기</textarea><div class="email-options"><button type="button" id="email-copy" disabled>이메일 본문 복사</button><button type="button" id="email-subject-copy">제목 복사</button><button type="button" id="email-rebuild" hidden>선택한 질문으로 초안 다시 만들기</button></div><p id="email-feedback" role="status" aria-live="polite">위에서 보낼 질문을 선택하세요.</p></section></article>'
+
+----------------------------------------------------------------------
+Ran 15 tests in 6.215s
+
+FAILED (failures=1)
+EXIT 1
+COMMAND ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'tests/browser_saved_analysis.py', '1', '/tmp/urs-saved-analysis-fixture.sqlite']
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/browser_saved_analysis.py", line 89, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/work/urs-ai-report-github/tests/browser_saved_analysis.py", line 42, in main
+    page.locator('#flow-next').click();page.wait_for_function("()=>document.querySelector('#review')?.dataset.currentStep==='5'");assert page.locator('#approve-document').is_disabled();assert '최신 독립검증' in page.locator('#approval-reason').inner_text()
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 12761, in wait_for_function
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 1151, in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 940, in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+EXIT 1

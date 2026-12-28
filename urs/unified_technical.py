@@ -17,7 +17,7 @@ def load(w,owner,document):
  from urs.flow import enter
  flow=enter(w,owner,document,3,data['revision'])
  record=data['analysis_record'];body=data['analysis_body'];data['completed']=bool(body is not None and data['analysis_used']);data['flow']=flow
- data['fingerprint']=digest({'report':data['html_sha256'],'questions':data['question_fingerprint'],'analysis':record,'body':body})
+ data['fingerprint']=digest({'report':data['html_sha256'],'questions':data['question_fingerprint'],'analysis':{k:record.get(k) for k in ('attempt','created','status','state','reason')} if record else None,'body':body})
  with w.workflow.connect() as db:rows=db.execute("SELECT payload FROM artifacts WHERE document=? AND revision=? AND kind LIKE 'technical-question-note:%' ORDER BY rowid",(document,data['revision'])).fetchall()
  for q in data['questions']:
   q['key']=question_id(q);q['history']=[v for r in rows if (v:=json.loads(r['payload'])).get('question_key')==q['key'] and v.get('source')==data['fingerprint']];q['note']=q['history'][-1] if q['history'] else None
@@ -80,11 +80,12 @@ def email_text(q,questions):
 def fragment(data):
  from urs.email_translation import english
  base='/api/documents/'+data['document'];record=data['analysis_record'];body=data['analysis_body'];completed=data['completed']
- state='기술분석 완료 · 저장 결과' if completed else '기술분석 전 · 독립검증에서 넘겨온 확인사항'
+ state=('저장된 기술분석 확인 · 재실행 없이 다음 단계로 이동 가능' if record.get('reused') else '기술분석 완료 · 저장 결과') if completed else '기술분석 전 · 독립검증에서 넘겨온 확인사항'
  if record and not completed:state=('기술분석 실행 중' if record['state']=='running' else '최근 기술분석 실패 · 이전 기록은 보존됩니다' if record['state']=='failed' else '현재 독립검증 기준으로 기술분석이 필요합니다')
  s='<article id="unified-technical" class="unified-technical" data-completed="'+str(completed).lower()+'" data-source="'+data['fingerprint']+'" data-revision="'+str(data['revision'])+'"><header class="unified-heading"><p class="unified-phase">4단계 · 기술분석 보고서</p><h2>'+esc(data['name'])+'</h2><p>보고서 버전 '+str(data['revision'])+'</p><p class="unified-state'+(' review-needed' if completed and record['status']!='PASS' else '')+'" id="unified-status">'+esc(state)+'</p>'
  if completed:s+='<p class="unified-date" data-ai-verdict="'+esc(record['status'],quote=True)+'">분석 일시 '+esc(when(record['created']))+' · AI 판정: '+esc({'PASS':'통과','NEEDS_REVIEW':'확인 필요','FAIL':'오류 발견'}.get(record['status'],'미확인'))+'</p>'
  elif record and record.get('reason'):s+='<p class="unified-warning">'+esc(record['reason'])+'</p>'
+ if completed and record.get('reused'):s+='<p class="unified-warning">'+esc(record['reason'])+' 입력: '+esc(record['input_label'])+'</p>'
  if not completed:s+='<p>아래는 저장된 확인사항입니다. 원문 전체의 기술분석은 위 실행 버튼을 눌러 진행하세요. 화면을 여는 것만으로 API를 호출하지 않습니다.</p>'
  s+='<div class="unified-links"><a target="_blank" rel="noopener" href="'+base+'/customer-report.html?revision='+str(data['revision'])+'&amp;source='+data['question_fingerprint']+'">한국어 보고서의 질문 표시 보기 · 사진 포함</a><a target="_blank" rel="noopener" href="'+base+'/technical-report.html">통합 보고서 새 탭으로 보기</a></div></header>'
  narrative=contents(analysis_view(body),data.get('page_count'),data['document']) if completed else ''

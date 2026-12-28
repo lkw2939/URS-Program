@@ -161,9 +161,9 @@ function mountFlow(){
 
  if(index===3)mountUnifiedTechnical(panels[3],info);
  $('edit-layout').disabled=$('edit-layout').disabled||!info.steps[1].can_enter;
- $('flow-next').textContent=index===3?'검토 마치고 다음 →':index===2?'다음: 기술분석 보고서 →':'다음 단계 →';
+ $('flow-next').textContent=index===3?(info.analysis?.reused?'저장된 분석 확인 후 다음 →':'검토 마치고 다음 →'):index===2?'다음: 기술분석 보고서 →':'다음 단계 →';
  $('flow-back').disabled=index===0;$('flow-next').disabled=index===4||!info.steps[index].passed||!info.steps[index+1].can_enter;
- $('flow-state').textContent=index===3&&info.steps[index].passed?'분석 결과 저장됨 · '+({PASS:'AI 판정 PASS',NEEDS_REVIEW:'확인 필요',FAIL:'오류 발견'}[info.analysis?.status]||'판정 확인'):(info.steps[index].passed?'완료':info.steps[index].reason);$('flow-state').classList.toggle('passed',info.steps[index].passed);
+ $('flow-state').textContent=index===3&&info.steps[index].passed?(info.analysis?.reused?'기존 분석 확인됨 · 재실행 없이 이동 가능 · ':'분석 결과 저장됨 · ')+({PASS:'AI 판정 PASS',NEEDS_REVIEW:'확인 필요',FAIL:'오류 발견'}[info.analysis?.status]||'판정 확인'):(info.steps[index].passed?'완료':info.steps[index].reason);$('flow-state').classList.toggle('passed',info.steps[index].passed);
  $('flow-report-link').hidden=!info.revision;if(info.revision){$('flow-report-link').href=`/api/documents/${activeDoc.id}/report.html?revision=${info.revision}`;$('flow-report-link').textContent=`사진 포함 보고서 열기 · 버전 ${info.revision}`;}
  const editingDocument=activeDoc.id;
  if($('report-text-state').dataset.document!==editingDocument){$('report-text-state').textContent='';$('report-text-state').dataset.document=editingDocument;}
@@ -416,9 +416,10 @@ function renderReview(){
  }
  mountFlow();
  $('analysis-panel').hidden=true;
+ const reusedAnalysis=!!detail.flow.analysis?.reused;
  const analysisPending=detail.flow.analysis?.status!=='PASS';
- $('approval-reason').textContent=analysisPending?'기술분석 판정이 PASS가 아니므로 최종 승인은 잠겨 있습니다. 보고서 확인은 가능하며, 기술분석 PASS와 별도 승인 조건을 충족해야 승인할 수 있습니다.':state.qualification?.blocked||'최종 HTML을 확인하고 검토 근거를 남겨 승인하세요.';
- $('approve-document').disabled=state.approved||!detail.flow.steps[4].can_enter||analysisPending||!!state.qualification?.blocked;
+ $('approval-reason').textContent=reusedAnalysis?'저장된 이전 분석을 확인해 여기까지 이동했습니다. 최종 승인은 최신 독립검증에 연결된 기술분석 PASS가 필요합니다. 기존 판정과 기록은 그대로 보존됩니다.':analysisPending?'기술분석 판정이 PASS가 아니므로 최종 승인은 잠겨 있습니다. 보고서 확인은 가능하며, 기술분석 PASS와 별도 승인 조건을 충족해야 승인할 수 있습니다.':state.qualification?.blocked||'최종 HTML을 확인하고 검토 근거를 남겨 승인하세요.';
+ $('approve-document').disabled=state.approved||!detail.flow.steps[4].can_enter||analysisPending||reusedAnalysis||!!state.qualification?.blocked;
 }
 function renderVerificationGuide(info,available=false){
  $('verification-start-rule').textContent=info?(info.can_execute?'실행 선행 조건: 저장 보고서 확인됨. 실행 직전에 무료 비용 계산·API 설정·1회 한도를 확인하며, 이 과정에서 차단될 수 있습니다.':'실행 불가: '+info.execution_blocked_reason):available?'저장 보고서는 있으나 현재 서버에서 새 실행/PASS 진단 정보를 제공하지 않았습니다. 최신 서버로 재시작 후 확인하세요.':'실행하려면 정상적으로 열 수 있는 저장 보고서가 있어야 합니다.';

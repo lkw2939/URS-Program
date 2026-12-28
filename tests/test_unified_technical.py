@@ -27,7 +27,7 @@ class UnifiedTests(unittest.TestCase):
  def request(self,data,**kw):return {'revision':data['revision'],'source':data['fingerprint'],'question_key':data['questions'][0]['key'],'state':'answered','note':'시험 조건표를 받았습니다. 아직 내부 검토 중입니다.','request_id':uuid.uuid4().hex,**kw}
  def test_bilingual_questions_are_paired_without_using_source_evidence_as_a_question(self):
   self.verify();self.analyze({'status':'PASS','issues':[],'sections':[],'conflicts':[],'questions':[self.q(question_en='Which criterion applies?',source_en='English source evidence, not a question.')]})
-  data=merged.load(self.w,'a',self.doc);html=merged.fragment(data);self.assertIn('data-email-en="Which criterion applies?"',html);self.assertIn('English + 바로 아래 한국어 뜻',html);self.assertIn('question_en',__import__('urs.technical_analysis',fromlist=['INSTRUCTION']).INSTRUCTION)
+  data=merged.load(self.w,'a',self.doc);html=merged.fragment(data);self.assertIn('data-email-en="Which criterion applies?"',html);self.assertIn('English + 한국어 뜻 보기',html);self.assertIn('question_en',__import__('urs.technical_analysis',fromlist=['INSTRUCTION']).INSTRUCTION)
  def test_selected_english_translation_uses_text_only_then_reopens_from_cache(self):
   import os,io
   from urs.email_translation import execute
@@ -82,8 +82,8 @@ class UnifiedTests(unittest.TestCase):
   self.verify([self.q()]);data=merged.load(self.w,'a',self.doc);merged.save_note(self.w,'a',self.doc,self.request(data));merged.save_note(self.w,'a',self.doc,self.request(data,state='internal_checked',note='담당자가 내부 적용 범위를 검토했습니다.'));self.assertEqual(len(merged.load(self.w,'a',self.doc)['questions'][0]['history']),2);self.analyze()
   with self.assertRaises(Blocked):merged.save_note(self.w,'a',self.doc,self.request(data))
   current=merged.load(self.w,'a',self.doc);self.assertIsNone(current['questions'][0]['note']);self.assertEqual(len(current['questions'][0]['older_notes']),2)
- def test_new_verification_does_not_inherit_old_analysis_completion(self):
-  self.verify([self.q()]);self.analyze();self.assertTrue(merged.load(self.w,'a',self.doc)['flow']['steps'][4]['can_enter']);self.verify([self.q()]);data=merged.load(self.w,'a',self.doc);self.assertFalse(data['completed']);self.assertFalse(data['flow']['steps'][4]['can_enter']);self.assertIn('현재 독립검증',data['flow']['steps'][3]['reason'])
+ def test_same_report_saved_analysis_survives_later_verification_without_fake_ai_pass(self):
+  self.verify([self.q()]);self.analyze();self.assertTrue(merged.load(self.w,'a',self.doc)['flow']['steps'][4]['can_enter']);self.verify([self.q()]);data=merged.load(self.w,'a',self.doc);self.assertTrue(data['completed']);self.assertTrue(data['flow']['steps'][4]['can_enter']);self.assertTrue(data['analysis_record']['reused']);self.assertFalse(data['analysis_record']['current_review']);self.assertIn('다시 실행하지 않고',data['analysis_record']['reason'])
  def test_busy_document_rejects_note_without_waiting_or_writing(self):
   self.verify([self.q()]);data=merged.load(self.w,'a',self.doc);lock=self.w._run_locks[self.doc];lock.acquire()
   try:

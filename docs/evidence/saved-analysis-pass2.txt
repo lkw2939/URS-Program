@@ -1,0 +1,17 @@
+COMMAND ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_unified_technical.py']
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 6.112s
+
+OK
+EXIT 0
+COMMAND ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'tests/browser_saved_analysis.py', '2', '/tmp/urs-saved-analysis-fixture.sqlite']
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/browser_saved_analysis.py", line 98, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/work/urs-ai-report-github/tests/browser_saved_analysis.py", line 91, in main
+    assert result['record']['reused']
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError
+EXIT 1

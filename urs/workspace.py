@@ -362,6 +362,9 @@ class Workspace:
             source=db.execute('SELECT evidence FROM target_reviews WHERE id=?',(checked['source']['attempt'],)).fetchone()
             analysis=db.execute("SELECT * FROM target_reviews WHERE target=? AND stage='analyze' ORDER BY id DESC LIMIT 1",(f'displayed:{document}:{revision}',)).fetchone()
         if not analysis or analysis['state']!='finished' or analysis['status']!='PASS':raise Blocked('기술분석의 미해결 오류·확인 필요 사항을 검토해야 최종 승인할 수 있습니다. 다음 화면 이동과 승인은 별개입니다.')
+        from urs.review_policy import analysis_matches
+        with self.workflow.connect() as db:verification=db.execute('SELECT * FROM target_reviews WHERE id=?',(checked['source']['attempt'],)).fetchone()
+        if not analysis_matches(analysis,verification):raise Blocked('저장된 이전 기술분석으로 다음 화면 이동은 가능하지만, 최종 승인은 최신 독립검증에 연결된 기술분석 PASS가 필요합니다.')
         evidence=json.loads(source['evidence'])
         if evidence.get('pipeline_fingerprint')!=fingerprint() or evidence.get('ai_settings_signature')!=signature(config):raise Blocked('코드 또는 모델 변경 후 의미 검증을 다시 실행해야 합니다.')
         self.processing.checked_html(document,revision)
