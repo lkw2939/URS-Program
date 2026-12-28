@@ -42,3 +42,19 @@ Stop은 다음 부팅의 자동 시작부터 해제하고, worker에 종료를 �
 - **외부 접속 주소 연결은 별도 미완료**입니다. 현재 Codespaces 주소가 이 PC로 자동 연결되지 않습니다. 로컬 실행 확인과 외부 서비스 동작을 구분해야 합니다.
 
 공식 작업 설정 참고: https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasksettingsset
+
+## AppData lstat EPERM 수정 및 기존 설치 복구
+
+사용자 PC 로그에서 Node 드라이버가 개인 AppData 상위 폴더를 lstat하다 EPERM으로 종료하는 것을 확인했습니다. 앱·Python 폴더만 RX로 허용해도 Node realpath가 검사하는 상위 경로의 속성 읽기 권한은 생기지 않았습니다. 기존 설치 도우미의 누락입니다.
+
+최신 WINDOWS-AUTOSTART.ps1과 windows_always_on.py를 같은 폴더에 받은 뒤 `-Action Repair`로 실행합니다. 복구는 기존 소유 작업을 확인하고, 실행 중이면 종료 요청 후 기존 작업이 끝날 때까지 기다립니다. 앱·DB를 다시 설치하거나 백업에서 덮어쓰지 않습니다. 기존 절전 선택도 유지합니다. 설치된 호스트 제어 코드와 경로 권한을 보완한 후 Start로 이어집니다.
+
+상위 경로 각각에 LocalService(S-1-5-19)의 RA/REA/X/S만 추가합니다. 부모 폴더 하나씩의 속성 읽기·경로 통과 권한이며 /T, (OI), (CI), RD(내용 읽기/목록), 쓰기 또는 전체 제어 권한을 주지 않습니다. 앱·Python·브라우저 및 실제 URS 데이터 런타임에는 원래의 필요한 실행/쓰기 권한을 유지합니다. 개인 사용자 폴더 전체를 재귀적으로 공개하는 수정이 아닙니다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WINDOWS-AUTOSTART.ps1 -Action Repair
+```
+
+브라우저 시작 점검 실패는 78번 종료 코드와 stage/instance/reason으로 기록합니다. 이 오류는 호스트가 blocked로 남기고 정상 종료하므로 스케줄러/호스트가 같은 실패를 계속 재시도하지 않습니다. 재시도는 복구 후 Start 같은 명시적 동작으로 합니다. 이미 정상 실행한 서버의 예기치 않은 종료나 로컬 패치 재시작은 기존 복구 동작을 유지합니다. Windows 바이트 범위 잠금 전에 잠긴 첫 바이트를 읽지 않도록 초기화도 바꿨습니다.
+
+수정의 1차 검사는 Python 16개를 통과했지만 Linux PowerShell 검사 도구가 읽기 전용 HOME 캐시에 쓰려다 실행되지 못했습니다. 검사 도구의 XDG 캐시/설정/데이터 경로를 /tmp로 지정한 뒤 최종 2차에서 Python 16개와 Microsoft PowerShell 7.4.7의 전체 스크립트 구문 파싱·실제 메타데이터 함수 호출 검사가 통과했습니다. ACL 명령은 스텁으로 캡처해 AppData 포함·중복 제거·비재귀·비상속·정확한 권한·실패 즉시 중단을 확인했습니다. Windows 5.1/CIM/실제 ACL 및 Session0 동작은 사용자 PC의 복구 결과를 기다립니다. 이 검사를 실제 Windows에서 권한 문제가 해소됐다는 증거로 사용하지 않습니다.

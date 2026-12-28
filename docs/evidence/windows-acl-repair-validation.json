@@ -1,0 +1,30 @@
+{
+  "status": "PASS_FINAL_FOCUSED_CHECKS_NATIVE_REPAIR_PENDING",
+  "source_sha256": {
+    "windows_always_on.py": "f37666cf9f4388bea01723fb70d59abc264bcd75717739097633a04a522032c1",
+    "WINDOWS-AUTOSTART.ps1": "6600ef9f4d27f924aef09db14415085bfd7af7829fdaeff64f7975a3bc3915d5",
+    "tests/test_windows_always_on.py": "5e7cce138c98884683df745d457a54f6882e87c0a73471c2239155be26c07811",
+    "tests/check_windows_parent_acl.ps1": "dd3160a37deed1039ac4b5057abaa1775848e61c631069f3281edc5a84af820b"
+  },
+  "user_failure": "Node lstat EPERM on AppData ancestor under LocalService; prior native startup failed",
+  "metadata_grant": {
+    "sid": "S-1-5-19",
+    "rights": [
+      "RA",
+      "REA",
+      "X",
+      "S"
+    ],
+    "recursive": false,
+    "inherited": false,
+    "content_read_or_list": false
+  },
+  "first_pass": "Python16 PASS; Linux pwsh tool startup failed due read-only default cache; no PS script test executed",
+  "final_pass": "Python16 PASS; Microsoft PowerShell7.4.7 parser and actual extracted parent ACL function stub checks PASS after /tmp XDG environment fix",
+  "parser_archive_sha256": "cfd57927b7a0d9f2da400471ea8dadc3ceb52f5e4a4a9a51c20495b4071f055a",
+  "native_windows51_acl_session0": "PENDING_USER_REPAIR",
+  "real_customer_db_restored_or_modified": false,
+  "real_paid_calls": 0,
+  "external_address": "NOT_CONFIGURED",
+  "previous_unrelated_unverified_cases": "UNCHANGED"
+}

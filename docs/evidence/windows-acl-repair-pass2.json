@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_windows_always_on.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_windows_setup.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/tmp/urs-pwsh-parser/runtime/pwsh",
+        "-NoLogo",
+        "-NoProfile",
+        "-File",
+        "tests/check_windows_parent_acl.ps1",
+        "-Controller",
+        "/workspace/work/urs-ai-report-github/WINDOWS-AUTOSTART.ps1"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "windows_always_on.py": "f37666cf9f4388bea01723fb70d59abc264bcd75717739097633a04a522032c1",
+    "WINDOWS-AUTOSTART.ps1": "6600ef9f4d27f924aef09db14415085bfd7af7829fdaeff64f7975a3bc3915d5",
+    "tests/test_windows_always_on.py": "5e7cce138c98884683df745d457a54f6882e87c0a73471c2239155be26c07811",
+    "tests/check_windows_parent_acl.ps1": "dd3160a37deed1039ac4b5057abaa1775848e61c631069f3281edc5a84af820b"
+  },
+  "native_windows_acl_session0": "PENDING_USER_REPAIR",
+  "powershell_validation": "Microsoft PowerShell7.4.7 parser and actual extracted helper with ACL stub on Linux, not Windows5.1 execution",
+  "real_paid_calls": 0,
+  "external_address": "NOT_CONFIGURED"
+}

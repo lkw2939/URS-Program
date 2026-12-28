@@ -1,5 +1,5 @@
 {
-  "scope": "PIN-compatible Windows LocalService startup controller and portable graceful supervisor; two focused runs of host6 plus migration8 PASS using temporary data; native Windows PowerShell/CIM/ACL/Session0 and actual reboot UNVERIFIED, PS parser not run; user reported initial PC restore HTTP200; external access unconfigured; no customer data or paid calls; runtime credentials databases excluded",
+  "scope": "Repair confirmed Windows LocalService AppData lstat EPERM via exact ancestor metadata RA/REA/X/S only; no recursion/inheritance/content rights on parents; nondestructive Repair path; browser-startup failure stops retry loop; final Python16 plus official PowerShell parser and ACL-function stub PASS after test-tool cache fix; actual Windows repair/boot pending, external access unconfigured; no customer DB or paid calls; runtime credentials databases excluded",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -50,16 +50,16 @@
       "sha256": "45cdba2fc41390fbd3037d78910906fc515bcc2fa483a655bd94a7f3277bec3a"
     },
     "WINDOWS-AUTOSTART.ps1": {
-      "bytes": 10892,
-      "sha256": "8aa66baea379ac1bcf67ad19da4540e898dfa24a08343e7b4879cb9d3afe35d1"
+      "bytes": 12976,
+      "sha256": "6600ef9f4d27f924aef09db14415085bfd7af7829fdaeff64f7975a3bc3915d5"
     },
     "docs/HANDOFF.md": {
-      "bytes": 204585,
-      "sha256": "6eb6de67eabe1e41f042a3cde8b7fe29848ae664719b61dd069d746cd477f7a7"
+      "bytes": 207619,
+      "sha256": "28c4f140d8b30bd3be23713a59e96b410a9efee7ee1843f4152ff45d3fd37af2"
     },
     "docs/PROGRESS.md": {
-      "bytes": 183537,
-      "sha256": "ec73df9fda009ff01afdaac5d1f2e8351d77aa3abef6e0b047ce9328a05df829"
+      "bytes": 186571,
+      "sha256": "c3fa6f2ffd4069da75ccba936136c3a76647df414b45a6b648a54b208c4479ba"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -82,8 +82,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 211586,
-      "sha256": "9c374e0cb3fbd3d8b82b78e3a901f32a5448c8614e77b879ded2512e8709ce8c"
+      "bytes": 214620,
+      "sha256": "67d233f4ed7dacaf33c6ac36ce6bc88b210c6ed17788c32559f76bfe80e6d2d6"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -989,6 +989,26 @@
       "bytes": 89158,
       "sha256": "b47d3e1fb8f10f0a35addc902e57248ed45eacd5949aca4ecdb22517b521bf08"
     },
+    "docs/evidence/windows-acl-repair-pass1.json": {
+      "bytes": 1578,
+      "sha256": "57a8f046d11929e17f11f8c7aaf6e6e604e329b51d66fcbc7aadb8c348e211cd"
+    },
+    "docs/evidence/windows-acl-repair-pass1.txt": {
+      "bytes": 2045,
+      "sha256": "2bf4709560b5c50817e53ee992f1d3a4077291f05e4ec96c2f2a994e8d934911"
+    },
+    "docs/evidence/windows-acl-repair-pass2.json": {
+      "bytes": 1577,
+      "sha256": "e15976a1857b88b8e0205f351120f89d3815462b25b10d061f605d92ef7188ec"
+    },
+    "docs/evidence/windows-acl-repair-pass2.txt": {
+      "bytes": 946,
+      "sha256": "336805631413913e54a5deb087a9046eaf830aa974baf8fbf397272863e689c8"
+    },
+    "docs/evidence/windows-acl-repair-validation.json": {
+      "bytes": 1406,
+      "sha256": "017790ee8e3b941488f56110a3c030cfebd492ae89d1cb42f2e797ba19241485"
+    },
     "docs/evidence/windows-host-pass1.json": {
       "bytes": 1141,
       "sha256": "06363cc4778531a530267ecbf55e0713016211d93d5f026d27a488773f858c67"
@@ -1366,16 +1386,16 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 211694,
-      "sha256": "ca800f04038ecf9fb8e86770e2bd491b5a02376af2a90747ca8f0f8d9e918fa2"
+      "bytes": 214728,
+      "sha256": "8e53606a8083ad59c703a621a66f5b762d85436a32bdd6f0b4501333b47c081d"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
       "sha256": "ea1f61605116f978069fb1d81c5c4fca53acfa703fbcf1d7bd6bc6ec7658eff4"
     },
     "docs/windows-always-on.md": {
-      "bytes": 5334,
-      "sha256": "828f6af5017537abfb3aa1a0e4bfb28f811725eb5e67b43898fb81052eb958b3"
+      "bytes": 8091,
+      "sha256": "266774f2e8fea5b420d524bd61d5da3de4de0a05fb034ae3810110243a18a5e3"
     },
     "docs/windows-pc-migration.md": {
       "bytes": 3424,
@@ -1589,6 +1609,10 @@
       "bytes": 14830,
       "sha256": "613788411578bd2c8df7ac56ab85fdc90b74ca26ada646f2c18b0d0e99426253"
     },
+    "tests/check_windows_parent_acl.ps1": {
+      "bytes": 2357,
+      "sha256": "dd3160a37deed1039ac4b5057abaa1775848e61c631069f3281edc5a84af820b"
+    },
     "tests/component_harness.py": {
       "bytes": 1578,
       "sha256": "361603d86f37a16198c3f3c4e215f7b328391d57f07d167373837915e3cdce26"
@@ -1742,8 +1766,8 @@
       "sha256": "54ca21aa792f6e80954492d41c5d9437345868a4633944ed6ead4a766ad587f1"
     },
     "tests/test_windows_always_on.py": {
-      "bytes": 5739,
-      "sha256": "e68f4961aafb45af417cbc53f5b7c50c6ab911aa7dacc9dfaab9b55003f3fe8a"
+      "bytes": 7302,
+      "sha256": "5e7cce138c98884683df745d457a54f6882e87c0a73471c2239155be26c07811"
     },
     "tests/test_windows_setup.py": {
       "bytes": 5219,
@@ -2010,8 +2034,8 @@
       "sha256": "b5369ee8da592a5a4e7af196c49f1b29ee7c0ec6d39fdfb723864b70c870a971"
     },
     "windows_always_on.py": {
-      "bytes": 6252,
-      "sha256": "4e144fb4eaaf803cfb5daaf7873acf2ddfc5142d54ce21a024dc69b5ad4717a5"
+      "bytes": 7524,
+      "sha256": "f37666cf9f4388bea01723fb70d59abc264bcd75717739097633a04a522032c1"
     },
     "windows_setup.py": {
       "bytes": 7576,

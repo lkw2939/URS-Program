@@ -4,6 +4,9 @@ from contextlib import contextmanager
 from datetime import datetime,timezone
 from pathlib import Path
 
+STARTUP_BLOCKED=78
+class StartupBlocked(RuntimeError):pass
+
 def write(path,value):
     path=Path(path);temporary=path.with_suffix('.tmp')
     temporary.write_text(json.dumps(value,ensure_ascii=False),encoding='utf-8');temporary.replace(path)
@@ -11,8 +14,8 @@ def write(path,value):
 @contextmanager
 def instance_lock(path):
     with Path(path).open('a+b') as handle:
-        handle.seek(0)
-        if not handle.read(1):handle.write(b'0');handle.flush()
+        handle.seek(0,os.SEEK_END)
+        if handle.tell()==0:handle.write(b'0');handle.flush()
         handle.seek(0)
         if os.name=='nt':
             import msvcrt
@@ -59,7 +62,12 @@ def worker(root,control,port,instance):
     load_dotenv(root/'.env',override=False,interpolate=False)
     os.environ['URS_AUTO_RELOAD']='1';os.environ['URS_SERVICE_ROOT']=str(root)
     from urs.browser_setup import PROBE
-    subprocess.run([sys.executable,'-c',PROBE],cwd=root,check=True,timeout=25)
+    try:
+        flags={'creationflags':subprocess.CREATE_NO_WINDOW} if os.name=='nt' else {}
+        subprocess.run([sys.executable,'-c',PROBE],cwd=root,check=True,timeout=25,**flags)
+    except (OSError,subprocess.SubprocessError) as error:
+        write(control/'startup-failure.json',{'instance':instance,'stage':'browser_probe','reason':'Playwright 시작 점검에 실패했습니다. 경로 권한과 server.log 앞부분을 확인하세요.','error_type':type(error).__name__})
+        raise StartupBlocked('Playwright 시작 점검 실패. 자동 반복 재시작하지 않습니다.') from None
     from urs.workspace import Workspace
     from urs.web import make_app
     server=make_app(Workspace(root/'.runtime/workspace.sqlite'),port)
@@ -96,6 +104,12 @@ def supervise(root,control,port,popen=None,sleep=time.sleep,probe=health):
                     # No liveness timeout or terminate(): the worker drains accepted jobs.
                     sleep(.3)
             if (control/'stop.requested').exists():break
+            if child.returncode==STARTUP_BLOCKED:
+                try:failure=json.loads((control/'startup-failure.json').read_text(encoding='utf-8'))
+                except (OSError,ValueError):failure={}
+                reason=failure.get('reason') if failure.get('instance')==instance else None
+                state('blocked',last_exit=child.returncode,reason=reason or '시작 환경 점검에 실패했습니다. 로그 확인 후 명시적으로 다시 켜세요.')
+                return 0  # Scheduler must not endlessly restart a broken environment.
             state('restarting',last_exit=child.returncode)
             end=time.monotonic()+delay
             while time.monotonic()<end and not (control/'stop.requested').exists():sleep(.2)
@@ -107,4 +121,7 @@ def main():
     root=Path(a.root).resolve();control=Path(a.control).resolve()
     if not (root/'start.py').is_file() or not (root/'.runtime/workspace.sqlite').is_file():raise RuntimeError('설치한 URS 폴더와 복원 DB를 확인하세요.')
     return worker(root,control,a.port,a.instance) if a.worker else supervise(root,control,a.port)
-if __name__=='__main__':raise SystemExit(main())
+if __name__=='__main__':
+    try:raise SystemExit(main())
+    except StartupBlocked as error:
+        print(str(error),flush=True);raise SystemExit(STARTUP_BLOCKED)

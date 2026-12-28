@@ -1,0 +1,17 @@
+['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_windows_always_on.py']
+........
+----------------------------------------------------------------------
+Ran 8 tests in 5.816s
+
+OK
+EXIT 0
+['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_windows_setup.py']
+........
+----------------------------------------------------------------------
+Ran 8 tests in 1.526s
+
+OK
+EXIT 0
+['/tmp/urs-pwsh-parser/runtime/pwsh', '-NoLogo', '-NoProfile', '-File', 'tests/check_windows_parent_acl.ps1', '-Controller', '/workspace/work/urs-ai-report-github/WINDOWS-AUTOSTART.ps1']
+PASS: controller syntax, actual metadata helper calls, AppData ancestor, deduplication, exact-only RA/REA/X/S with no recursion/inheritance/content rights, fail-fast ACL failure. Native Windows ACL is not exercised.
+EXIT 0

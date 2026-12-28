@@ -1,0 +1,32 @@
+['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_windows_always_on.py']
+........
+----------------------------------------------------------------------
+Ran 8 tests in 5.002s
+
+OK
+EXIT 0
+['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_windows_setup.py']
+........
+----------------------------------------------------------------------
+Ran 8 tests in 1.562s
+
+OK
+EXIT 0
+['/tmp/urs-pwsh-parser/runtime/pwsh', '-NoLogo', '-NoProfile', '-File', 'tests/check_windows_parent_acl.ps1', '-Controller', '/workspace/work/urs-ai-report-github/WINDOWS-AUTOSTART.ps1']
+Unhandled exception. System.TypeInitializationException: The type initializer for 'System.Management.Automation.Configuration.PowerShellConfig' threw an exception.
+ ---> System.TypeInitializationException: The type initializer for 'System.Management.Automation.Platform' threw an exception.
+ ---> System.IO.IOException: Read-only file system : '/home/agent/.cache/powershell'
+   at System.IO.FileSystem.CreateDirectory(String fullPath, UnixFileMode unixCreateMode)
+   at System.IO.Directory.CreateDirectory(String path)
+   at System.Management.Automation.Platform.SelectProductNameForDirectory(XDG_Type dirpath)
+   at System.Management.Automation.Platform..cctor()
+   --- End of inner exception stack trace ---
+   at System.Management.Automation.Configuration.PowerShellConfig..ctor()
+   at System.Management.Automation.Configuration.PowerShellConfig..cctor()
+   --- End of inner exception stack trace ---
+   at System.Management.Automation.Utils.GetPolicySettingFromConfigFile[T](ConfigScope[] preferenceOrder)
+   at Microsoft.PowerShell.CommandLineParameterParser.GetConfigurationNameFromGroupPolicy()
+   at Microsoft.PowerShell.ConsoleHost.ParseCommandLine(String[] args)
+   at Microsoft.PowerShell.UnmanagedPSEntry.Start(String[] args, Int32 argc)
+   at Microsoft.PowerShell.ManagedPSEntry.Main(String[] args)
+EXIT -6

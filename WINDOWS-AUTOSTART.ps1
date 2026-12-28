@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('Install','Start','Stop','Status')][string]$Action='Install',
+    [ValidateSet('Install','Repair','Start','Stop','Status')][string]$Action='Install',
     [string]$AppRoot=(Join-Path $env:LOCALAPPDATA 'URS-Program'),
     [string]$HostRoot=(Join-Path $env:LOCALAPPDATA 'URS-Host'),
     [string]$OwnerSid=([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)
@@ -39,11 +39,26 @@ function Grant-Service([string]$path,[string]$rights){
     & icacls.exe $path /grant ('*S-1-5-19:(OI)(CI)'+$rights) /T /C /Q | Out-Null
     if($LASTEXITCODE -ne 0){throw ('서비스 계정의 폴더 권한을 설정하지 못했습니다: '+$path)}
 }
+function Grant-ParentMetadata([string[]]$paths){
+    # Node realpath/lstat opens every ancestor, not just the executable directory.
+    # Exact directories only: no inheritance, recursion, list/read data or write.
+    $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach($path in $paths){
+        $ancestor=[IO.Directory]::GetParent([IO.Path]::GetFullPath($path))
+        while($ancestor -and $ancestor.Parent){
+            if($seen.Add($ancestor.FullName)){
+                & icacls.exe $ancestor.FullName /grant '*S-1-5-19:(RA,REA,X,S)' /Q | Out-Null
+                if($LASTEXITCODE -ne 0){throw ('상위 폴더의 경로 확인 권한 설정 실패: '+$ancestor.FullName)}
+            }
+            $ancestor=$ancestor.Parent
+        }
+    }
+}
 function Show-Status {
     $task=Read-Task
     $statusFile=Join-Path $Control 'status.json'
     if(Test-Path -LiteralPath $statusFile){
-        $status=Get-Content -LiteralPath $statusFile -Raw | ConvertFrom-Json
+        $status=Get-Content -LiteralPath $statusFile -Raw -Encoding UTF8 | ConvertFrom-Json
         $status | Select-Object phase,port,updated | Format-List | Out-Host
         if($task -and $task.State -eq 'Running' -and $status.phase -eq 'ready'){
             try{
@@ -56,14 +71,20 @@ function Show-Status {
 }
 try {
     if(-not(Test-Path -LiteralPath $Python) -or -not(Test-Path -LiteralPath (Join-Path $AppRoot '.runtime\workspace.sqlite'))){throw 'PC용 URS 설치와 데이터 복원을 먼저 완료하세요.'}
-    if($Action -eq 'Install'){
+    if($Action -in @('Install','Repair')){
         if(-not(Test-Path -LiteralPath $PythonW)){throw '설치된 Python의 pythonw.exe를 찾지 못했습니다.'}
         if(Test-Path -LiteralPath $HostRoot){Read-Owner}else{
             New-Item -ItemType Directory -Path $HostRoot | Out-Null
             @{OwnerSid=$OwnerSid;AppRoot=$AppRoot;Version=1} | ConvertTo-Json | Set-Content -LiteralPath $Marker -Encoding UTF8
         }
         $old=Read-Task
-        if($old -and $old.State -eq 'Running'){throw '자동 실행 서버가 이미 실행 중입니다. 현재 작업을 보존했습니다. 상태 확인이나 Stop을 먼저 사용하세요.'}
+        if($old -and $old.State -eq 'Running'){
+            if($Action -ne 'Repair'){throw '자동 실행 서버가 이미 실행 중입니다. 현재 작업을 보존했습니다. 상태 확인이나 Stop을 먼저 사용하세요.'}
+            Disable-ScheduledTask -TaskPath '\' -TaskName $TaskName | Out-Null
+            New-Item -ItemType File -Path (Join-Path $Control 'stop.requested') -Force | Out-Null
+            Write-Host '기존 작업이 끝나고 정상 종료될 때까지 기다립니다. 강제로 종료하지 않습니다.'
+            while((Read-Task).State -eq 'Running'){Start-Sleep -Seconds 2}
+        }
         $source=Join-Path $PSScriptRoot 'windows_always_on.py'
         if(-not(Test-Path -LiteralPath $source)){throw 'windows_always_on.py를 설치 스크립트와 같은 폴더에 내려받아 주세요.'}
         if([IO.Path]::GetFullPath($source) -ne [IO.Path]::GetFullPath($Helper)){Copy-Item -LiteralPath $source -Destination $Helper}
@@ -75,6 +96,8 @@ try {
         if(-not(Test-Path -LiteralPath $browsers)){throw '설치된 Chromium 폴더를 찾지 못했습니다. PC 설치 도우미를 먼저 완료하세요.'}
         $base=(& $Python -c 'import sys; print(sys.base_prefix)').Trim()
         if($LASTEXITCODE -ne 0 -or -not(Test-Path -LiteralPath $base)){throw '기본 Python 경로를 확인하지 못했습니다.'}
+        Write-Host '실행 경로 확인 권한을 보완합니다. 개인 폴더 전체 읽기 권한은 추가하지 않습니다.'
+        Grant-ParentMetadata @($base,$AppRoot,$browsers,$HostRoot)
         # No passwords, no administrator web process, no firewall/public port changes.
         Grant-Service $base 'RX'
         Grant-Service $AppRoot 'RX'
@@ -95,16 +118,18 @@ try {
         $runSid=$registered.Principal.UserId
         if($runSid -notlike 'S-1-*'){$runSid=(New-Object Security.Principal.NTAccount($runSid)).Translate([Security.Principal.SecurityIdentifier]).Value}
         if($runSid -ne 'S-1-5-19' -or $registered.Principal.RunLevel -ne 'Limited'){throw '제한된 LocalService 계정으로 등록되지 않았습니다.'}
-        # Keep original AC sleep value before an optional, explicitly confirmed change.
-        $sleepChoice=[Windows.Forms.MessageBox]::Show('전원 연결 중에는 절전 모드에 들어가지 않도록 바꿀까요? 화면 꺼짐과 배터리 설정은 유지합니다. 절전 중에는 URS 접속이 끊깁니다.','URS 상시 운영',[Windows.Forms.MessageBoxButtons]::YesNo)
-        if($sleepChoice -eq [Windows.Forms.DialogResult]::Yes){
-            $before=(& powercfg.exe /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE | Out-String)
-            $powerRecord=Join-Path $Control 'sleep-before.txt'
-            if(-not(Test-Path -LiteralPath $powerRecord)){$before | Set-Content -LiteralPath $powerRecord -Encoding UTF8}
-            & powercfg.exe /change standby-timeout-ac 0
-            if($LASTEXITCODE -ne 0){throw '작업은 등록했지만 절전 해제는 실패했습니다. Windows 전원 설정을 확인하세요.'}
-        }
-        Show-Info '부팅 자동 실행을 등록했습니다. 아직 실행 확인 전입니다. 기존에 켜 둔 URS 실행 창은 진행 중인 작업이 없을 때 Ctrl+C로 종료하세요. 그다음 이 안내창의 확인을 누르세요.'
+        if($Action -eq 'Install'){
+            # Keep original AC sleep value before an optional, explicitly confirmed change.
+            $sleepChoice=[Windows.Forms.MessageBox]::Show('전원 연결 중에는 절전 모드에 들어가지 않도록 바꿀까요? 화면 꺼짐과 배터리 설정은 유지합니다. 절전 중에는 URS 접속이 끊깁니다.','URS 상시 운영',[Windows.Forms.MessageBoxButtons]::YesNo)
+            if($sleepChoice -eq [Windows.Forms.DialogResult]::Yes){
+                $before=(& powercfg.exe /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE | Out-String)
+                $powerRecord=Join-Path $Control 'sleep-before.txt'
+                if(-not(Test-Path -LiteralPath $powerRecord)){$before | Set-Content -LiteralPath $powerRecord -Encoding UTF8}
+                & powercfg.exe /change standby-timeout-ac 0
+                if($LASTEXITCODE -ne 0){throw '작업은 등록했지만 절전 해제는 실패했습니다. Windows 전원 설정을 확인하세요.'}
+            }
+            Show-Info '부팅 자동 실행을 등록했습니다. 아직 실행 확인 전입니다. 기존에 켜 둔 URS 실행 창은 진행 중인 작업이 없을 때 Ctrl+C로 종료하세요. 그다음 이 안내창의 확인을 누르세요.'
+        }else{Write-Host '경로 권한과 호스트 코드 보완 완료. 기존 DB와 절전 설정은 유지했습니다.'}
         $Action='Start'
     }
     Read-Owner
@@ -126,6 +151,11 @@ try {
             Start-Sleep -Seconds 2
             # Ready is emitted only after this worker binds, probes Chromium and returns HTTP 200.
             if(Show-Status){$ready=$true;break}
+            $stateFile=Join-Path $Control 'status.json'
+            if(Test-Path -LiteralPath $stateFile){
+                $current=Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                if($current.phase -eq 'blocked'){Show-Info ('시작 점검 실패로 반복 재시작을 중단했습니다. '+$current.reason+' 로그: '+(Join-Path $Control 'server.log'));exit 1}
+            }
         }
         if($ready){Show-Info '자동 실행 서버의 로컬 HTTP 200을 확인했습니다. 이제 창을 닫아도 유지됩니다. 부팅 후 로그인 전 동작은 재부팅 시험으로 확인해야 합니다. 외부 접속 주소는 아직 설정하지 않았습니다.'}
         else{Show-Info ('아직 서버 실행을 확인하지 못했습니다. 성공으로 처리하지 않습니다. 기존 8795 포트 사용 여부와 로그를 확인하세요: '+(Join-Path $Control 'server.log'))}

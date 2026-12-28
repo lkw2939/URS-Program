@@ -49,6 +49,23 @@ class HostTests(unittest.TestCase):
    def terminate(inner):raise AssertionError('Never force-stop')
   with patch('windows_always_on.write',side_effect=capture):host.supervise(app,control,8795,popen=lambda *a,**k:Child(),sleep=lambda _:None,probe=lambda _:True)
   self.assertNotIn('ready',[r['phase'] for r in records]);self.assertEqual(records[-1]['phase'],'stopped')
+ def test_startup_preflight_failure_blocks_once_instead_of_restarting_forever(self):
+  control=self.root/'control';control.mkdir();app=self.root/'app';(app/'.runtime').mkdir(parents=True);(app/'.runtime/workspace.sqlite').touch()
+  calls=[]
+  class BlockedChild:
+   pid=456;returncode=host.STARTUP_BLOCKED
+   def poll(inner):return host.STARTUP_BLOCKED
+   def terminate(inner):raise AssertionError('Never force stop')
+  def popen(*args,**kw):calls.append(args);return BlockedChild()
+  self.assertEqual(host.supervise(app,control,8795,popen=popen,sleep=lambda _:None),0)
+  self.assertEqual(len(calls),1);status=json.loads((control/'status.json').read_text());self.assertEqual(status['phase'],'blocked');self.assertNotIn('child_pid',status)
+ def test_browser_permission_failure_records_stage_before_opening_workspace(self):
+  control=self.root/'control';control.mkdir();cwd=os.getcwd();original_path=list(sys.path)
+  try:
+   with patch.dict(os.environ,{},clear=False),patch('windows_always_on.subprocess.run',side_effect=subprocess.CalledProcessError(1,['fixture-browser-probe'])),patch('urs.web.make_app',side_effect=AssertionError('No server after failed startup')):
+    with self.assertRaises(host.StartupBlocked):host.worker(self.root,control,8795,'fixture-instance')
+   failure=json.loads((control/'startup-failure.json').read_text());self.assertEqual(failure['stage'],'browser_probe');self.assertEqual(failure['instance'],'fixture-instance');self.assertFalse((self.root/'.runtime/workspace.sqlite').exists())
+  finally:os.chdir(cwd);sys.path[:]=original_path
  def test_real_worker_restart_and_graceful_manual_stop_without_api(self):
   app=self.root/'app';app.mkdir();(app/'urs').symlink_to(ROOT/'urs',target_is_directory=True);(app/'start.py').write_text('# fixture');(app/'static').mkdir();(app/'static/test.css').write_text('/* fixture */');control=self.root/'control';control.mkdir()
   w=Workspace(app/'.runtime/workspace.sqlite');w.add_user('fixture','fixture-password-123');w.create_project('fixture','preserved fixture project')
