@@ -96,3 +96,7 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 ## Existing analysis after workflow reorder
 
 - For onward navigation, inspect the real saved same-version analysis payload and recorded source hashes rather than requiring it to postdate the newest independent review. Allow a valid same-report stored result without an automatic paid rerun; label earlier analysis and missing historical transport hashes truthfully. Preserve the AI verdict and record navigation separately from approval. Never reuse another report/version merely because a result exists. Final approval retains strict latest-review/PASS prerequisites.
+
+## Employee accounts are administrator-created
+
+- Keep account creation simple: one operator-designated existing URS login only may create employees using ID/password/confirmation in the header dialog. No public signup, member-info screen, automatic first-user promotion or web self-assigned roles. Authorize every server write against the stored singleton and recheck at save; new accounts are ordinary employees with existing project isolation. Never guess the user's URS ID from GitHub. Preserve existing users/passwords/sessions/reports and never log or return credentials. Local operator CLI assignment is a one-time deployment step, not a verified live action without access.

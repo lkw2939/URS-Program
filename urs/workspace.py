@@ -60,6 +60,8 @@ class Workspace:
             CREATE TRIGGER IF NOT EXISTS preserve_original_update BEFORE UPDATE ON documents BEGIN SELECT RAISE(ABORT, 'original is immutable'); END;
             CREATE TRIGGER IF NOT EXISTS preserve_original_delete BEFORE DELETE ON documents BEGIN SELECT RAISE(ABORT, 'original is immutable'); END;
             ''')
+        from urs.account_admin import schema as account_schema
+        with self.workflow.connect() as db:account_schema(db)
         from urs.processing import Processing
         self.processing = Processing(self)
 

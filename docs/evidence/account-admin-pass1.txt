@@ -1,0 +1,17 @@
+COMMAND ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_account_admin.py']
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 2.071s
+
+OK
+EXIT 0
+COMMAND ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_workspace.py']
+................
+----------------------------------------------------------------------
+Ran 16 tests in 5.092s
+
+OK
+EXIT 0
+COMMAND ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'tests/browser_account_admin.py', '1']
+{"pass": 1, "result": "PASS", "actual_browser_create_and_new_user_login": true, "admin_only_button_api_and_persistence": true, "duplicate_mismatch_csrf_origin_unauth_role_injection_blocked": true, "ordinary_employee_isolation": true, "password_fields_cleared_and_no_secret_in_audit": true, "mobile_dialog_fits": true, "real_paid_calls": 0, "production": "UNVERIFIED"}
+EXIT 0

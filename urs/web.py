@@ -15,6 +15,7 @@ from urs.ai import AIBlocked, AIError
 from urs.ai_settings import SettingsError
 from urs.costing import CostError
 from urs.workspace import AccessDenied, Unauthorized, MAX_PDF
+from urs.account_admin import AccountInputError
 from urs.word_source import WordSourceError
 from urs.read_scope import scoped
 
@@ -113,7 +114,13 @@ def make_app(workspace, port=8795, secure_cookie=False):
                     self.reply(200,self.server.patch_status());return
                 if not post and path == '/api/me':
                     from urs.word_source import capabilities
-                    self.reply(200, {'username': owner, 'csrf': csrf, 'uploads': capabilities()})
+                    from urs.account_admin import allowed
+                    self.reply(200, {'username': owner, 'csrf': csrf, 'uploads': capabilities(),'can_create_accounts':allowed(workspace,owner)})
+                elif path == '/api/admin/accounts':
+                    from urs.account_admin import create,allowed
+                    if not allowed(workspace,owner):raise AccessDenied('직원 계정은 지정된 관리자만 만들 수 있습니다.')
+                    if post:self.reply(201,create(workspace,owner,body))
+                    else:self.reply(405,{'error':'계정 생성만 지원합니다. 회원 목록은 제공하지 않습니다.'})
                 elif post and path == '/api/logout':
                     workspace.logout(token)
                     self.reply(200, {'ok': True}, cookie=self.cookie('', True))
@@ -417,6 +424,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
             except AIError as exc:
                 self.reply(502, {'error': str(exc)})
             except (SettingsError,CostError) as exc:
+                self.reply(400,{'error':str(exc)})
+            except AccountInputError as exc:
                 self.reply(400,{'error':str(exc)})
             except WordSourceError as exc:
                 self.reply(400, {'error': str(exc)})

@@ -19,6 +19,8 @@ def main():
     add.add_argument('username')
     reset = sub.add_parser('reset-password', help='운영자용 직원 비밀번호 복구 및 기존 세션 무효화')
     reset.add_argument('username')
+    administrator=sub.add_parser('set-account-admin',help='기존 직원 한 명에게 웹 계정 생성 권한 지정 (서버 운영자 전용)')
+    administrator.add_argument('username')
     for command in ('check-terminology','import-terminology'):
         terms=sub.add_parser(command,help='검토된 용어집 검사/등록 (외부 요청 없음)')
         terms.add_argument('file')
@@ -53,7 +55,12 @@ def main():
     Path(args.data).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     workspace = Workspace(args.data)
     os.chmod(args.data, 0o600)
-    if args.command in ('add-user','reset-password'):
+    if args.command=='set-account-admin':
+        from urs.account_admin import designate
+        try:designate(workspace,args.username)
+        except ValueError as exc:parser.exit(1,str(exc)+'\n')
+        print('계정 생성 관리자를 지정했습니다. 해당 ID로 로그인하면 직원 계정 만들기가 표시됩니다.')
+    elif args.command in ('add-user','reset-password'):
         password = getpass.getpass('비밀번호 (12자 이상): ')
         if password != getpass.getpass('비밀번호 확인: '):
             parser.error('비밀번호가 일치하지 않습니다.')

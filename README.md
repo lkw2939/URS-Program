@@ -68,3 +68,13 @@ PDF20MB/100페이지, 렌더링/미리보기 한도를 적용한다. 원본은 �
 실제 고객 URS, 공식 한미 기술 자료 원문/판본 승인, 전문가 문장 의미99% 이상·중대 기술/안전 오역0, 실제 직원 접속 환경/업무 인수는 별도 미완료다. 실제 API 인증/모델/비용/공급자 자동충전 점검은 보류한다. 관련 설정은 URS_OPENAI_API_KEY, URS_OPENAI_MODEL, URS_AI_BUDGET_USD, URS_AI_INPUT_USD_PER_MILLION, URS_AI_OUTPUT_USD_PER_MILLION이다. 단가는 기본 비용 예약용이며 공급자 모든 가산요금의 정확한 청구 상한은 아니다.
 
 다음 작업은 AGENTS.md와 docs/HANDOFF.md 및 docs/checklist.md를 먼저 읽는다.
+
+## 웹에서 직원 계정 생성
+
+서버 운영자가 기존 로그인 ID 한 명을 한 번 지정합니다.
+
+```bash
+.venv/bin/python -m urs --data .runtime/workspace.sqlite set-account-admin '본인 URS 직원 ID'
+```
+
+해당 계정으로 로그인한 뒤 오른쪽 위 **직원 계정 만들기**에서 ID·비밀번호·비밀번호 확인을 입력합니다. 일반 직원에게는 버튼이 없으며 생성 API도 거부됩니다. 기본 관리자와 공개 회원가입은 없습니다. 자세한 내용은 [운영 안내](docs/operations.md)를 참고하세요.
