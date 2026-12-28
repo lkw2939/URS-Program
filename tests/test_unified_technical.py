@@ -25,6 +25,42 @@ class UnifiedTests(unittest.TestCase):
   with patch.object(self.provider,'review_pdf',return_value=body):targets.run(self.w,'a',self.doc,self.target,'analyze')
  def q(self,**kw):return {'page':1,'question_ko':'적용 기준은 무엇인가요?','why_ko':'시험 조건이 검수 비용에 영향을 줍니다.',**kw}
  def request(self,data,**kw):return {'revision':data['revision'],'source':data['fingerprint'],'question_key':data['questions'][0]['key'],'state':'answered','note':'시험 조건표를 받았습니다. 아직 내부 검토 중입니다.','request_id':uuid.uuid4().hex,**kw}
+ def test_bilingual_questions_are_paired_without_using_source_evidence_as_a_question(self):
+  self.verify();self.analyze({'status':'PASS','issues':[],'sections':[],'conflicts':[],'questions':[self.q(question_en='Which criterion applies?',source_en='English source evidence, not a question.')]})
+  data=merged.load(self.w,'a',self.doc);html=merged.fragment(data);self.assertIn('data-email-en="Which criterion applies?"',html);self.assertIn('English + 바로 아래 한국어 뜻',html);self.assertIn('question_en',__import__('urs.technical_analysis',fromlist=['INSTRUCTION']).INSTRUCTION)
+ def test_selected_english_translation_uses_text_only_then_reopens_from_cache(self):
+  import os,io
+  from urs.email_translation import execute
+  self.verify([self.q()]);data=merged.load(self.w,'a',self.doc);q=data['questions'][0];request={'revision':1,'source':data['question_fingerprint'],'question_keys':[q['key']]}
+  with self.w.workflow.connect() as db:before=[tuple(r) for r in db.execute('SELECT * FROM target_reviews')]
+  env={'URS_OPENAI_API_KEY':'MOCK-ONLY','URS_OPENAI_MODEL':'fixture-model','URS_AI_BUDGET_USD':'10','URS_AI_INPUT_USD_PER_MILLION':'1','URS_AI_OUTPUT_USD_PER_MILLION':'5'}
+  output={'status':'completed','usage':{'input_tokens':100,'output_tokens':25},'output':[{'content':[{'type':'output_text','text':json.dumps({'questions':[{'key':q['key'],'question_en':'Which criterion applies?'}]})}]}]}
+  with patch.dict(os.environ,env,clear=True),patch('urs.costing.count_input_tokens',return_value=100),patch('urllib.request.urlopen',return_value=io.BytesIO(json.dumps(output).encode())) as wire:
+   quote=execute(self.w,'a',self.doc,request,count=True);wire.assert_not_called();self.assertEqual(quote['pdf_count'],0)
+   result=execute(self.w,'a',self.doc,{**request,'quote_fingerprint':quote['fingerprint']});self.assertEqual(wire.call_count,1)
+   parts=json.loads(wire.call_args.args[0].data)['input'][0]['content'];self.assertTrue(all(p['type']=='input_text' for p in parts));self.assertNotIn('<html',str(parts));self.assertIn(q['question'],str(parts));self.assertEqual(result['questions'][q['key']],'Which criterion applies?')
+   reopened=merged.load(self.w,'a',self.doc);self.assertEqual(reopened['fingerprint'],data['fingerprint']);self.assertEqual(reopened['questions'][0]['email_en'],'Which criterion applies?');self.assertTrue(execute(self.w,'a',self.doc,request,count=True)['cached']);self.assertEqual(wire.call_count,1)
+  self.assertEqual(self.w.report_html('a',self.doc,revision=1),self.original)
+  with self.w.workflow.connect() as db:
+   self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM target_reviews')],before);cost=json.loads(db.execute('SELECT payload FROM ai_call_costs').fetchone()[0]);self.assertEqual(cost['settlement_state'],'settled');self.assertIsNotNone(cost['actual_cost_usd'])
+  with self.assertRaises(Blocked):execute(self.w,'a',self.doc,{**request,'source':'stale'},count=True)
+ def test_translation_rejects_missing_and_duplicate_keys_without_creating_cache(self):
+  from urs.email_translation import execute
+  self.verify([self.q()]);data=merged.load(self.w,'a',self.doc);key=data['questions'][0]['key'];request={'revision':1,'source':data['question_fingerprint'],'question_keys':[key,key]}
+  with self.assertRaises(ValueError):execute(self.w,'a',self.doc,request,count=True)
+  with self.assertRaises(Blocked):execute(self.w,'a',self.doc,{**request,'question_keys':['not-a-question']},count=True)
+
+ def test_partial_or_mismatched_translation_never_becomes_a_saved_email(self):
+  from urs.email_translation import execute
+  import os
+  self.verify([self.q()]);data=merged.load(self.w,'a',self.doc);key=data['questions'][0]['key'];request={'revision':1,'source':data['question_fingerprint'],'question_keys':[key],'quote_fingerprint':'quoted-fixture'}
+  for result in ({'questions':[]},{'questions':[{'key':'wrong','question_en':'Wrong question?'}]},{'questions':[{'key':key,'question_en':'Which criterion applies?'},{'key':key,'question_en':'Duplicate?'}]}):
+   with patch.dict(os.environ,{'URS_OPENAI_MODEL':'fixture-model'}),patch('urs.costing.quote',return_value={'status':'READY','fingerprint':'quoted-fixture'}),patch('urs.ai.OpenAI._pdf_request',return_value=result) as mock:
+    with self.assertRaises(ValueError):execute(self.w,'a',self.doc,request)
+    self.assertEqual(mock.call_count,1)
+  with self.w.workflow.connect() as db:self.assertEqual(db.execute("SELECT COUNT(*) FROM artifacts WHERE kind LIKE 'email-translation:%'").fetchone()[0],0)
+  self.assertEqual(self.w.report_html('a',self.doc,revision=1),self.original)
+
  def test_before_independent_completion_next_stage_cannot_be_opened(self):
   with self.assertRaises(Blocked):merged.load(self.w,'a',self.doc)
  def test_preanalysis_is_explicit_and_does_not_call_ai(self):

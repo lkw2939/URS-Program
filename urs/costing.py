@@ -53,7 +53,7 @@ def review_parts(task,html,customer_findings=None):
     return parts
 
 def payload(config,pdf,filename,parts,json_response=False):
-    result={'model':config['model'],'input':[{'role':'user','content':[{'type':'input_file','filename':filename,'file_data':'data:application/pdf;base64,'+base64.b64encode(pdf).decode()},*parts]}],'max_output_tokens':config['max_output_tokens'],'store':False}
+    result={'model':config['model'],'input':[{'role':'user','content':([{'type':'input_file','filename':filename,'file_data':'data:application/pdf;base64,'+base64.b64encode(pdf).decode()}] if pdf is not None else [])+parts}],'max_output_tokens':config['max_output_tokens'],'store':False}
     if config['effort'] is not None:result['reasoning']={'effort':config['effort']}
     if json_response:result['text']={'format':{'type':'json_object'}}
     return result

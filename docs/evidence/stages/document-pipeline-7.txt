@@ -30,6 +30,6 @@ test_new_review_on_corrected_version_locks_the_old_result_editor (test_correctio
 test_saved_correction_free_layout_failure_can_be_checked_without_paid_reverification (test_corrections.SinglePostCssReviewTests.test_saved_correction_free_layout_failure_can_be_checked_without_paid_reverification) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 340.947s
+Ran 30 tests in 317.782s
 
 OK

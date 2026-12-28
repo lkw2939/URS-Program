@@ -1,16 +1,20 @@
 test_before_independent_completion_next_stage_cannot_be_opened (test_unified_technical.UnifiedTests.test_before_independent_completion_next_stage_cannot_be_opened) ... ok
+test_bilingual_questions_are_paired_without_using_source_evidence_as_a_question (test_unified_technical.UnifiedTests.test_bilingual_questions_are_paired_without_using_source_evidence_as_a_question) ... ok
 test_busy_document_rejects_note_without_waiting_or_writing (test_unified_technical.UnifiedTests.test_busy_document_rejects_note_without_waiting_or_writing) ... ok
 test_differing_reasons_keep_their_source_and_exact_text (test_unified_technical.UnifiedTests.test_differing_reasons_keep_their_source_and_exact_text) ... ok
 test_empty_answer_cannot_be_saved_as_answered (test_unified_technical.UnifiedTests.test_empty_answer_cannot_be_saved_as_answered) ... ok
 test_history_is_append_only_and_stale_source_rejected (test_unified_technical.UnifiedTests.test_history_is_append_only_and_stale_source_rejected) ... ok
 test_issues_without_questions_and_unknown_fields_are_preserved (test_unified_technical.UnifiedTests.test_issues_without_questions_and_unknown_fields_are_preserved) ... ok
 test_new_verification_does_not_inherit_old_analysis_completion (test_unified_technical.UnifiedTests.test_new_verification_does_not_inherit_old_analysis_completion) ... ok
+test_partial_or_mismatched_translation_never_becomes_a_saved_email (test_unified_technical.UnifiedTests.test_partial_or_mismatched_translation_never_becomes_a_saved_email) ... ok
 test_preanalysis_is_explicit_and_does_not_call_ai (test_unified_technical.UnifiedTests.test_preanalysis_is_explicit_and_does_not_call_ai) ... ok
 test_same_words_with_different_conditions_are_not_merged (test_unified_technical.UnifiedTests.test_same_words_with_different_conditions_are_not_merged) ... ok
 test_saved_answer_never_edits_report_verdict_or_advances_analysis (test_unified_technical.UnifiedTests.test_saved_answer_never_edits_report_verdict_or_advances_analysis) ... ok
+test_selected_english_translation_uses_text_only_then_reopens_from_cache (test_unified_technical.UnifiedTests.test_selected_english_translation_uses_text_only_then_reopens_from_cache) ... ok
+test_translation_rejects_missing_and_duplicate_keys_without_creating_cache (test_unified_technical.UnifiedTests.test_translation_rejects_missing_and_duplicate_keys_without_creating_cache) ... ok
 test_short_shared_phrase_is_not_treated_as_the_full_reason (test_unified_technical.UnifiedTextTests.test_short_shared_phrase_is_not_treated_as_the_full_reason) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 29.320s
+Ran 15 tests in 29.985s
 
 OK

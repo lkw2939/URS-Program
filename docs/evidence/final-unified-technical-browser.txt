@@ -1,1 +1,3 @@
+SAVE RESPONSE -> NEXT ENABLED SECONDS: 1.477
+PASS: English questions directly above Korean, selected questions only in one mocked text-only translation, cached reopen and clipboard content; delayed detail does not block next.
 PASS: actual logged-in delayed-fragment/back/return navigation -> blocked next -> result/no-change -> refreshed clear completion/arrow -> stage-four integrated report only -> pre-analysis clearly labeled without API -> explicit one mock analysis -> internal/no-question findings and separate conditions preserved -> email multi-select -> note saved/reopened without report/verdict edits -> same-report onward navigation with approval still blocked. Zero real API calls.

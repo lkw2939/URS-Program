@@ -10,7 +10,7 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Distinguish repository/GitHub changes, test-environment behavior and verified production deployment. If production cannot be accessed, say it is unverified and do not claim the user’s current screen has changed.
 - Exact user instruction (2026-12-02): “기능이 바뀌면 그에맞게 ui도 수정”. Carry this requirement forward in future work and handoffs.
 
-- The user requires completion of all non-API development, with a checklist, real checks and reviewable evidence BEFORE advancing each stage. Do not stop after a plan or a dependency install.
+- Complete the authorized implementation and matching UI before testing. Use the two-pass policy below instead of repeatedly testing each development stage. Do not stop after a plan or a dependency install.
 - API secret binding/live authentication/billing setup is explicitly deferred. Do not repeat key checks, source changes, personal/shared toggles, screenshots or key-entry requests. The user has already saved the key. Earlier advice inferred causes without sufficient evidence; do not repeat it.
 - Do not ask the user for decisions already authorized or infer that missing live API validation passes. Keep live AI/customer acceptance BLOCKED/UNVERIFIED while independent development proceeds.
 - Sentence-level technical meaning has priority. Correct words/numbers alone do not certify a correct engineering statement. Preserve negation, conditions, obligations, process order, entity relationships, quantities, units and product codes.
@@ -18,7 +18,7 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Use existing /workspace/urs-ai-report. Do not create worktrees unless requested. Do not modify /workspace/guion-vivo.
 - Never expose secrets, process environments or credential files. Exclude .env, .runtime, .venv and credentials from packages. .env.example must remain blank.
 - Tests use temporary databases and explicit fixture-only AI providers. Never qualify a real model or approve a real customer document using synthetic results.
-- Run affected stage tests first; only after they pass run dependent stages. Final check is python scripts/validate.py; inspect every exit code, test counts and current source fingerprints. Keep false/skipped/unrun/live-vs-fixture outcomes distinct.
+- Testing policy (latest user instruction): implement the complete feature and UI first, then use two passes: one integrated check of the actual main flow and relevant regressions, fix identified issues, and one final confirmation. Choose checks appropriate to the change; do not repeat the entire suite at each stage or for small edits. Reuse unchanged verified results. If the final pass fails, report the remaining failure and do not claim completion or silently start another full testing cycle. Inspect every executed exit code and relevant source/evidence hashes; distinguish fixture-only, unrun and real API outcomes. Paid calls remain separately authorized.
 - Update docs/checklist.md, docs/HANDOFF.md, docs/validation-report.md and the safe source archive when a milestone completes. Give concise progress and final evidence; do not claim every PDF or 99% accuracy without real evaluation.
 
 - Keep docs/PROGRESS.md as the readable user-facing checklist (completed/pending/API-deferred tables), with docs/checklist.md as detail. Present a compact status table in milestone replies. The app checklist must reflect server results, never user-toggled completion or an invented accuracy percentage.
@@ -83,3 +83,7 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - Latest UI preference: omit “검토 배경과 주요 사양”, general introductions and overview/specification lists from the reading view. Retain stored data; show technical issues, relevant customer confirmations/unresolved checks, email drafting/copy and onward navigation.
 - Render issue entries with explicit decimal headings 1., 2., 3. and useful paragraph spacing, not bullet markers or an unnumbered stream. Preserve technical decimals (e.g. 2.5 mm) when formatting headings.
 - Future explicit technical-analysis calls must explain source conditions, the discrepancy, why it affects design/quotation/acceptance and what answer is needed, in sufficient Korean prose. Do not auto-regenerate old results or invent missing explanations. Empty PASS results may explicitly report no findings without fabricated background text.
+
+## Latest testing preference (2026-12-22)
+
+- Exact user request: “완성 후 딱 두번 테스트 후 수정하는 방식으로 바꾸자”. Use complete implementation → first integrated check → fixes → second final check as the normal delivery flow. Avoid repeated stage-by-stage test loops and unnecessary broad reruns. Preserve the result logs; neither a test cap nor an employee action converts a failed or unrun check into PASS. This policy concerns this URS repository, not global Codex personalization.

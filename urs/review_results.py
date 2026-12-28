@@ -3,6 +3,7 @@ import hashlib,html,json,re
 from datetime import datetime,timezone,timedelta
 from html.parser import HTMLParser
 from urs.workflow import Blocked
+from urs.read_scope import scoped
 
 
 def ko(value,fallback):
@@ -72,7 +73,8 @@ def issues(body,page_count=None):
     return sorted(result,key=lambda x:({'error':0,'review':1,'program':2,'layout':3}[x['kind']],x['page'] or 999999,int(x['id'])))
 
 
-def load(workspace,owner,document,target,attempt):
+@scoped
+def load(workspace,owner,document,target,attempt,details=True):
     from urs.targets import get,overview
     selected,original=get(workspace,owner,document,target)
     with workspace.workflow.connect() as db:
@@ -84,13 +86,13 @@ def load(workspace,owner,document,target,attempt):
     policy=decision(body)
     current=workspace.report_availability(owner,document)['selected']
     current_target=f"displayed:{document}:{current['revision']}" if current else None
-    state=overview(workspace,owner,document,current_target) if current else None
+    state=overview(workspace,owner,document,current_target) if current and details else None
     same=bool(current and selected['kind']=='stored_final' and current['revision']==selected['parent_revision'] and hashlib.sha256(workspace.report_html(owner,document,revision=current['revision'])).hexdigest()==selected['sha256'])
     try:when=datetime.fromisoformat(evidence.get('finished_at',row['created'])).astimezone(timezone(timedelta(hours=9))).strftime('%Y-%m-%d %H:%M:%S (한국시간)')
     except (TypeError,ValueError):when='기록 일시 미확인'
     transport=evidence.get('transport_manifest')
     from urs.review_evidence import compare
-    presentation=compare(selected['payload'].decode(),transport)
+    presentation=compare(selected['payload'].decode(),transport) if details else None
     from urs.correction_context import continuation
     editable_revision=current['revision'] if current else None
     derived,applied=continuation(workspace,owner,document,editable_revision,selected['parent_revision'],target,attempt) if current and selected['kind']=='stored_final' else (False,{})

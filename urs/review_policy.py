@@ -2,7 +2,7 @@
 import json
 
 VERSION='translation-only-v1'
-CONTEXT_FIELDS=('requirement_ko','requirement','specification','concern_ko','description','impact_ko','impact','expected_answer_ko','required_information_ko','decision_effect_ko')
+CONTEXT_FIELDS=('question_en','requirement_ko','requirement','specification','concern_ko','description','impact_ko','impact','expected_answer_ko','required_information_ko','decision_effect_ko')
 
 def decision(body):
     from urs.review_results import issues

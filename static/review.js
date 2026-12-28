@@ -125,16 +125,23 @@
    const saved=await api(base+'/correction-save',{target:data.target,attempt:data.attempt,change,expected_revision:data.editable_revision,expected_sha256:data.editable_sha256});
    await refresh();message('저장 완료 · 버전 '+saved.revision);status.textContent='저장 완료 · 보고서 버전 '+saved.revision;
    finding.querySelector('.applied-note')?.scrollIntoView({block:'center'});
-   if('BroadcastChannel' in window){const channel=new BroadcastChannel('urs-report-updates');channel.postMessage({document:data.document});channel.close();}
+   if('BroadcastChannel' in window){const channel=new BroadcastChannel('urs-report-updates');channel.postMessage({document:data.document,sender:window.URSReviewNotificationSender});channel.close();}
   }catch(error){message('저장 완료를 확인하지 못했습니다. 항목 아래 안내를 확인하세요.');status.textContent=error.message;if(error.message.includes('곳 찾았습니다')){const before=finding.querySelector('[data-before]');before.removeAttribute('data-known-before');before.readOnly=false;status.textContent='수정 위치를 하나로 정할 수 없습니다. 현재 문장을 더 길게 입력해 주세요.';}}
   finally{finding.inert=false;button.textContent='수정 저장';button.disabled=!data.can_edit||(data.applied_issue_ids||[]).includes(finding.dataset.issue)||(data.no_change_issue_ids||[]).includes(finding.dataset.issue);}
  });
  $('findings').addEventListener('click',event=>{if(!event.target.matches('[data-clean-invisible]'))return;const node=event.target.closest('.finding');const before=node.querySelector('[data-before]');const after=node.querySelector('[data-after]');after.value=before.value.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,'');after.dispatchEvent(new Event('input',{bubbles:true}));});
  $('findings').addEventListener('click',async event=>{
   const button=event.target.closest('[data-no-change],[data-reopen]');if(!button||button.disabled)return;
-  const finding=button.closest('.finding'),status=button.hasAttribute('data-reopen')?$('correction-status'):finding.querySelector('[data-decision-status]')||$('correction-status');button.disabled=true;
-  try{const reopen=button.hasAttribute('data-reopen');await api(base+'/review-item-keep',{target:data.target,attempt:data.attempt,issue_id:finding.dataset.issue,decision:reopen?'reopen':'no_change',expected_revision:data.editable_revision,expected_sha256:data.editable_sha256});await refresh();message(reopen?'다시 검토할 항목으로 돌아왔습니다.':'수정 불필요로 저장했습니다. 본문은 그대로입니다.');if('BroadcastChannel' in window){const c=new BroadcastChannel('urs-report-updates');c.postMessage({document:data.document});c.close();}}
-  catch(error){status.textContent=error.message;}finally{if(button.isConnected)button.disabled=!data.can_edit;}
+  const finding=button.closest('.finding'),status=button.hasAttribute('data-reopen')?$('correction-status'):finding.querySelector('[data-decision-status]')||$('correction-status');button.disabled=true;status.textContent='저장 중…';
+  try{const reopen=button.hasAttribute('data-reopen');const saved=await api(base+'/review-item-keep',{target:data.target,attempt:data.attempt,issue_id:finding.dataset.issue,decision:reopen?'reopen':'no_change',expected_revision:data.editable_revision,expected_sha256:data.editable_sha256});
+   if(saved.flow&&saved.record){
+    ++resultRefreshSequence;data.flow=saved.flow;const issue=data.issues.find(i=>i.id===finding.dataset.issue);issue.no_change=reopen?null:saved.record;
+    data.no_change_issue_ids=data.issues.filter(i=>i.no_change).map(i=>i.id);data.no_change_count=data.no_change_issue_ids.length;
+    const remaining=data.issues.filter(i=>!i.applied&&!i.no_change);data.error_count=remaining.filter(i=>i.kind==='error').length;data.review_count=data.customer_count+remaining.filter(i=>i.kind==='review'&&!i.customer_confirmation).length;data.program_count=remaining.filter(i=>i.kind==='program').length;update();
+    if(embedded)parent.postMessage({type:'urs-review-saved',document:data.document,revision:saved.revision,target:data.target,attempt:data.attempt,flow:saved.flow},location.origin);
+   }else await refresh();
+   message(reopen?'다시 검토할 항목으로 돌아왔습니다.':'수정 불필요로 저장했습니다. 본문은 그대로입니다.');if('BroadcastChannel' in window){const c=new BroadcastChannel('urs-report-updates');c.postMessage({document:data.document,sender:window.URSReviewNotificationSender,saved_review:saved.flow?{type:'urs-review-saved',document:data.document,revision:saved.revision,target:data.target,attempt:data.attempt,flow:saved.flow}:undefined});c.close();}}
+  catch(error){status.textContent=error.message;}finally{if(button.isConnected)button.disabled=!data.can_edit||button.hasAttribute('data-no-change')&&!!data.issues.find(i=>i.id===finding.dataset.issue)?.no_change;}
  });
  for(const [id,stage] of [['reverify','verify'],['analyze-current','analyze']])$(id).onclick=async()=>{
   const button=$(id),current=data.execution_report;if(!current)return;button.disabled=true;

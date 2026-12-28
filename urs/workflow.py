@@ -45,6 +45,9 @@ class Workflow:
             db.rollback()
             raise
         finally:
+            if db.total_changes:
+                from urs.read_scope import invalidate
+                invalidate()
             db.close()
 
     def define(self, stages):

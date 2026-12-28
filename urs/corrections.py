@@ -1,3 +1,4 @@
+from urs.read_scope import scoped
 """Explicit, append-only employee corrections. Never calls a model or changes old artifacts."""
 import hashlib,json,uuid
 from datetime import datetime,timezone
@@ -70,6 +71,7 @@ def apply(workspace,owner,document,ident):
     finally:lock.release()
 
 
+@scoped
 def decide(workspace,owner,document,body,direct_choice=False):
     """Employee assessment only: never rewrite HTML or an AI judgment."""
     import threading
@@ -77,7 +79,7 @@ def decide(workspace,owner,document,body,direct_choice=False):
     with workspace._locks_guard:lock=workspace._run_locks.setdefault(document,threading.Lock())
     if not lock.acquire(False):raise Blocked('다른 작업이 실행 중입니다. 완료 후 저장하세요.')
     try:
-        state=load(workspace,owner,document,body['target'],int(body['attempt']))
+        state=load(workspace,owner,document,body['target'],int(body['attempt']),details=False)
         if not state['can_edit']:raise Blocked('현재 보고서의 최신 검증 결과에서 판단을 저장하세요.')
         if body.get('expected_revision')!=state['editable_revision'] or body.get('expected_sha256')!=state['editable_sha256']:raise Blocked('보고서가 변경됐습니다. 현재 내용을 다시 확인하세요.')
         item=next((i for i in state['issues'] if i['id']==body.get('issue_id')),None)
@@ -93,7 +95,9 @@ def decide(workspace,owner,document,body,direct_choice=False):
         with workspace.workflow.connect() as db:
             db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(document,state['editable_revision'],'review-decision:'+str(state['attempt'])+':'+uuid.uuid4().hex,json.dumps(record,ensure_ascii=False).encode()))
             workspace.workflow._event(db,document,state['editable_revision'],'employee_review_decision',record)
-        return {'revision':state['editable_revision'],'decision':action,'report_unchanged':True}
+        from urs.flow import state as flow_state
+        return {'revision':state['editable_revision'],'decision':action,'record':record,'report_unchanged':True,
+                'flow':flow_state(workspace,owner,document)}
     finally:lock.release()
 
 

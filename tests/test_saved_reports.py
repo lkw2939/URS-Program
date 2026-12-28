@@ -28,6 +28,45 @@ class SavedReportsTests(unittest.TestCase):
         with self.w.workflow.connect() as db:
             return {t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in ('documents','jobs','artifacts','results','events','approvals','report_settings','ai_usage')}
 
+    def test_verified_cache_is_request_scoped_and_invalidated_on_database_writes(self):
+        import hashlib
+        from unittest.mock import patch
+        from urs.read_scope import scope
+        from urs.saved_reports import read_final
+        from urs.images import bind_images
+        raw=b'<html><body>fixture</body></html>';meta=json.dumps({'raw_sha256':hashlib.sha256(raw).hexdigest(),'final_sha256':hashlib.sha256(raw).hexdigest()}).encode()
+        with self.w.workflow.connect() as db:
+            for kind,payload in [('report.html',raw),('report.raw.html',raw),('report-images',b'[]'),('report-metadata',meta)]:db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(self.doc,1,kind,payload))
+        with patch('urs.saved_reports.bind_images',wraps=bind_images) as replay:
+            with scope():
+                for _ in range(4):
+                    with self.w.workflow.connect() as db:self.assertEqual(read_final(db,self.doc,1)[0],raw)
+                self.assertEqual(replay.call_count,1)
+                with self.w.workflow.connect() as db:db.execute("UPDATE artifacts SET payload=? WHERE document=? AND kind='report.raw.html'",(b'<html><body>tamper</body></html>',self.doc))
+                with self.assertRaises(Blocked):
+                    with self.w.workflow.connect() as db:read_final(db,self.doc,1)
+            with self.assertRaises(Blocked):
+                with self.w.workflow.connect() as db:read_final(db,self.doc,1)
+
+    def test_scoped_reads_detect_commits_outside_workflow_and_pending_same_connection_changes(self):
+        import sqlite3
+        from urs.read_scope import scope
+        from urs.saved_reports import read_final
+        raw=b'<html><body>fixture</body></html>'
+        with self.w.workflow.connect() as db:db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(self.doc,1,'report.html',raw))
+        with scope():
+            with self.w.workflow.connect() as db:self.assertEqual(read_final(db,self.doc,1)[0],raw)
+            # This commit bypasses Workflow.invalidate; the observer must see it.
+            with sqlite3.connect(self.w.workflow.path) as external:external.execute("UPDATE artifacts SET payload=? WHERE document=? AND kind='report.html'",(b'<html>incomplete',self.doc))
+            with self.assertRaises(Blocked):
+                with self.w.workflow.connect() as db:read_final(db,self.doc,1)
+        with self.w.workflow.connect() as db:db.execute("UPDATE artifacts SET payload=? WHERE document=? AND kind='report.html'",(raw,self.doc))
+        with scope():
+            with self.w.workflow.connect() as db:
+                self.assertEqual(read_final(db,self.doc,1)[0],raw)
+                db.execute("UPDATE artifacts SET payload=? WHERE document=? AND kind='report.html'",(b'<html>pending incomplete',self.doc))
+                with self.assertRaises(Blocked):read_final(db,self.doc,1)
+
     def test_never_generated_reports_none(self):
         info=self.w.report_availability('alice',self.doc)
         self.assertEqual(info['state'],'none');self.assertIsNone(info['selected']);self.assertIsNone(info['current_failure'])

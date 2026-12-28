@@ -11,9 +11,11 @@ test_operator_inspector_reads_existing_db_without_modification_or_prompt_leak (t
 test_other_owner_cannot_discover_or_download_reports (test_saved_reports.SavedReportsTests.test_other_owner_cannot_discover_or_download_reports) ... ok
 test_other_owner_cannot_export_blocked_stored_html (test_saved_reports.SavedReportsTests.test_other_owner_cannot_export_blocked_stored_html) ... ok
 test_raw_only_is_not_a_final_report (test_saved_reports.SavedReportsTests.test_raw_only_is_not_a_final_report) ... ok
+test_scoped_reads_detect_commits_outside_workflow_and_pending_same_connection_changes (test_saved_reports.SavedReportsTests.test_scoped_reads_detect_commits_outside_workflow_and_pending_same_connection_changes) ... ok
 test_truncated_saved_final_is_not_presented_as_complete (test_saved_reports.SavedReportsTests.test_truncated_saved_final_is_not_presented_as_complete) ... ok
+test_verified_cache_is_request_scoped_and_invalidated_on_database_writes (test_saved_reports.SavedReportsTests.test_verified_cache_is_request_scoped_and_invalidated_on_database_writes) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 138.560s
+Ran 16 tests in 164.849s
 
 OK

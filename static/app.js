@@ -508,7 +508,19 @@ $('show-usage-preview').onclick=()=>busy($('show-usage-preview'),async()=>{
 
 });
 
-if('BroadcastChannel' in window){const updates=new BroadcastChannel('urs-report-updates');updates.onmessage=e=>{if(activeDoc?.id===e.data?.document&&e.data.sender!==window.URSReviewNotificationSender)queueStateRefresh();};}
+function applySavedReview(saved){
+ if(saved?.type!=='urs-review-saved'||activeDoc?.id!==saved.document||detail?.flow?.revision!==saved.revision||saved.flow?.revision!==saved.revision)return;
+ const source=detail.flow.initial_review;if(source?.target!==saved.target||source?.attempt!==saved.attempt)return;
+ // Use the server gate in the save response, including across separate tabs.
+ // A later detail request still refreshes costs/history without blocking next.
+ ++refreshSequence;detail.flow=saved.flow;mountFlow();
+}
+if('BroadcastChannel' in window){const updates=new BroadcastChannel('urs-report-updates');updates.onmessage=e=>{if(activeDoc?.id===e.data?.document&&e.data.sender!==window.URSReviewNotificationSender){applySavedReview(e.data.saved_review);queueStateRefresh();}};}
+window.addEventListener('message',event=>{
+ const frame=document.getElementById('review-inline-result');
+ if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
+ applySavedReview(event.data);if(event.data?.type==='urs-review-saved')queueStateRefresh();
+});
 
 window.addEventListener('focus',queueStateRefresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueStateRefresh();});

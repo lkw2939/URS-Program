@@ -41,12 +41,13 @@ def collect(workspace,owner,document):
    q=questions[seen[key]];q['pages']=sorted(set(q['pages']+pages));q['origins'].append(origin)
    if why and why not in q['reason'].split('\n\n'):q['reason']='\n\n'.join(v for v in (q['reason'],why) if v)
    q['records'].append(record)
+   if not q.get('question_en') and _text(item.get('question_en')):q['question_en']=_text(item.get('question_en'))
    if not q['report_quote_ko']:q['report_quote_ko']=quote
    q['evidence']+=refs
    for detail in details:
     if detail not in q['details']:q['details'].append(detail)
    return
-  seen[key]=len(questions);questions.append({'id':'Q'+str(len(questions)+1),'title':_text(item.get('title_ko'),item.get('title'),question),'question':question,'reason':why,'pages':pages,'source_en':_text(item.get('source_en')),'evidence':refs,'report_quote_ko':quote,'origins':[origin],'details':details,'records':[record]})
+  seen[key]=len(questions);questions.append({'id':'Q'+str(len(questions)+1),'title':_text(item.get('title_ko'),item.get('title'),question),'question':question,**({'question_en':_text(item.get('question_en'))} if _text(item.get('question_en')) else {}),'reason':why,'pages':pages,'source_en':_text(item.get('source_en')),'evidence':refs,'report_quote_ko':quote,'origins':[origin],'details':details,'records':[record]})
  for item in findings:add(item,{'kind':'verify','target':item['origin_target'],'attempt':item['origin_attempt']})
  with workspace.workflow.connect() as db:
   verification=db.execute('SELECT * FROM target_reviews WHERE id=?',(source['attempt'],)).fetchone() if source else None
@@ -85,6 +86,6 @@ def render(data,locations=None):
   quotes=[q['source_en']]+[r.get('source_en',r.get('quote','')) for r in q['evidence'] if isinstance(r,dict)]
   quotes=list(dict.fromkeys(v for v in quotes if v))
   if quotes:s+='<details><summary>영어 원문 근거</summary>'+''.join('<blockquote>'+escape(v)+'</blockquote>' for v in quotes)+'</details>'
-  s+='</section>';email.append({'question_ko':q['question'],'pages':q['pages']})
+  s+='</section>';email.append({'question_ko':q['question'],'question_en':q.get('question_en',''),'pages':q['pages']})
  s+=composer({'questions':email},data['name'])
  return ('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고객 질문 문서</title><style>body{margin:0;background:#edf2f5;color:#18374a;font:16px/1.9 Arial,sans-serif}main{max-width:210mm;margin:24px auto;background:white;padding:32px 40px;box-sizing:border-box}h1{font-size:23px}h2{font-size:19px;margin:0 0 12px}.question{padding:24px 0;border-bottom:1px solid #d9e3ea}.pages{font-size:13px;color:#577288}.question-detail{white-space:pre-line;font-size:15px;margin:20px 0}.reason{white-space:pre-line;font-size:14px;background:#fffbd6;padding:12px 16px}.notice{padding:12px;background:#fdf0df}a{color:#087778}.button{display:inline-block;border:1px solid #8daebb;padding:8px 12px;border-radius:6px}blockquote{font-size:14px} @page{size:A4 portrait;margin:16mm} @media print{body{background:white}main{margin:0;padding:0;max-width:none}.question{break-inside:avoid}}'+EMAIL_CSS+'</style><main>'+s+'</main></html>').encode()

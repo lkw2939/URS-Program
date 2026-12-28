@@ -16,6 +16,7 @@ from urs.ai_settings import SettingsError
 from urs.costing import CostError
 from urs.workspace import AccessDenied, Unauthorized, MAX_PDF
 from urs.word_source import WordSourceError
+from urs.read_scope import scoped
 
 STATIC = Path(__file__).resolve().parents[1] / 'static'
 
@@ -73,6 +74,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
             finally:
                 with self.server.patch_lock:self.server.writes-=1
 
+        @scoped
         def dispatch(self, post):
             try:
                 path = urlparse(self.path).path
@@ -348,6 +350,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.unified_technical import load,fragment,document as technical_document
                             info=load(workspace,owner,document)
                             self.reply(200,{'html':fragment(info),'source':info['fingerprint'],'revision':info['revision'],'completed':info['completed']} if action=='technical-report' else technical_document(info),'application/json; charset=utf-8' if action=='technical-report' else 'text/html; charset=utf-8',review=action=='technical-report.html')
+                        elif post and action in ('email-english-quote','email-english'):
+                            from urs.email_translation import execute
+                            self.reply(200,execute(workspace,owner,document,body,count=action=='email-english-quote'))
                         elif post and action=='technical-question-note':
                             from urs.unified_technical import save_note
                             self.reply(200,save_note(workspace,owner,document,body))

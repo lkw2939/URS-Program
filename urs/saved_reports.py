@@ -7,6 +7,11 @@ from urs.workflow import Blocked
 
 
 def read_final(db, document, revision):
+    from urs.read_scope import cache,key as read_key
+    memo=cache();key=read_key(db,document,revision)
+    if memo is not None and key is not None and key in memo:
+        final,info=memo[key]
+        return final,__import__('copy').deepcopy(info)
     rows={r['kind']:bytes(r['payload']) for r in db.execute(
         "SELECT kind,payload FROM artifacts WHERE document=? AND revision=? AND kind IN ('report.html','report.raw.html','report-metadata','report-images','correction-patch','report.prepared.html','image-presentation','a4-pagination','layout-refinement','report.refinement-response.html')",(document,revision))}
     final=rows.get('report.html')
@@ -62,8 +67,10 @@ def read_final(db, document, revision):
         except (ValueError,KeyError,TypeError,UnicodeError):
             raise Blocked('저장 HTML 원본/최종본 무결성 검사 실패') from None
         integrity='verified'
-    return final,{'revision':revision,'metadata':metadata,'integrity':integrity,
-                  'raw_available':'report.raw.html' in rows}
+    info={'revision':revision,'metadata':metadata,'integrity':integrity,'raw_available':'report.raw.html' in rows}
+    if memo is not None and key is not None and sum(len(v[0]) for v in memo.values())+len(final)<=64*1024*1024:
+        memo[key]=(final,__import__('copy').deepcopy(info))
+    return final,info
 
 
 def inspect_document(db, document, current):

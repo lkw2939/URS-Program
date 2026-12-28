@@ -91,13 +91,15 @@ class ImageSlots(HTMLParser):
 
 def bind_images(raw, assets):
     mapping={a['uri']:a['data_url'] for a in assets}
-    changes=[];missing=[];final=raw
+    changes=[];missing=[];parts=[];cursor=0
     slots=ImageSlots(raw).slots
-    for start,end,uri in reversed(slots):
+    for start,end,uri in slots:
+        parts.append(raw[cursor:start]);cursor=end
         if uri not in mapping:
-            missing.append({'uri':uri,'offset':start});continue
-        final=final[:start]+mapping[uri]+final[end:]
+            missing.append({'uri':uri,'offset':start});parts.append(raw[start:end]);continue
+        parts.append(mapping[uri])
         changes.append({'uri':uri,'start':start,'end':end,'replacement_sha256':hashlib.sha256(mapping[uri].encode()).hexdigest()})
-    return final, {'replacements':list(reversed(changes)),'unresolved':list(reversed(missing)),
+    parts.append(raw[cursor:]);final=''.join(parts)
+    return final, {'replacements':changes,'unresolved':missing,
                    'raw_sha256':hashlib.sha256(raw.encode()).hexdigest(),'final_sha256':hashlib.sha256(final.encode()).hexdigest(),
                    'only_image_addresses_changed':True}

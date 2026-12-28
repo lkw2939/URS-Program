@@ -22,6 +22,8 @@ def load(w,owner,document):
  for q in data['questions']:
   q['key']=question_id(q);q['history']=[v for r in rows if (v:=json.loads(r['payload'])).get('question_key')==q['key'] and v.get('source')==data['fingerprint']];q['note']=q['history'][-1] if q['history'] else None
   q['older_notes']=[v for r in rows if (v:=json.loads(r['payload'])).get('question')==q['question'] and v.get('pages')==q['pages'] and v.get('source')!=data['fingerprint']]
+ from urs.email_translation import attach
+ attach(w,data)
  return data
 
 def save_note(w,owner,document,request):
@@ -76,6 +78,7 @@ def email_text(q,questions):
  return '['+context+'] '+q['question']
 
 def fragment(data):
+ from urs.email_translation import english
  base='/api/documents/'+data['document'];record=data['analysis_record'];body=data['analysis_body'];completed=data['completed']
  state='기술분석 완료 · 저장 결과' if completed else '기술분석 전 · 독립검증에서 넘겨온 확인사항'
  if record and not completed:state=('기술분석 실행 중' if record['state']=='running' else '최근 기술분석 실패 · 이전 기록은 보존됩니다' if record['state']=='failed' else '현재 독립검증 기준으로 기술분석이 필요합니다')
@@ -109,7 +112,7 @@ def fragment(data):
   if not shown:s+='<p class="unified-warning">이 기록에는 질문 사유가 없습니다.</p>'
   quotes=list(dict.fromkeys([q['source_en']]+[r.get('quote',r.get('source_en','')) for r in q['evidence'] if isinstance(r,dict)]))
   if any(quotes):s+='<details><summary>영어 원문 근거</summary>'+''.join('<blockquote>'+esc(v)+'</blockquote>' for v in quotes if v)+'</details>'
-  s+='<label class="unified-mail-check"><input type="checkbox" data-email-question data-email-page="'+esc(pages,quote=True)+'" value="'+esc(email_text(q,data['questions']),quote=True)+'"> 이메일에 이 질문 넣기</label>'
+  s+='<label class="unified-mail-check"><input type="checkbox" data-email-question data-email-key="'+esc(q['key'],quote=True)+'" data-email-en="'+esc(english(q,data['questions']),quote=True)+'" data-email-page="'+esc(pages,quote=True)+'" value="'+esc(email_text(q,data['questions']),quote=True)+'"> 이메일에 이 질문 넣기</label>'
   note=q['note'];labels={'waiting':'답변 대기','answered':'답변 기록됨','internal_checked':'내부 검토 기록됨'}
   s+='<p class="question-note-state" role="status">'+(labels[note['state']]+' · '+esc(note['note']) if note else '답변 대기')+'</p><details class="question-note"><summary>답변·검토 메모 남기기</summary><label>상태<select data-note-state>'+''.join('<option value="'+k+'"'+(' selected' if note and note['state']==k else '')+'>'+v+'</option>' for k,v in labels.items())+'</select></label><label>받은 답변 또는 내부 검토 내용<textarea data-note-text rows="3" maxlength="20000">'+esc(note['note'] if note else '')+'</textarea></label><button type="button" data-note-save>메모 저장</button><p class="muted">메모만 저장합니다. 번역문·AI 판정은 바꾸지 않습니다.</p>'
   if q['history']:s+='<details><summary>이 메모의 저장 이력 '+str(len(q['history']))+'건</summary>'+''.join('<p>'+esc(h['created']+' · '+labels[h['state']]+' · '+h['note'])+'</p>' for h in q['history'])+'</details>'
@@ -117,9 +120,9 @@ def fragment(data):
   s+='</details></section>'
  from urs.analysis_email import composer
  s+='</section>'
- if data['questions']:s+=composer({'questions':[{'question_ko':email_text(q,data['questions']),'pages':q['pages']} for q in data['questions']]},data['name'],external_choices=True)
+ if data['questions']:s+=composer({'questions':[{'question_ko':email_text(q,data['questions']),'pages':q['pages']} for q in data['questions']]},data['name'],external_choices=True,translation_context={'document':data['document'],'revision':data['revision'],'source':data['question_fingerprint']})
  else:s+='<section id="customer-email" class="customer-email"><h2>고객 문의 이메일</h2><p>현재 자료에는 보낼 고객 질문이 없습니다.</p></section>'
- s=s.replace('<script defer src="/analysis-email.js?v=customer-draft-1"></script>','')
+ s=s.replace('<script defer src="/analysis-email.js?v=bilingual-2"></script>','')
  return s+'</article>'
 
 def document(data):

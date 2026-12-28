@@ -1,0 +1,32 @@
+HTML bytes 8393362
+SAVE RESPONSE SECONDS 0.6386015829993994
+         21222 function calls (19576 primitive calls) in 0.638 seconds
+
+   Ordered by: cumulative time
+   List reduced from 225 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      2/1    0.000    0.000    0.638    0.638 /workspace/work/urs-ai-report-github/urs/read_scope.py:27(call)
+        1    0.000    0.000    0.635    0.635 /workspace/work/urs-ai-report-github/urs/corrections.py:74(decide)
+        1    0.000    0.000    0.373    0.373 /workspace/work/urs-ai-report-github/urs/review_results.py:76(load)
+        2    0.000    0.000    0.360    0.180 /workspace/work/urs-ai-report-github/urs/flow.py:8(state)
+        5    0.000    0.000    0.275    0.055 /workspace/work/urs-ai-report-github/urs/workspace.py:330(report_availability)
+        5    0.005    0.001    0.262    0.052 /workspace/work/urs-ai-report-github/urs/saved_reports.py:76(inspect_document)
+       19    0.022    0.001    0.258    0.014 /workspace/work/urs-ai-report-github/urs/saved_reports.py:9(read_final)
+      143    0.224    0.002    0.224    0.002 {built-in method _hashlib.openssl_sha256}
+        6    0.002    0.000    0.188    0.031 /workspace/work/urs-ai-report-github/urs/review_state.py:22(layout)
+       67    0.000    0.000    0.152    0.002 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py:299(loads)
+        2    0.001    0.000    0.139    0.069 /workspace/work/urs-ai-report-github/urs/review_state.py:68(assessment)
+       67    0.000    0.000    0.129    0.002 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:333(decode)
+       67    0.127    0.002    0.127    0.002 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:344(raw_decode)
+        1    0.003    0.003    0.126    0.126 /workspace/work/urs-ai-report-github/urs/targets.py:28(get)
+      392    0.113    0.000    0.113    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+        1    0.001    0.001    0.103    0.103 /workspace/work/urs-ai-report-github/urs/processing.py:116(checked_html)
+        3    0.001    0.000    0.083    0.028 /workspace/work/urs-ai-report-github/urs/images.py:92(bind_images)
+        5    0.000    0.000    0.075    0.015 /workspace/work/urs-ai-report-github/urs/processing.py:40(get)
+       22    0.001    0.000    0.050    0.002 /workspace/work/urs-ai-report-github/urs/review_state.py:6(artifact)
+      293    0.004    0.000    0.042    0.000 {built-in method builtins.next}
+      202    0.001    0.000    0.038    0.000 /workspace/work/urs-ai-report-github/urs/workflow.py:35(connect)
+       20    0.000    0.000    0.030    0.001 /workspace/work/urs-ai-report-github/urs/review_state.py:10(lineage)
+
+
