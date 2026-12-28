@@ -6,7 +6,8 @@ window.URSAnalysisEmail={mount(root=document){
  const koreanSubject=subject.value;
  const missing=()=>selected().filter(c=>!c.dataset.emailEn?.trim());
  const bilingual=()=>language?.value==='en-ko';
- function controls(){const absent=bilingual()?missing():[];if(translate){translate.hidden=!absent.length;translate.disabled=translating;translate.textContent=translating?'선택 질문 영문 작성 중…':'선택 질문 '+absent.length+'개 영문 만들기 · 유료 API 1회';}return absent;}
+ function controls(){const absent=bilingual()?missing():[];if(translate){translate.hidden=false;translate.disabled=translating||!selected().length;translate.textContent=translating?'영문 질문 변환 중…':'영문 질문으로 변환';translate.title=missing().length?'저장된 영문은 무료. 없는 질문만 비용 확인·동의 후 번역합니다.':'저장된 영문 질문을 무료로 불러옵니다.';}return absent;}
+
 
  const selected=()=>choices.filter(c=>c.checked);
  const say=text=>feedback.textContent=text;
@@ -28,7 +29,11 @@ window.URSAnalysisEmail={mount(root=document){
  rebuild.onclick=make;
  body.oninput=()=>{copy.disabled=pending||!selected().length||!body.value.trim()||bilingual()&&!!missing().length&&body.value.includes('[영문 질문이 아직 없습니다]');if(!pending)say('초안을 직접 수정했습니다. 이메일 본문 복사를 누르면 현재 내용이 복사됩니다.');};
  if(translate)translate.onclick=async()=>{
-  if(translating||!missing().length)return;translating=true;controls();say('선택한 질문의 비용을 확인하는 중…');
+  if(translating||!selected().length)return;
+  language.value='en-ko';changed();
+  if(!missing().length)return;
+  if(!translate.dataset.document){say('이 과거 결과에는 영문 질문이 없습니다. 현재 기술분석 화면에서 영문을 만들거나 초안을 직접 작성해 주세요.');return;}
+  translating=true;controls();say('선택한 질문의 비용을 확인하는 중…');
   const keys=selected().map(c=>c.dataset.emailKey),request={revision:Number(translate.dataset.revision),source:translate.dataset.source,question_keys:keys};
   async function post(action,value){const meResponse=await fetch('/api/me');const me=await meResponse.json();if(!meResponse.ok)throw new Error(me.error||'로그인 상태를 확인하세요.');const response=await fetch('/api/documents/'+translate.dataset.document+'/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify(value)});const result=await response.json();if(!response.ok)throw new Error(result.error||'영문 질문을 만들지 못했습니다.');return result;}
   try{

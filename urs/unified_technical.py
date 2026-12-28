@@ -122,7 +122,7 @@ def fragment(data):
  s+='</section>'
  if data['questions']:s+=composer({'questions':[{'question_ko':email_text(q,data['questions']),'pages':q['pages']} for q in data['questions']]},data['name'],external_choices=True,translation_context={'document':data['document'],'revision':data['revision'],'source':data['question_fingerprint']})
  else:s+='<section id="customer-email" class="customer-email"><h2>고객 문의 이메일</h2><p>현재 자료에는 보낼 고객 질문이 없습니다.</p></section>'
- s=s.replace('<script defer src="/analysis-email.js?v=bilingual-2"></script>','')
+ s=s.replace('<script defer src="/analysis-email.js?v=toolbar-english-3"></script>','')
  return s+'</article>'
 
 def document(data):

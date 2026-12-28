@@ -1,0 +1,1 @@
+{"pass": 1, "result": "PASS", "screens": ["customer-questions", "unified-technical"], "button_next_to_deselect": true, "english_then_korean": true, "cancel_without_call": true, "mock_translation_calls": 1, "real_paid_calls": 0, "reports_and_reviews_unchanged": true, "cached_reopen": false}

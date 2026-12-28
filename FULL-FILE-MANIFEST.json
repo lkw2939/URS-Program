@@ -1,5 +1,5 @@
 {
-  "scope": "Responsive save-result workflow gates and paired English/Korean customer email; selected-question-only explicit translation and immutable reports/reviews; fixture-only evidence; operating deployment unverified; runtime, credentials and databases excluded",
+  "scope": "English conversion next to email selection controls in both customer and unified technical screens; two focused mocked browser passes; selected-question-only explicit translation and immutable reports/reviews; fixture-only evidence; operating deployment unverified; runtime, credentials and databases excluded",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -42,12 +42,12 @@
       "sha256": "0799d72425da679686a0ed454f5ab0ae00d123df4edcacd028d195910e0a7617"
     },
     "docs/HANDOFF.md": {
-      "bytes": 188994,
-      "sha256": "b2dc5113b9445d185a80b5ed5cb2c5d7c7069d6a27858c88c4840cacf21a143a"
+      "bytes": 190990,
+      "sha256": "ba552d297fcac72714ee2fbad5e120e5c4c456da37a771fb0beff67843efd90e"
     },
     "docs/PROGRESS.md": {
-      "bytes": 167946,
-      "sha256": "2481ca7ab85cdfb5a86dc6d4dabc7576259d76c08fe452bd091d9a8325d86713"
+      "bytes": 169942,
+      "sha256": "ccf1b545a39f8e31026088d63016999b5e7ccee01e39552b4933292807f9474b"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -70,8 +70,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 195995,
-      "sha256": "edbee4c55f699ba7e1fc48921ee8507ab50fd5d4dc8fdf092ed12eb84a07b140"
+      "bytes": 197991,
+      "sha256": "b4a8bd34bd3fb19680fe4a83f1467c127671e06dba61aa866f97e190f3d4266d"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -200,6 +200,18 @@
     "docs/evidence/definition-review-tests.txt": {
       "bytes": 4288,
       "sha256": "f15c7ec1d924702692961996bfeca7ce80412a30f9114acf0286a7a9a081af4a"
+    },
+    "docs/evidence/email-toolbar-pass1.txt": {
+      "bytes": 291,
+      "sha256": "937c8789944f0f8c14014e8ad11484634db61af08df68d32f4012cb4476ff922"
+    },
+    "docs/evidence/email-toolbar-pass2.txt": {
+      "bytes": 291,
+      "sha256": "501e04d5bafe27f1b93ef38cee6daad2d0634ebfcddb49d3e7d51d759dec1606"
+    },
+    "docs/evidence/email-toolbar-validation.json": {
+      "bytes": 17112,
+      "sha256": "6ef30eeb350b5f72cb0fe5ef3a310d1befde184cf001880c419c2900f8d4b73e"
     },
     "docs/evidence/final-a4-generation-browser.txt": {
       "bytes": 613,
@@ -805,6 +817,14 @@
       "bytes": 82405,
       "sha256": "8859d8bb173fa6f1bf3f1831ffa5f598ef798b51351667d5033724d8b26a5fa1"
     },
+    "docs/evidence/technical-readable-email-toolbar-pass1.png": {
+      "bytes": 85287,
+      "sha256": "0582dda6f1f6276df00aedf815cf8eb0a4449685cd5d4623a6d9d9fb701e376b"
+    },
+    "docs/evidence/technical-readable-email-toolbar-pass2.png": {
+      "bytes": 85287,
+      "sha256": "0582dda6f1f6276df00aedf815cf8eb0a4449685cd5d4623a6d9d9fb701e376b"
+    },
     "docs/evidence/technical-readable-email.png": {
       "bytes": 77419,
       "sha256": "1c5171f29679a63431a5b7658e849a69d6edd031aff027b8f65b978eed4e0022"
@@ -1214,8 +1234,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 196103,
-      "sha256": "bb4221027aa11920272974ffe461c57871ea02ec6ef67d33cbb296645ad67bd5"
+      "bytes": 198099,
+      "sha256": "6c6e86a3904ec4ea964030c085d8a6fdea76ba93d15a662b9a132f817f16043b"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1270,8 +1290,8 @@
       "sha256": "a32d7c4a5d9b252ea34f7e0b9293fe9022e60d39652426de33b28ee9de2473d4"
     },
     "static/analysis-email.js": {
-      "bytes": 6317,
-      "sha256": "ae5ed0f5c705eba54ae928abd28af7baaf3ec38b2362265fa093b072059eb139"
+      "bytes": 6727,
+      "sha256": "1ce132c8a58f95e8f9e8612814cfda31937dc8a6c470a95155c022c0f728bafa"
     },
     "static/analysis.js": {
       "bytes": 3380,
@@ -1336,6 +1356,10 @@
     "tests/browser_customer_questions.py": {
       "bytes": 8091,
       "sha256": "3967fa3e9051799dfcaf02c03859e9b6d360c5b4b995c79da299de56e5a23be1"
+    },
+    "tests/browser_email_toolbar.py": {
+      "bytes": 7287,
+      "sha256": "19852ffc050aae8b284d237387993b7bae0855e985496b13c69f1ad25851f0f4"
     },
     "tests/browser_immediate_images.py": {
       "bytes": 8425,
@@ -1402,8 +1426,8 @@
       "sha256": "e92cf5261ca9a9ece54762ae5a2337a3789f60954d5dc6901dd5d2842d476f2a"
     },
     "tests/browser_unified_technical.py": {
-      "bytes": 15095,
-      "sha256": "528aecf53a72a3d19b4ddbe7c7e293a13b432134118755379bcc1e2e9c61f5d8"
+      "bytes": 15096,
+      "sha256": "64886bd2d9d76f7a5813de7d4a0e3c63d512acfca1476bca95ef14409cdafac6"
     },
     "tests/browser_word_upload.py": {
       "bytes": 11436,
@@ -1610,8 +1634,8 @@
       "sha256": "1362cf47586309973ba9d1a31dff037edf38e654605fc03bba000ee60a6be80c"
     },
     "urs/analysis_email.py": {
-      "bytes": 6973,
-      "sha256": "4332c4f818cde389430d34ae8c24f244cd730b345c15fd37c9d87acffd5d0dc0"
+      "bytes": 7096,
+      "sha256": "1eae7b1aa6dc161a6924956b0da3b94b9acc16899c86f9d235eb652abe011fbe"
     },
     "urs/audit.py": {
       "bytes": 4565,
@@ -1646,8 +1670,8 @@
       "sha256": "fc37371c5ac81a2d4a5dd029138a3d8a144e55711f2ab25d27e8b85b3b5864d2"
     },
     "urs/customer_questions.py": {
-      "bytes": 9639,
-      "sha256": "7ecffc0d0770720a571ded95d6549bc15fbec12b33fc96290569d8584cac6dbc"
+      "bytes": 9920,
+      "sha256": "bd262a863bf3100ff1f9785d66bf8d89cb0d8f7f155fef0b0a2babb3d935515c"
     },
     "urs/email_translation.py": {
       "bytes": 5735,
@@ -1786,8 +1810,8 @@
       "sha256": "8f7385954224b6ca004621d1b32ce5deec26653c282b963fc554fad910f011f7"
     },
     "urs/unified_technical.py": {
-      "bytes": 13040,
-      "sha256": "a8384972ea4e3c1c798989c8531c485549729d7fcac267173be4f3dda82928be"
+      "bytes": 13046,
+      "sha256": "e38aeacde51f8633b7d8a8871bf5dd690b27440f8ced65308143035f96665317"
     },
     "urs/usage_audit.py": {
       "bytes": 4165,
