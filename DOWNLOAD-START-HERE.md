@@ -1,3 +1,5 @@
+> **기존 Codespaces 자료를 윈도우 PC로 옮기는 경우:** ZIP을 모두 압축 해제한 뒤 `INSTALL-WINDOWS.cmd`를 더블클릭하고 내려받은 SQLite 백업을 선택하세요. [PC 이전 안내](docs/windows-pc-migration.md)를 따릅니다. 이 단계만으로 부팅 자동 실행이나 외부 접속이 설정되지는 않습니다.
+
 > 현재 버전은 원본 PDF 기반 직접 HTML 보고서입니다. 추출/블록 번역/고정 Word·PDF 생성은 제거했습니다. 최신 실행은 `python start.py`, 웹의 보고서 프롬프트 설정부터 사용하세요. 자세한 동작은 [현재 안내](docs/direct-html-report.md)를 따르세요. 아래는 초기 배포 안내 기록입니다.
 
 # 다운로드 후 실행 안내

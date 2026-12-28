@@ -1,0 +1,14 @@
+['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_windows_setup.py']
+........
+----------------------------------------------------------------------
+Ran 8 tests in 1.718s
+
+OK
+EXIT 0
+['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_backup.py']
+............
+----------------------------------------------------------------------
+Ran 12 tests in 14.312s
+
+OK
+EXIT 0

@@ -1,5 +1,5 @@
 {
-  "scope": "Single locally designated administrator can create employee accounts through the web; two focused runs of 23 unit/regression checks plus real logged-in browser flow PASS with temporary data; no paid calls, no operating administrator assigned or live deployment claim; free entry-address options documented only; runtime credentials and databases excluded",
+  "scope": "Windows PC migration wizard and direct Python312 launchers; two focused runs of migration8 and backup12 checks PASS using temporary data and mocked installation; native Windows CMD/Tk/installation and PC operation UNVERIFIED; unattended boot and external access NOT configured; no customer backup accessed, no paid calls; runtime credentials and databases excluded",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -8,6 +8,10 @@
     ".env.example": {
       "bytes": 760,
       "sha256": "afcb691287883cff3e4e871e1106886f10ae2d04610599a1032667fd9fb4548b"
+    },
+    ".gitattributes": {
+      "bytes": 20,
+      "sha256": "f80a265ad02e0479291b641abf2ba24d67ea42e3352bd8b23b374327e61e507e"
     },
     ".gitignore": {
       "bytes": 197,
@@ -18,12 +22,16 @@
       "sha256": "c083d2423166cde542f46ffb4d4966cd8b157f016f8fe7838301e07ad1165390"
     },
     "DOWNLOAD-START-HERE.md": {
-      "bytes": 3907,
-      "sha256": "474dfcf3e2996b24a1db94280af9f50b56bdcf695e0b84c2663e370c176d9b12"
+      "bytes": 4262,
+      "sha256": "c15d00303e0c0066a49ef72a1259d86ead69f3f796e59e15a6b6a97f47f15a72"
     },
     "GITHUB-START.md": {
       "bytes": 3279,
       "sha256": "1bb118e76cb5e3c216fd27b5799172eb758cbab1f45eb608ff1cd32a4f32d87a"
+    },
+    "INSTALL-WINDOWS.cmd": {
+      "bytes": 582,
+      "sha256": "892419ead1186425978bbc262be17d4b3b6131877cf73a4c7a75940f3d968b81"
     },
     "README.md": {
       "bytes": 6614,
@@ -38,16 +46,16 @@
       "sha256": "c3bac773ad94dfbf167ecdf2fc825390b487e393d7d6a4e1f3804fd8913942cc"
     },
     "START-WINDOWS.cmd": {
-      "bytes": 68,
-      "sha256": "0799d72425da679686a0ed454f5ab0ae00d123df4edcacd028d195910e0a7617"
+      "bytes": 566,
+      "sha256": "45cdba2fc41390fbd3037d78910906fc515bcc2fa483a655bd94a7f3277bec3a"
     },
     "docs/HANDOFF.md": {
-      "bytes": 198967,
-      "sha256": "d69a9622e907b80b1cb687f0c78f7eb0efdaffab159d16eb9e9a7198053852c7"
+      "bytes": 201513,
+      "sha256": "cff87b99dc37dbc84bca539daf3bcaea26f48828910cd900df64ac0e916de985"
     },
     "docs/PROGRESS.md": {
-      "bytes": 177919,
-      "sha256": "94bc2b2dacfbbc3df4d8fe55eaaf2e88a24ede71a984e3242f447aa4fa1b7e69"
+      "bytes": 180465,
+      "sha256": "ed9215ece8f3fead87b776adfc20df9c7674bef878f14499f614b53d73b7a97f"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -70,8 +78,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 205968,
-      "sha256": "40f42e2cd10d978423ac2dc2087e3c240b842f5a9ff73045c8136a1439de436b"
+      "bytes": 208514,
+      "sha256": "7ce269f1d3c9095dac8a170f818beaf782727c1f8f33212f810220668f5a63da"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -977,6 +985,26 @@
       "bytes": 89158,
       "sha256": "b47d3e1fb8f10f0a35addc902e57248ed45eacd5949aca4ecdb22517b521bf08"
     },
+    "docs/evidence/windows-migration-pass1.json": {
+      "bytes": 1298,
+      "sha256": "30cee21fe72ac2170748e4e734f67806c42650ce0c416f9c01bde5e462ede0d2"
+    },
+    "docs/evidence/windows-migration-pass1.txt": {
+      "bytes": 531,
+      "sha256": "1361dc63714963e0c8214d6d9f867a630b0ed1ccb75d6ec8d1170655c1e9068b"
+    },
+    "docs/evidence/windows-migration-pass2.json": {
+      "bytes": 1298,
+      "sha256": "30cee21fe72ac2170748e4e734f67806c42650ce0c416f9c01bde5e462ede0d2"
+    },
+    "docs/evidence/windows-migration-pass2.txt": {
+      "bytes": 531,
+      "sha256": "b91fec6513d72ccd50428e92f691f099f77c3d3031358ad2bd2f549f33f3b4c9"
+    },
+    "docs/evidence/windows-migration-validation.json": {
+      "bytes": 891,
+      "sha256": "6a59dd146b10232f13ba658338825023df4e621734a8ea02871909516f2bbe40"
+    },
     "docs/evidence/word-rendered/analysis-page-1.png": {
       "bytes": 58415,
       "sha256": "6c22fc5c012a30b34e32c29cd031ae678789a3dd69adb33578b8fe7daf9e1f8d"
@@ -1314,12 +1342,16 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 206076,
-      "sha256": "7b3617d6a846314b0a24f8e849de588d2c7d1b032d804b2ace22e87e2a51a7f5"
+      "bytes": 208622,
+      "sha256": "e54da7c533413adefc852c759aa431bf72f1e3aeb6038ea8792456cfdbb45560"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
       "sha256": "ea1f61605116f978069fb1d81c5c4fca53acfa703fbcf1d7bd6bc6ec7658eff4"
+    },
+    "docs/windows-pc-migration.md": {
+      "bytes": 3154,
+      "sha256": "3ea5da965acd93de0ed5eb4699d994d6507d69be49ecefd60d73eb61f9a0103c"
     },
     "docs/word-upload.md": {
       "bytes": 4003,
@@ -1681,6 +1713,10 @@
       "bytes": 2756,
       "sha256": "54ca21aa792f6e80954492d41c5d9437345868a4633944ed6ead4a766ad587f1"
     },
+    "tests/test_windows_setup.py": {
+      "bytes": 5219,
+      "sha256": "d4f563b9ffdcf7031de42119d324730fcbd3d41b98fe5d0b0cdaf7908af2f3a0"
+    },
     "tests/test_word_source.py": {
       "bytes": 6153,
       "sha256": "66d5f4ac839c757115aa7e86ab1a6ea8e2782b0682cd44bfcdea6881c162c304"
@@ -1940,6 +1976,10 @@
     "urs/workspace.py": {
       "bytes": 27049,
       "sha256": "b5369ee8da592a5a4e7af196c49f1b29ee7c0ec6d39fdfb723864b70c870a971"
+    },
+    "windows_setup.py": {
+      "bytes": 7576,
+      "sha256": "4d965c25206866caedda2c97f33c65c7098b41216361dfd77c03ab0ed60663c3"
     },
     "복사본-실행안내.md": {
       "bytes": 1573,

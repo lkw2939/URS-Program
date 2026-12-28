@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_windows_setup.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_backup.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "windows_setup.py": "4d965c25206866caedda2c97f33c65c7098b41216361dfd77c03ab0ed60663c3",
+    "INSTALL-WINDOWS.cmd": "892419ead1186425978bbc262be17d4b3b6131877cf73a4c7a75940f3d968b81",
+    "START-WINDOWS.cmd": "45cdba2fc41390fbd3037d78910906fc515bcc2fa483a655bd94a7f3277bec3a",
+    "urs/backup.py": "ffae3fbf99f348948ac59a7cf1bd93556c6b1ddc8e4fd30e938f026e85b625f1",
+    "start.py": "a32d7c4a5d9b252ea34f7e0b9293fe9022e60d39652426de33b28ee9de2473d4",
+    "tests/test_windows_setup.py": "d4f563b9ffdcf7031de42119d324730fcbd3d41b98fe5d0b0cdaf7908af2f3a0"
+  },
+  "native_windows_gui": "UNVERIFIED",
+  "PC_installation": "NOT_PERFORMED",
+  "auto_boot_external_access": "NOT_CONFIGURED",
+  "real_paid_calls": 0
+}
