@@ -1,0 +1,17 @@
+{
+  "status": "PASS_PORTABLE_HOST_ONLY",
+  "checks_per_pass": 14,
+  "passes": 2,
+  "source_sha256": {
+    "windows_always_on.py": "4e144fb4eaaf803cfb5daaf7873acf2ddfc5142d54ce21a024dc69b5ad4717a5",
+    "WINDOWS-AUTOSTART.ps1": "8aa66baea379ac1bcf67ad19da4540e898dfa24a08343e7b4879cb9d3afe35d1",
+    "tests/test_windows_always_on.py": "e68f4961aafb45af417cbc53f5b7c50c6ab911aa7dacc9dfaab9b55003f3fe8a"
+  },
+  "user_reported_windows_pc_restore_http200": true,
+  "native_windows_ps_cim_acl_session0_boot": "UNVERIFIED",
+  "windows_powershell_parser": "NOT_RUN",
+  "customer_data_accessed_or_modified": false,
+  "real_paid_calls": 0,
+  "external_address": "NOT_CONFIGURED",
+  "overall_24h_goal": "INCOMPLETE_REQUIRES_REAL_PC_AND_EXTERNAL_ACCESS_CONFIRMATION"
+}

@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_windows_always_on.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_windows_setup.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "windows_always_on.py": "4e144fb4eaaf803cfb5daaf7873acf2ddfc5142d54ce21a024dc69b5ad4717a5",
+    "WINDOWS-AUTOSTART.ps1": "8aa66baea379ac1bcf67ad19da4540e898dfa24a08343e7b4879cb9d3afe35d1",
+    "tests/test_windows_always_on.py": "e68f4961aafb45af417cbc53f5b7c50c6ab911aa7dacc9dfaab9b55003f3fe8a",
+    "windows_setup.py": "4d965c25206866caedda2c97f33c65c7098b41216361dfd77c03ab0ed60663c3"
+  },
+  "native_windows_task_acl_session0": "UNVERIFIED",
+  "real_PC_boot": "UNVERIFIED",
+  "public_access": "NOT_CONFIGURED",
+  "real_paid_calls": 0
+}
