@@ -1,0 +1,2 @@
+PASS 2: PS syntax + actual profile-copy/ownership/registry-no-BOM/preservation + task guard + local/public health distinction. No token/API/Windows ACL or scheduler used. Native Windows boot remains unverified.
+

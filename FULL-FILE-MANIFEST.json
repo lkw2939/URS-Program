@@ -1,5 +1,5 @@
 {
-  "scope": "WOODO logo is authenticated project workspace home link; no logout, full reload or API generation; two focused browser passes preserve session/back/unsaved prompt/reports/mobile; operating Windows patch requires user execution; customer data excluded",
+  "scope": "Diagnosed public zrok share-not-found404, local URS unverified; native zrok agent LocalService startup installer reuses authenticated profile/private copies and existing official archive; two PowerShell fixture passes passed, no paid AI or customer data changes; native Windows ACL/task/agent/reboot pending",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -61,13 +61,17 @@
       "bytes": 4051,
       "sha256": "e50df3861dc6243e24ef4f786fe88ec1a99f72b410bc7a6afaf1e32cf77b2dce"
     },
+    "WINDOWS-ZROK.ps1": {
+      "bytes": 11495,
+      "sha256": "5f0f2eb69674002d2b6dd4eb5f3396659fef852c98fb9bce151675f87399c051"
+    },
     "docs/HANDOFF.md": {
-      "bytes": 213377,
-      "sha256": "364694162017f10622ff0eed90473b90eb4cf3be255ec0d349ce5a22b1cf5e0b"
+      "bytes": 215316,
+      "sha256": "1c46ee65873b9d1f6c6b8e1428865fea5c853588300eed70c89bdfdeb9c02421"
     },
     "docs/PROGRESS.md": {
-      "bytes": 192329,
-      "sha256": "ccba6e155e27616d8d3272dff1e1c11112f6438ee53ed222412c87024e05b0ae"
+      "bytes": 194268,
+      "sha256": "8a9037cae7aaec5a54e24ddb1c1eac707fb76319434471e9c33df682018f3b8f"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -90,8 +94,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 220378,
-      "sha256": "47bb1b27399ac92cafd38fedfc4f31035e7bfb13354fd4002bcf647ece78fbcf"
+      "bytes": 222317,
+      "sha256": "ecff45ccaa59fecd1a5a0c9300241f4896acd95b41851a22436243d0374200c6"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -1377,6 +1381,22 @@
       "bytes": 104796,
       "sha256": "86f9caee0b687b9eb334c5f805834020f66aafc8bb689ffdbf7440b7fd64bade"
     },
+    "docs/evidence/zrok-startup-pass1.json": {
+      "bytes": 654,
+      "sha256": "c1321159c035ffcea9cc2209280262561ac829c8e87c7c40e4eea34603c964ea"
+    },
+    "docs/evidence/zrok-startup-pass1.txt": {
+      "bytes": 212,
+      "sha256": "d18f2b50c2b591f6ffccc6ca25eb396a1314a6150d9793d90dd6bed4d654ae28"
+    },
+    "docs/evidence/zrok-startup-pass2.json": {
+      "bytes": 654,
+      "sha256": "1cc883107454a5a986db273c408a1623384065c317c0e75ee0aa2f1821eb885c"
+    },
+    "docs/evidence/zrok-startup-pass2.txt": {
+      "bytes": 212,
+      "sha256": "f50ccd3a62f90cf38896a2b3be2df4846db4d3dff884235b71175e4610523b6a"
+    },
     "docs/free-entry-address.md": {
       "bytes": 2261,
       "sha256": "6220f63aa337361aa0ce47f43f6deb2a33dc378f1e0f1225a4216c5d2ac6273c"
@@ -1506,8 +1526,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 220486,
-      "sha256": "ec095bc6a2c5de9475047ddafb74169f9d6585cee38d1e8660dbb877bedf3981"
+      "bytes": 222425,
+      "sha256": "14f397a80e1561228191eb9f4af506c8cd529ebe8bdc89f8b5002235f64cdf99"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1524,6 +1544,10 @@
     "docs/windows-public-access.md": {
       "bytes": 4159,
       "sha256": "a47f4ad34501c841fb997dad0fa2e13ef821f1465dfb2a098f91c5d6242cb31f"
+    },
+    "docs/windows-zrok-startup.md": {
+      "bytes": 6200,
+      "sha256": "2234b7ecdfad76a2ea44151d77cefcf1929e8f16d837c5a05c9db6eb4c1132ee"
     },
     "docs/woodo-brand-and-alignment.md": {
       "bytes": 5181,
@@ -1756,6 +1780,10 @@
     "tests/check_windows_parent_acl.ps1": {
       "bytes": 2357,
       "sha256": "dd3160a37deed1039ac4b5057abaa1775848e61c631069f3281edc5a84af820b"
+    },
+    "tests/check_zrok_startup.ps1": {
+      "bytes": 7853,
+      "sha256": "565f1d4e2159061d5c276f9fce2ef9d4a5543a691a69f1d5899410a7d07d07c8"
     },
     "tests/component_harness.py": {
       "bytes": 1578,

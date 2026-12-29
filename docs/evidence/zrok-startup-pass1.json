@@ -1,0 +1,10 @@
+{
+  "pass": "1",
+  "exit_code": 0,
+  "output": "PASS 1: PS syntax + actual profile-copy/ownership/registry-no-BOM/preservation + task guard + local/public health distinction. No token/API/Windows ACL or scheduler used. Native Windows boot remains unverified.\n",
+  "scope": "PowerShell7 parsed real installer and ran extracted core logic with temporary account/profile fixtures; ACL/task/network mocked; no native Windows or paid calls",
+  "sources": {
+    "WINDOWS-ZROK.ps1": "5f0f2eb69674002d2b6dd4eb5f3396659fef852c98fb9bce151675f87399c051",
+    "tests/check_zrok_startup.ps1": "565f1d4e2159061d5c276f9fce2ef9d4a5543a691a69f1d5899410a7d07d07c8"
+  }
+}
