@@ -1,0 +1,10 @@
+{
+  "pass": "1",
+  "exit_code": 0,
+  "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 2.688s\n\nOK\n",
+  "scope": "PowerShell7 actual -File parameter/preflight only, no Windows installation/network/paid API/customer data writes",
+  "sources": {
+    "WINDOWS-SHARING-UPDATE.ps1": "1d7eac9f3576534df5d30d828df7ae696ca93336ec6c44dc5cca4288d7bb4c14",
+    "tests/test_windows_script_encoding.py": "fd30e3a9a7d4c58d792b16040800ef291721f9fb9e8f85ebaf5ae263b8da885f"
+  }
+}

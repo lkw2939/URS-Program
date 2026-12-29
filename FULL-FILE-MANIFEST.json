@@ -1,5 +1,5 @@
 {
-  "scope": "Admin-only AI settings/UI and common admin configuration; private confirmer capability and immutable two-file submission/approval library; all authenticated users see approved snapshots; self-confirmation allowed, independent workflow verdicts preserved; final sharing13/account7/HTTP3/browser/JS/PSsyntax passed after first HTTP test naming fix; actual Windows deployment pending, no real paid AI/customer data changes",
+  "scope": "Repair doubled UTF8 BOM in Windows sharing installer; no feature payload changes; two passes x5 checks verify all Windows BOM/ParamBlock and actual PowerShell7 -File preflight binding with failure control; user original attempt stopped before update, native Windows full deployment pending; no network/model/customer DB writes",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -18,8 +18,8 @@
       "sha256": "122ab8d33e3336fe84498c5b4f69c05a213c594fda794ec011a18244ff41017b"
     },
     "AGENTS.md": {
-      "bytes": 16711,
-      "sha256": "1812efd393e7cbfa35746e51d385de45e2326c3ee93b59a6399b8de47a59bd0e"
+      "bytes": 17282,
+      "sha256": "a4d87e98fc5622d3c0fe809e623ea6def7feceb0fd531ffa5241d165e88a3be0"
     },
     "DOWNLOAD-START-HERE.md": {
       "bytes": 4262,
@@ -58,8 +58,8 @@
       "sha256": "11d71a3a4d84f81ef2f0d7702802f4dae5a296ebab060749f5cb7e8ce97aca24"
     },
     "WINDOWS-SHARING-UPDATE.ps1": {
-      "bytes": 5442,
-      "sha256": "4fae07302ed02884b990730cd9ea2698653af95765b8d264f43560c67f558555"
+      "bytes": 5439,
+      "sha256": "1d7eac9f3576534df5d30d828df7ae696ca93336ec6c44dc5cca4288d7bb4c14"
     },
     "WINDOWS-UI-UPDATE.ps1": {
       "bytes": 4051,
@@ -70,12 +70,12 @@
       "sha256": "5f0f2eb69674002d2b6dd4eb5f3396659fef852c98fb9bce151675f87399c051"
     },
     "docs/HANDOFF.md": {
-      "bytes": 218072,
-      "sha256": "b2da0e133bfe933704426329f1f0dda7815100634ef17e14f94abbd6f8b3e006"
+      "bytes": 219577,
+      "sha256": "877be62fdbfbcf9e58cdd1b58521f09f0e11753421c2dfde757f3f147ad771f7"
     },
     "docs/PROGRESS.md": {
-      "bytes": 197024,
-      "sha256": "ac4ecc2c13edec1f1344fecd4608a09cec68966c651b30bd3c768cfa52db5995"
+      "bytes": 198529,
+      "sha256": "8ec6f32813f8c28cf63c3b9dfee9cfb2bcd6f352288e5a38992c7696bb2cd5b4"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 225073,
-      "sha256": "6e1a6fc3da99d5cd26a37aad9a1b142582f5380573f31e87d237aa5106ee130d"
+      "bytes": 226578,
+      "sha256": "bc1784f5a0141bd17b06585e1dd18841c35593fd557350fe803bc335135a9e74"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -740,6 +740,22 @@
     "docs/evidence/saved-review-history.png": {
       "bytes": 33315,
       "sha256": "8df2c74f6086d855374edd3f59ece7e112173900857946083d11129c9de39f9b"
+    },
+    "docs/evidence/sharing-encoding-pass1.json": {
+      "bytes": 521,
+      "sha256": "2d1f9c403169e8e09ce58c844999eaccd9d6384faef604f3a9d7174fe4d67c36"
+    },
+    "docs/evidence/sharing-encoding-pass1.txt": {
+      "bytes": 104,
+      "sha256": "0dbd88868814f9c00ab0546ccfdc8ba2bd829c546133ec3585748c498c68434f"
+    },
+    "docs/evidence/sharing-encoding-pass2.json": {
+      "bytes": 521,
+      "sha256": "f8650153b0b29802ec383d6928dd70a909ad1a4cb6ee32beaf631d4dff3d80e5"
+    },
+    "docs/evidence/sharing-encoding-pass2.txt": {
+      "bytes": 104,
+      "sha256": "9124cd9f37feb9ea5ff0282a1be428d148b070e18400f46b879834aa9a46ab1a"
     },
     "docs/evidence/sharing-validation-pass1.json": {
       "bytes": 4801,
@@ -1534,8 +1550,8 @@
       "sha256": "b83fe66cfb09e75538ed934d552c28448792ac3e4f83aad5e622b3d97f3e1f4c"
     },
     "docs/shared-publications.md": {
-      "bytes": 8029,
-      "sha256": "3a22b6e634df40e2aed1487f1e7dea6b1eab12b2bea872707ca8763d20b8507f"
+      "bytes": 9534,
+      "sha256": "04780c12453075902314340d2ff13235365cc083982b14f1045840f436017c19"
     },
     "docs/sharing-patch.json": {
       "bytes": 3597,
@@ -1582,8 +1598,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 225181,
-      "sha256": "de4cae178073f07408b6f98fc1e5fa5b532989e4660fb68daf09d38a0d9a5752"
+      "bytes": 226686,
+      "sha256": "528ae483c3ca84b7b16ada6bcac5d41ab045bcae9479f65bd071f9034ddfb120"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -2020,6 +2036,10 @@
     "tests/test_windows_always_on.py": {
       "bytes": 7302,
       "sha256": "5e7cce138c98884683df745d457a54f6882e87c0a73471c2239155be26c07811"
+    },
+    "tests/test_windows_script_encoding.py": {
+      "bytes": 3094,
+      "sha256": "fd30e3a9a7d4c58d792b16040800ef291721f9fb9e8f85ebaf5ae263b8da885f"
     },
     "tests/test_windows_setup.py": {
       "bytes": 5219,

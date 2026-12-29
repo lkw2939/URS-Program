@@ -108,3 +108,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 - The administrator may create ordinary users or grant/revoke publication-confirmation capability. Role labels and account-access listings appear only to the administrator. Other sessions receive capabilities, not role names, and see only relevant actions. Do not promise that visible action differences cannot be inferred.
 - Submitted translation URS and technical analysis are immutable snapshots, pending private to the author/current confirmers, approved visible only to all authenticated employees. Direct HTML/PDF upload and same-version stored result submission are both supported. Confirmers may approve their own pairs. Missing saved analysis is not fabricated or borrowed from another version.
 - Human publication approval may happen before workflow completion. Keep it separate from AI PASS, workflow stage completion and employee technical approval; never rewrite those records. Preserve submitted files, original results, answer notes, decision history and retry integrity. Recheck revoked permissions on every decision/file request and keep approved HTML sandboxed.
+
+
+## Windows PowerShell entry-point encoding
+
+- Windows-facing PS1 files must have exactly one UTF8 BOM, with param as the first decoded token. When editing, read utf-8-sig and strip any remaining leading U+FEFF before writing utf-8-sig; never prepend a BOM to text that already contains one.
+- ParseFile errors alone cannot prove parameter binding: a doubled BOM can turn param into an unknown command without syntax errors. Verify a real ParamBlock and execute safe -File preflight cases before delivery. Keep native Windows execution distinct from PowerShell7 checks.
