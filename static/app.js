@@ -22,10 +22,10 @@ function mountFlow(){
   const header=element('section','','flow-header');header.id='flow-header';const label=element('div');const count=element('p','','flow-kicker');count.id='flow-count';const title=element('h3');title.id='flow-title';label.append(count,title);const dots=element('div','','flow-dots');dots.id='flow-dots';dots.setAttribute('aria-label','작업 진행');header.append(label,dots);root.querySelector('.intro').after(header);
   let previous=header;for(let i=0;i<5;i++){const panel=element('section','','flow-panel');panel.id='flow-panel-'+i;panel.dataset.workflowPanel=i;panel.setAttribute('aria-labelledby','flow-title');flowBank.append(panel);previous=panel;}
   const nav=element('nav','','flow-nav');nav.id='flow-nav';nav.setAttribute('aria-label','단계 이동');const back=element('button','← 이전 단계');back.id='flow-back';back.type='button';const note=element('p','','flow-state');note.id='flow-state';note.setAttribute('role','status');const next=element('button','다음 단계 →','primary');next.id='flow-next';next.type='button';nav.append(back,note,next);root.append(nav);
-  const historyLink=element('a','실행 기록 보기');historyLink.id='flow-history-link';historyLink.target='_blank';historyLink.rel='noopener';root.querySelector('.intro').append(historyLink);
-  const archive=element('a');archive.id='saved-reviews-link';archive.target='_blank';archive.rel='noopener';root.querySelector('.intro').append(archive);
-  const link=element('a');link.id='flow-report-link';link.target='_blank';link.rel='noopener';root.querySelector('.intro').append(link);
-  const edit=element('button','문구 바꾸기');edit.id='edit-report-text';edit.type='button';const editState=element('p','','text-edit-state');editState.id='report-text-state';editState.setAttribute('role','status');root.querySelector('.intro').append(edit,editState);
+  const historyLink=element('a','실행 기록 보기');historyLink.id='flow-history-link';historyLink.target='_blank';historyLink.rel='noopener';$('review-toolbar').append(historyLink);
+  const archive=element('a');archive.id='saved-reviews-link';archive.target='_blank';archive.rel='noopener';$('review-toolbar').append(archive);
+  const link=element('a');link.id='flow-report-link';link.target='_blank';link.rel='noopener';link.className='download primary';$('review-toolbar').prepend(link);
+  const edit=element('button','문구 바꾸기');edit.id='edit-report-text';edit.type='button';const editState=element('p','','text-edit-state');editState.id='report-text-state';editState.setAttribute('role','status');$('review-toolbar').insertBefore(edit,$('flow-report-link').nextSibling);root.querySelector('.intro').append(editState);
  }
  const info=detail.flow;let index=flowScreens.get(activeDoc.id)??0;
  while(index>0&&!info.steps[index].can_enter)index--;flowScreens.set(activeDoc.id,index);
@@ -343,7 +343,8 @@ async function refreshReview(){const doc=activeDoc;if(!doc)return;const sequence
 function renderReview(){
  renderTargets();
  const state=detail.status;const current=detail.current_report;const currentReview=detail.current_review;const base=`/api/documents/${activeDoc.id}`;
- $('review-title').textContent=`${activeDoc.name} · ${current?'현재 직원용 보고서 버전 '+current.revision:'저장 보고서 없음'}`;
+ $('review-title').textContent=activeDoc.name;
+ $('review-version').textContent=current?`현재 직원용 보고서 · 버전 ${current.revision}`:'저장 보고서 없음';
  $('current-report-context').textContent=current?`화면과 독립검증의 공통 대상: 직원용 report.html · 보고서 버전 ${current.revision} · 최근 생성 시도 ${state.revision}와 별도`:'정상 저장된 보고서가 없습니다. 최근 생성 결과를 확인하세요.';
  $('current-layout-status').textContent=detail.current_layout?.status==='PASS'?`사진 삽입 후 브라우저 A4 크기·넘침·표시 검사 통과 · 사진/도면 ${detail.current_layout.visible_image_count??detail.current_layout.image_count}개 표시 확인`:current?'기존 저장 보고서를 유지합니다. A4 배치/사진 표시는 확인 필요합니다. 새 보고서를 자동 생성하지 않습니다.':'';
  if(detail.current_layout?.design_warnings?.length)$('current-layout-status').textContent+=' · 글자 크기/축소 참고 경고 '+detail.current_layout.design_warnings.length+'건 (자동 차단하지 않음)';

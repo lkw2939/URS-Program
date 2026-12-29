@@ -1,0 +1,27 @@
+{
+  "scope": "frontend-only; no account designation or customer data writes",
+  "files": [
+    {
+      "path": "static/index.html",
+      "sha256": "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641",
+      "accepted_previous": [
+        "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a",
+        "af9c34fe9b22bfc21b372196baf33886b11ff1273e78687999edd19759eeb356"
+      ]
+    },
+    {
+      "path": "static/app.js",
+      "sha256": "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70",
+      "accepted_previous": [
+        "be19ad80732a6d4013a4b50ae0bb0ab3f2dd24231a27f9eaf716f9e7e0645a27"
+      ]
+    },
+    {
+      "path": "static/app.css",
+      "sha256": "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c",
+      "accepted_previous": [
+        "6d74d096de0864be95052b927f24dcd447cc659a8db9a23940ac53d2e4a6fd4f"
+      ]
+    }
+  ]
+}

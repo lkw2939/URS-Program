@@ -1,0 +1,17 @@
+{
+  "source": "https://www.woodocorp.com/img_up/shop_pds/woodoen/build/option/c-logo.png",
+  "company_home": "https://www.woodocorp.com/",
+  "sha256": "45fdda15e04685b1962f5f25531f02e2196da998ca7b7041b60343812289f36a",
+  "dimensions": [
+    209,
+    42
+  ],
+  "embedded_unchanged": true,
+  "operating_ui_before_patch": {
+    "anonymous_http": 200,
+    "all_three_file_hashes_match_accepted_previous": true,
+    "updated_ui": false,
+    "logged_in_admin_role": "unverified"
+  },
+  "actual_paid_calls": 0
+}

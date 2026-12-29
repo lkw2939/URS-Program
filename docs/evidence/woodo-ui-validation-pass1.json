@@ -1,0 +1,56 @@
+{
+  "pass": "1",
+  "results": [
+    {
+      "command": [
+        "python",
+        "tests/browser_woodo_alignment.py",
+        "1"
+      ],
+      "exit_code": 1,
+      "output": "Traceback (most recent call last):\n  File \"/workspace/work/urs-ai-report-github/tests/browser_woodo_alignment.py\", line 56, in <module>\n    if __name__=='__main__':main()\n                            ^^^^^^\n  File \"/workspace/work/urs-ai-report-github/tests/browser_woodo_alignment.py\", line 48, in main\n    report=popup.value;report.wait_for_load_state();assert report.locator('img').first.evaluate('(e)=>e.complete&&e.naturalWidth>0');report.close();page.locator('#flow-next').click();page.wait_for_function(\"document.querySelector('#review').dataset.currentStep==='5'\");page.locator('#flow-back').click();page.locator('#unified-status').wait_for();page.locator('#close-review').click();page.locator('#workspace').wait_for(state='visible')\n                                                                                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py\", line 12761, in wait_for_function\n    self._sync(\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py\", line 115, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py\", line 1151, in wait_for_function\n    return await self._main_frame.wait_for_function(**locals_to_params(locals()))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py\", line 940, in wait_for_function\n    await self._channel.send(\"waitForFunction\", self._timeout, params)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 76, in send\n    return await self._connection.wrap_api_call(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 632, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.Error: Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self'\".\n\n    at eval (<anonymous>)\n    at predicate (eval at evaluate (:311:30), <anonymous>:4:60)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)\n"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_account_admin.py"
+      ],
+      "exit_code": 0,
+      "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.756s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/tmp/urs-pwsh-parser/runtime/pwsh",
+        "-NoProfile",
+        "-Command",
+        "$tokens=$null;$errors=$null;[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) 'WINDOWS-UI-UPDATE.ps1'),[ref]$tokens,[ref]$errors);if($errors){$errors|Out-String|Write-Output;exit 1};Write-Output 'PASS updater PowerShell syntax; native Windows execution not tested'"
+      ],
+      "exit_code": 0,
+      "output": "PASS updater PowerShell syntax; native Windows execution not tested\n"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "static/app.js"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  ],
+  "sources": {
+    "static/index.html": "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641",
+    "static/app.js": "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70",
+    "static/app.css": "737a221250424410ef73ca99cb06ab32a17a02341d8d33dd4d3936e15f09c843",
+    "WINDOWS-UI-UPDATE.ps1": "e50df3861dc6243e24ef4f786fe88ec1a99f72b410bc7a6afaf1e32cf77b2dce",
+    "docs/woodo-ui-patch.json": "7c98f505c38abcccaf6549ae647cb4aa91308b428504a677da1da08f1730ff28",
+    "tests/browser_woodo_alignment.py": "fb54d59107380795dc01a1e358a5f814e0839ad7252ec5fbfaf9a27169b8fe50"
+  },
+  "scope": "fixtures only; no customer DB or paid API; operating Windows deployment unverified"
+}

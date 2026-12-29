@@ -1,0 +1,11 @@
+PASS: aligned at six widths, official logo displayed, real report/view/edit/next/back links, administrator create + ordinary user denied, reports unchanged, no paid calls.
+
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 1.872s
+
+OK
+
+PASS updater PowerShell syntax; native Windows execution not tested
+
+

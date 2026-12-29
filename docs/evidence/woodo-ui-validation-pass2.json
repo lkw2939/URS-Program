@@ -1,0 +1,56 @@
+{
+  "pass": "2",
+  "results": [
+    {
+      "command": [
+        "python",
+        "tests/browser_woodo_alignment.py",
+        "2"
+      ],
+      "exit_code": 0,
+      "output": "PASS: aligned at six widths, official logo displayed, real report/view/edit/next/back links, administrator create + ordinary user denied, reports unchanged, no paid calls.\n"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_account_admin.py"
+      ],
+      "exit_code": 0,
+      "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.872s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/tmp/urs-pwsh-parser/runtime/pwsh",
+        "-NoProfile",
+        "-Command",
+        "$tokens=$null;$errors=$null;[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) 'WINDOWS-UI-UPDATE.ps1'),[ref]$tokens,[ref]$errors);if($errors){$errors|Out-String|Write-Output;exit 1};Write-Output 'PASS updater PowerShell syntax; native Windows execution not tested'"
+      ],
+      "exit_code": 0,
+      "output": "PASS updater PowerShell syntax; native Windows execution not tested\n"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "static/app.js"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  ],
+  "sources": {
+    "static/index.html": "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641",
+    "static/app.js": "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70",
+    "static/app.css": "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c",
+    "WINDOWS-UI-UPDATE.ps1": "e50df3861dc6243e24ef4f786fe88ec1a99f72b410bc7a6afaf1e32cf77b2dce",
+    "docs/woodo-ui-patch.json": "30579ff2d7fb72f277c81d272bfe9d3cfd5139f72ba29725fe5e759a4fa2aa60",
+    "tests/browser_woodo_alignment.py": "ab620f56c10d4dfc5ab6a916d8f6d08d9cca5005803482ffbb5c9ec4d8aa0d4f"
+  },
+  "scope": "fixtures only; no customer DB or paid API; operating Windows deployment unverified"
+}

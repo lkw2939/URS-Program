@@ -1,5 +1,5 @@
 {
-  "scope": "Windows ngrok public HTTPS helper; restricted LocalService task and local masked token entry; proxy HTTPS cookies, authenticated request-budget polling; two focused fixture passes passed, native Windows/public URL/reboot pending; no paid AI or customer data changes",
+  "scope": "WOODO original official logo and aligned application header/document toolbar; frontend-only checked PC updater; two focused passes with final browser six widths/account7/PS syntax/JS syntax passed after CSP test wait fix; operating PC UI and account-admin role unverified; no paid API/customer data writes",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -57,13 +57,17 @@
       "bytes": 15443,
       "sha256": "11d71a3a4d84f81ef2f0d7702802f4dae5a296ebab060749f5cb7e8ce97aca24"
     },
+    "WINDOWS-UI-UPDATE.ps1": {
+      "bytes": 4051,
+      "sha256": "e50df3861dc6243e24ef4f786fe88ec1a99f72b410bc7a6afaf1e32cf77b2dce"
+    },
     "docs/HANDOFF.md": {
-      "bytes": 209472,
-      "sha256": "309306c63e0af769bf6756000f519da7ddb19f3a8f11fe2c85d918d8f7cc2927"
+      "bytes": 212143,
+      "sha256": "7f04c6f37d4eba020a45b24be08a51eaf8148ed7745e9787cbb13376f74844fa"
     },
     "docs/PROGRESS.md": {
-      "bytes": 188424,
-      "sha256": "a79cd7d4bf128e493a68a69d290463939cdcb7175312ebd80154e8a5db2aba5b"
+      "bytes": 191095,
+      "sha256": "527af73047db2a7e1a463ad48d23a932af8886e77c324135ce66cf86d6316471"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -86,8 +90,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 216473,
-      "sha256": "45a91d0dc3e4952ef2fde7c28f8967e324e75969826f08d7ebbf37b77f819f49"
+      "bytes": 219144,
+      "sha256": "5d0d08c6bc8e9cf8a49b86204b6bb54f99f5d039f6a11ba21165792aba90f9d5"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -1093,6 +1097,58 @@
       "bytes": 891,
       "sha256": "6a59dd146b10232f13ba658338825023df4e621734a8ea02871909516f2bbe40"
     },
+    "docs/evidence/woodo-account-location-pass1.png": {
+      "bytes": 28545,
+      "sha256": "9592bc55a17c9ce91fa200f88aa7eeb5c404a17bf479cea1491f842b5f410329"
+    },
+    "docs/evidence/woodo-account-location-pass2.png": {
+      "bytes": 28541,
+      "sha256": "ea9674ab976c1bf59e6d7fb3ed3acf82723ab79aeedb8b91797be1895224624d"
+    },
+    "docs/evidence/woodo-alignment-before.png": {
+      "bytes": 84401,
+      "sha256": "6f06222d828e0a74caa44421af758169f387c87bda3755c17e915541051d8095"
+    },
+    "docs/evidence/woodo-alignment-desktop-pass1.png": {
+      "bytes": 84957,
+      "sha256": "5ed65606d898f35c3942f93cc34a04d888890fb7aa789b2f43a51797d58fa693"
+    },
+    "docs/evidence/woodo-alignment-desktop-pass2.png": {
+      "bytes": 87937,
+      "sha256": "e745bdd28c4563b98210bf7e0f43e8c513c071a115aaa402b98f419a6e84af59"
+    },
+    "docs/evidence/woodo-alignment-mobile-pass1.png": {
+      "bytes": 44187,
+      "sha256": "67f2e800ab170a9c39223bc4beb0294da2b63067a214247f1caf4b5024acc91b"
+    },
+    "docs/evidence/woodo-alignment-mobile-pass2.png": {
+      "bytes": 48707,
+      "sha256": "3133546817d30fb7c4748f11d4909186fd28434724d2f6f6018dbfd656e82131"
+    },
+    "docs/evidence/woodo-alignment-pass2.json": {
+      "bytes": 6784,
+      "sha256": "136e6800e67ad1316d8f4d861a2b99a9893fef5a90ac2e1ff69cdba5ddbd1e05"
+    },
+    "docs/evidence/woodo-brand-source.json": {
+      "bytes": 505,
+      "sha256": "a431f8a4dcf7c7c4a529e437f16874e8a5bb219223641fb1309940d3196f6ec1"
+    },
+    "docs/evidence/woodo-ui-validation-pass1.json": {
+      "bytes": 4791,
+      "sha256": "46388e5c74e8dc2fcb82cfdbd3739de1f8cc74396960d7f59034a670b6881e8e"
+    },
+    "docs/evidence/woodo-ui-validation-pass1.txt": {
+      "bytes": 2997,
+      "sha256": "47d540b1b0045a2d0c4c14295d8ca6cf3037a1a8ee4bed8dd3364d30904ced45"
+    },
+    "docs/evidence/woodo-ui-validation-pass2.json": {
+      "bytes": 2094,
+      "sha256": "24e087c27abbc44e5bb48427456808d9aadfc5debbd5059c291b4e6c71ec3142"
+    },
+    "docs/evidence/woodo-ui-validation-pass2.txt": {
+      "bytes": 349,
+      "sha256": "a284ecdc3d1d06ba1ac20ac7213a1b57157b03d26d698edc7a8fe7da64f1dd0d"
+    },
     "docs/evidence/word-rendered/analysis-page-1.png": {
       "bytes": 58415,
       "sha256": "6c22fc5c012a30b34e32c29cd031ae678789a3dd69adb33578b8fe7daf9e1f8d"
@@ -1430,8 +1486,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 216581,
-      "sha256": "042a65126f1582a3bb739ecf2f9b59039833145eeaf1477131312a9b6f57a318"
+      "bytes": 219252,
+      "sha256": "cdd4d4fd8ec79a2f63be27a0581b23c17b972c9b3c4dee99d6755b1af8305b9b"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1448,6 +1504,14 @@
     "docs/windows-public-access.md": {
       "bytes": 4159,
       "sha256": "a47f4ad34501c841fb997dad0fa2e13ef821f1465dfb2a098f91c5d6242cb31f"
+    },
+    "docs/woodo-brand-and-alignment.md": {
+      "bytes": 5181,
+      "sha256": "507b87b025bd4281a5faabd99c4e1a6ed0dac762398fc97e450c851b2771eae1"
+    },
+    "docs/woodo-ui-patch.json": {
+      "bytes": 897,
+      "sha256": "30579ff2d7fb72f277c81d272bfe9d3cfd5139f72ba29725fe5e759a4fa2aa60"
     },
     "docs/word-upload.md": {
       "bytes": 4003,
@@ -1506,12 +1570,12 @@
       "sha256": "26fa604a3c10b38586a289d4ee38eccfd636e11dc973f227e5ac79a101e4d591"
     },
     "static/app.css": {
-      "bytes": 23550,
-      "sha256": "6d74d096de0864be95052b927f24dcd447cc659a8db9a23940ac53d2e4a6fd4f"
+      "bytes": 27669,
+      "sha256": "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c"
     },
     "static/app.js": {
-      "bytes": 88682,
-      "sha256": "be19ad80732a6d4013a4b50ae0bb0ab3f2dd24231a27f9eaf716f9e7e0645a27"
+      "bytes": 88786,
+      "sha256": "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70"
     },
     "static/fonts/NanumGothic-Regular.ttf": {
       "bytes": 2054744,
@@ -1522,8 +1586,8 @@
       "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
     },
     "static/index.html": {
-      "bytes": 16804,
-      "sha256": "af9c34fe9b22bfc21b372196baf33886b11ff1273e78687999edd19759eeb356"
+      "bytes": 21007,
+      "sha256": "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641"
     },
     "static/report-text-edit.js": {
       "bytes": 5892,
@@ -1652,6 +1716,10 @@
     "tests/browser_unified_technical.py": {
       "bytes": 15138,
       "sha256": "b068124f4eff609bb6b8e9e7147532d02dc6fbf7ae6b59d95a8feb930b380b7f"
+    },
+    "tests/browser_woodo_alignment.py": {
+      "bytes": 8490,
+      "sha256": "ab620f56c10d4dfc5ab6a916d8f6d08d9cca5005803482ffbb5c9ec4d8aa0d4f"
     },
     "tests/browser_word_upload.py": {
       "bytes": 11436,
