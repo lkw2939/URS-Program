@@ -18,7 +18,11 @@ def schema(db):
  report_name TEXT NOT NULL,report_mime TEXT NOT NULL,report_payload BLOB NOT NULL,report_sha256 TEXT NOT NULL,
  analysis_name TEXT NOT NULL,analysis_mime TEXT NOT NULL,analysis_payload BLOB NOT NULL,analysis_sha256 TEXT NOT NULL,
  request_id TEXT NOT NULL,request_fingerprint TEXT NOT NULL,UNIQUE(owner,request_id));
+ CREATE TABLE IF NOT EXISTS publication_seen(publication TEXT NOT NULL,username TEXT NOT NULL,seen TEXT NOT NULL,PRIMARY KEY(publication,username));
  CREATE TABLE IF NOT EXISTS publication_events(id INTEGER PRIMARY KEY,publication TEXT NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,note TEXT NOT NULL,created TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS publication_notice_baseline(singleton INTEGER PRIMARY KEY CHECK(singleton=1),last_event INTEGER NOT NULL);
+ INSERT OR IGNORE INTO publication_notice_baseline VALUES(1,(SELECT COALESCE(MAX(id),0) FROM publication_events));
+ CREATE INDEX IF NOT EXISTS publication_seen_user ON publication_seen(username,publication);
  CREATE TRIGGER IF NOT EXISTS publication_bytes_immutable BEFORE UPDATE OF owner,title,created,source,report_name,report_mime,report_payload,report_sha256,analysis_name,analysis_mime,analysis_payload,analysis_sha256,request_id,request_fingerprint ON publications BEGIN SELECT RAISE(ABORT,'submitted documents are immutable'); END;
  CREATE TRIGGER IF NOT EXISTS publication_keep BEFORE DELETE ON publications BEGIN SELECT RAISE(ABORT,'publication history is immutable'); END;
  CREATE TRIGGER IF NOT EXISTS publication_event_keep_update BEFORE UPDATE ON publication_events BEGIN SELECT RAISE(ABORT,'publication audit is immutable'); END;
@@ -35,14 +39,26 @@ def listing(w,owner):
  with w.workflow.connect() as db:
   require_user(db,owner);reviewer=can_confirm_db(db,owner)
   rows=db.execute('SELECT '+COLUMNS+' FROM publications '+('' if reviewer else "WHERE state='approved' OR owner=? ")+'ORDER BY created DESC,id DESC',() if reviewer else (owner,)).fetchall()
-  return {'can_confirm':reviewer,'items':[summary(r) for r in rows]}
+  seen={r['publication'] for r in db.execute('SELECT publication FROM publication_seen WHERE username=?',(owner,)).fetchall()}
+  fresh={r['publication'] for r in db.execute("SELECT publication FROM publication_events WHERE action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)").fetchall()}
+  items=[summary(r)|{'is_new':r['state']=='approved' and r['id'] in fresh and r['id'] not in seen} for r in rows]
+  return {'can_confirm':reviewer,'items':items,'new_count':sum(r['is_new'] for r in items)}
 def get(w,owner,identifier):
  with w.workflow.connect() as db:
   require_user(db,owner);row=db.execute('SELECT '+COLUMNS+' FROM publications WHERE id=?',(identifier,)).fetchone()
   if not row or not(row['state']=='approved' or row['owner']==owner or can_confirm_db(db,owner)):raise AccessDenied('이 제출 문서를 열람할 수 없습니다.')
-  result=summary(row);result['can_decide']=can_confirm_db(db,owner) and row['state']=='pending'
+  result=summary(row);result['is_new']=row['state']=='approved' and bool(db.execute("SELECT 1 FROM publication_events WHERE publication=? AND action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)",(identifier,)).fetchone()) and not bool(db.execute('SELECT 1 FROM publication_seen WHERE publication=? AND username=?',(identifier,owner)).fetchone());result['can_decide']=can_confirm_db(db,owner) and row['state']=='pending'
   result['history']=[dict(r) for r in db.execute('SELECT actor,action,note,created FROM publication_events WHERE publication=? ORDER BY id',(identifier,)).fetchall()]
   return result
+
+def mark_seen(w,owner,identifier):
+ with w.workflow.connect() as db:
+  require_user(db,owner)
+  row=db.execute('SELECT state FROM publications WHERE id=?',(identifier,)).fetchone()
+  if not row or row['state']!='approved':raise AccessDenied('이 공유 문서의 새 문서 표시를 처리할 수 없습니다.')
+  db.execute('INSERT OR IGNORE INTO publication_seen VALUES(?,?,?)',(identifier,owner,now()))
+  remaining=db.execute("SELECT COUNT(*) FROM publications p WHERE state='approved' AND EXISTS(SELECT 1 FROM publication_events e WHERE e.publication=p.id AND e.action='approved' AND e.id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)) AND NOT EXISTS(SELECT 1 FROM publication_seen s WHERE s.publication=p.id AND s.username=?)",(owner,)).fetchone()[0]
+  return {'seen':True,'new_count':remaining}
 
 def file(w,owner,identifier,kind):
  if kind not in ('report','analysis'):raise PublicationInputError('문서 종류를 확인하세요.')
@@ -149,4 +165,5 @@ def decide(w,owner,identifier,request):
   if any(sha(bytes(row[k+'_payload']))!=row[k+'_sha256'] for k in ('report','analysis')):raise Blocked('제출 문서의 파일 지문이 달라 승인하지 않았습니다.')
   stamp=now();note=request['note'].strip();db.execute('UPDATE publications SET state=?,decided=?,decided_by=?,note=? WHERE id=?',(state,stamp,owner,note,identifier))
   db.execute('INSERT INTO publication_events(publication,actor,action,note,created) VALUES(?,?,?,?,?)',(identifier,owner,state,note,stamp))
+  if state=='approved':db.execute('INSERT OR IGNORE INTO publication_seen VALUES(?,?,?)',(identifier,owner,stamp))
  return {'saved':True,'state':state}

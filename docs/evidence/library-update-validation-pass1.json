@@ -1,0 +1,60 @@
+{
+  "pass": "1",
+  "results": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_publication_notifications.py"
+      ],
+      "exit_code": 0,
+      "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 2.387s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_publications.py"
+      ],
+      "exit_code": 0,
+      "output": ".............\n----------------------------------------------------------------------\nRan 13 tests in 14.499s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "tests/browser_publication_notifications.py",
+        "1"
+      ],
+      "exit_code": 0,
+      "output": "PASS: new count/card NEW, real photo opening clears only own badge, reload persistence, later approval auto-refresh (60s timer accelerated), other-account independence, mobile fit, hidden/logout polling stops. No paid API.\n"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "static/shared-library.js"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  ],
+  "sources": {
+    "static/shared-library.js": "e87671e9db8ee8917696fbc8e0be5871d88069118ee78ee98fc3e69f10224219",
+    "static/index.html": "55c6cece7c96724e58071dcb9c394e643cfd438977590dfb7c6250a83f65b2e7",
+    "static/app.css": "692d434ece99b0cd8480cce005b2eaf54bc52a7de79fa2113f08e4dc9255e7d5",
+    "urs/publications.py": "db52f4f8b53bba74ad5b140536f78ce5d7322c9b18dd3ad55fca48d70d6e26dd",
+    "urs/web.py": "5017aab2a3a81bc150c4610089482674b24e13051fad795d12ca1c8a6616b328",
+    "docs/sharing-patch.json": "f783d20067a25470572f3204ac7f4cc723ba20424f8e06bcfe3c8dcef59eced0"
+  },
+  "scope": "temporary fixtures, actual HTTP/browser; 60s polling accelerated, no paid API or operating DB changes; native Windows deployment unverified"
+}

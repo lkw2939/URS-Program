@@ -3,10 +3,11 @@
   "files": [
     {
       "path": "static/index.html",
-      "sha256": "4fea0fd9ff0aaa6a0762ec0b027b09f793a291cd2c99996eeb16873c0934776c",
+      "sha256": "55c6cece7c96724e58071dcb9c394e643cfd438977590dfb7c6250a83f65b2e7",
       "accepted_previous": [
         "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a",
         "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd",
+        "4fea0fd9ff0aaa6a0762ec0b027b09f793a291cd2c99996eeb16873c0934776c",
         "af9c34fe9b22bfc21b372196baf33886b11ff1273e78687999edd19759eeb356",
         "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641"
       ],
@@ -18,31 +19,36 @@
       "accepted_previous": [
         "64210b1ecb77909f7b5fafd752ec89befbbc76fb4cce2d450bc5110e94fefb8d",
         "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70",
+        "a1eedca7c0377f1a5a4c5e998d0a7ff8cd67ec75bcc0dbb3261c380e6876b007",
         "be19ad80732a6d4013a4b50ae0bb0ab3f2dd24231a27f9eaf716f9e7e0645a27"
       ],
       "allow_missing": false
     },
     {
       "path": "static/app.css",
-      "sha256": "aee0ed6d4915ee2875ab179a3659fde2544b65858b6c77c68b7500caa67c9e4c",
+      "sha256": "692d434ece99b0cd8480cce005b2eaf54bc52a7de79fa2113f08e4dc9255e7d5",
       "accepted_previous": [
         "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c",
         "6290ffca4d9bd5e7fdbcb9e4213ad1b697a493ac8beaff35b2c95a4de368d67f",
-        "6d74d096de0864be95052b927f24dcd447cc659a8db9a23940ac53d2e4a6fd4f"
+        "6d74d096de0864be95052b927f24dcd447cc659a8db9a23940ac53d2e4a6fd4f",
+        "aee0ed6d4915ee2875ab179a3659fde2544b65858b6c77c68b7500caa67c9e4c"
       ],
       "allow_missing": false
     },
     {
       "path": "static/shared-library.js",
-      "sha256": "c1342d18787bf4f800d428f1e29d2a6919a1efd6412674791be69fbd1f9d3551",
-      "accepted_previous": [],
+      "sha256": "e87671e9db8ee8917696fbc8e0be5871d88069118ee78ee98fc3e69f10224219",
+      "accepted_previous": [
+        "c1342d18787bf4f800d428f1e29d2a6919a1efd6412674791be69fbd1f9d3551"
+      ],
       "allow_missing": true
     },
     {
       "path": "urs/account_admin.py",
       "sha256": "73e93df7df5cdc28035638d308793be23c6bdd56960bbc4345f06bd497d53020",
       "accepted_previous": [
-        "262cbff099acc498ac0cade5e8bba0b01b9c806109701b7ade3560d5d795aa63"
+        "262cbff099acc498ac0cade5e8bba0b01b9c806109701b7ade3560d5d795aa63",
+        "73e93df7df5cdc28035638d308793be23c6bdd56960bbc4345f06bd497d53020"
       ],
       "allow_missing": false
     },
@@ -50,7 +56,8 @@
       "path": "urs/ai_settings.py",
       "sha256": "6cd076950d74f5c7429a5bec7d7cd605b9f0729f44544402d433106faf39cba5",
       "accepted_previous": [
-        "1362cf47586309973ba9d1a31dff037edf38e654605fc03bba000ee60a6be80c"
+        "1362cf47586309973ba9d1a31dff037edf38e654605fc03bba000ee60a6be80c",
+        "6cd076950d74f5c7429a5bec7d7cd605b9f0729f44544402d433106faf39cba5"
       ],
       "allow_missing": false
     },
@@ -58,30 +65,35 @@
       "path": "urs/workspace.py",
       "sha256": "b9db9a66a26e0ef80ddeee4177fcd16495bf2898d6281d7ccae938417415434f",
       "accepted_previous": [
-        "b5369ee8da592a5a4e7af196c49f1b29ee7c0ec6d39fdfb723864b70c870a971"
+        "b5369ee8da592a5a4e7af196c49f1b29ee7c0ec6d39fdfb723864b70c870a971",
+        "b9db9a66a26e0ef80ddeee4177fcd16495bf2898d6281d7ccae938417415434f"
       ],
       "allow_missing": false
     },
     {
       "path": "urs/web.py",
-      "sha256": "48fbb9b5937ce147ca22fb6b0b100f836d0f79f9517a4b19c6fb815ae15fbfc0",
+      "sha256": "5017aab2a3a81bc150c4610089482674b24e13051fad795d12ca1c8a6616b328",
       "accepted_previous": [
         "0dfd6e639153a00b79a311e0316c9e68d9981a9bc612bbc1eb84b2952553b520",
+        "48fbb9b5937ce147ca22fb6b0b100f836d0f79f9517a4b19c6fb815ae15fbfc0",
         "54e5fa384faabd062c1b42277a4153d6cb9d9e64c0d7e2ca4494a0dd82f6fb2a"
       ],
       "allow_missing": false
     },
     {
       "path": "urs/publications.py",
-      "sha256": "2487a2863a81663235eca3fccf62357c33b434e5aeed0cb68b397d51a826a08e",
-      "accepted_previous": [],
+      "sha256": "db52f4f8b53bba74ad5b140536f78ce5d7322c9b18dd3ad55fca48d70d6e26dd",
+      "accepted_previous": [
+        "2487a2863a81663235eca3fccf62357c33b434e5aeed0cb68b397d51a826a08e"
+      ],
       "allow_missing": true
     },
     {
       "path": "urs/unified_technical.py",
       "sha256": "8bbe0f697270b600476ebee5cdd800628bb3a084607bbaada4a495ccb75f74fe",
       "accepted_previous": [
-        "61375452f70940c155b51e609d6e11ceaa1ba2ba0d06923773378a87c008852a"
+        "61375452f70940c155b51e609d6e11ceaa1ba2ba0d06923773378a87c008852a",
+        "8bbe0f697270b600476ebee5cdd800628bb3a084607bbaada4a495ccb75f74fe"
       ],
       "allow_missing": false
     },
@@ -89,6 +101,7 @@
       "path": "urs/__main__.py",
       "sha256": "75a7b8cec41f4d8eea0c6903df2e46c26c79e2f941b413a16149216813c09803",
       "accepted_previous": [
+        "75a7b8cec41f4d8eea0c6903df2e46c26c79e2f941b413a16149216813c09803",
         "cb713ba15bfc1eddbc0046e4d4d673834d216eae27938dc063ca176519e6f0d7"
       ],
       "allow_missing": false

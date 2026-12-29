@@ -143,6 +143,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                     if len(parts)==4 and parts[:3]==['api','library','submissions'] and not post:self.reply(200,pub.get(workspace,owner,parts[3]));return
                     if len(parts)==5 and parts[:3]==['api','library','submissions']:
                         if parts[4]=='decision' and post:self.reply(200,pub.decide(workspace,owner,parts[3],body));return
+                        if parts[4]=='seen' and post:
+                            if body:raise PublicationInputError('새 문서 확인 요청을 확인하세요.')
+                            self.reply(200,pub.mark_seen(workspace,owner,parts[3]));return
                         if parts[4] in ('report','analysis') and not post:
                             saved=pub.file(workspace,owner,parts[3],parts[4]);self.reply(200,saved['payload'],saved['mime'],attachment=saved['name'] if query.get('download')==['1'] else None,library=saved['mime'].startswith('text/html'));return
                     self.reply(404,{'error':'공유 문서 경로를 확인하세요.'});return

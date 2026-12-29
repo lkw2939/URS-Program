@@ -1,0 +1,15 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 2.387s
+
+OK
+
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 14.499s
+
+OK
+
+PASS: new count/card NEW, real photo opening clears only own badge, reload persistence, later approval auto-refresh (60s timer accelerated), other-account independence, mobile fit, hidden/logout polling stops. No paid API.
+
+
