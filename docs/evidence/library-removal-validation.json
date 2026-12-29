@@ -1,0 +1,36 @@
+{
+  "pass1": "FAIL: duplicate BEGIN IMMEDIATE in removal (existing Workflow.connect already starts transaction); old required-pair assertion obsolete; browser removal could not complete",
+  "fix": "removed nested BEGIN; required report expectation updated",
+  "pass2": {
+    "unit_http_tests": 23,
+    "unit_exit": 0,
+    "browser_exit": 0,
+    "scope": [
+      "report-only upload and approval",
+      "historical pairs unchanged",
+      "stored report needs no analysis or stage completion",
+      "displayed photo decoded",
+      "admin and reviewer delete",
+      "ordinary user and revoked reviewer denied",
+      "cancel preserves item",
+      "immediate list and badge update without reload",
+      "deleted files/metadata blocked",
+      "immutable bytes and removal audit",
+      "reload persistence"
+    ]
+  },
+  "paid_calls": 0,
+  "operating_pc": "UNVERIFIED; no customer database writes",
+  "deployment_manifest": "all file hashes and installer allowlist match; single BOM; native Windows installation unverified",
+  "sha256": {
+    "urs/publications.py": "331733bfa3ef47879e5910d4bcee0da089b68792fd6a10b1e37493bceaca44ee",
+    "urs/web.py": "f305883da8c30690bdb0142d32bfa739708db3f03071e541e489eb42ad7c446f",
+    "static/index.html": "727aa43e9edeb4d9415efef7f8bbb81d9a4ea1bd89155c31ea13998cab5a2c62",
+    "static/shared-library.js": "7b19e737297642dd2a380aeef1b074654f3d386fb7a9059f5f1f1c902ee0ea89",
+    "static/app.css": "4bcf1a96058e45d808ce2b557bb96343680f50313d7749cc06f8f4df7dda0453",
+    "WINDOWS-SHARING-UPDATE.ps1": "07ab3256f49191595f7a2c54edf4bf80f1c7f63be147436f6209cd0154b58afa",
+    "docs/sharing-patch.json": "e9c7db8077d5898a559fff43e65ef96e2b4a122aeb76f2e663306149ac4f6d1a",
+    "tests/test_publication_removal.py": "543d43aa1001c37c7dfc5f8be634882bcb183c9cf0794cdbf2056d0ffe390f2e",
+    "tests/browser_publication_removal.py": "344845e5e581e0835dff4d01a27b7ce66f91653666f1970966dd8edf5b8875ac"
+  }
+}

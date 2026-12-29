@@ -51,11 +51,11 @@ class PublicationTests(unittest.TestCase):
    with self.assertRaises(sqlite3.IntegrityError):
     with self.w.workflow.connect() as db:db.execute(sql)
   self.assertEqual(pub.file(self.w,'author',r['id'],'report')['payload'],HTML)
- def test_types_sizes_required_pair_and_pdf_validation(self):
+ def test_types_sizes_required_report_and_pdf_validation(self):
   valid=pub.validate_file({'name':'analysis.pdf','content':base64.b64encode(visual_pdf()).decode()});self.assertEqual(valid['mime'],'application/pdf')
   for value in [{'name':'bad.docx','content':'eA=='},{'name':'../x.html','content':'eA=='},{'name':'x.pdf','content':'eA=='},{'name':'x.html','content':base64.b64encode(b'<p>fragment</p>').decode()},{'name':'x.html','content':'!'}]:
    with self.assertRaises(pub.PublicationInputError):pub.validate_file(value)
-  request=upload_request();del request['analysis']
+  request=upload_request();del request['report']
   with self.assertRaises(pub.PublicationInputError):pub.submit(self.w,'author',request)
  def test_admin_configuration_is_inherited_without_rewriting_history(self):
   self.w.save_report_settings('author','old private fixture prompt');self.w.save_report_settings('boss',PROMPT);config={'model':'fixture-model','effort':'low','max_output_tokens':16000};self.w.save_ai_settings('boss',config)

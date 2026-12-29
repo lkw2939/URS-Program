@@ -1,0 +1,1 @@
+{"pass": 2, "result": "PASS", "real_browser": "single HTML upload, approval, decoded photo, no technical-analysis links/field, admin/reviewer deletion, cancel, immediate refresh, reload persistence, revoked permission rejected, old URLs blocked", "paid_calls": 0}

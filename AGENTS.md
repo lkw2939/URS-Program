@@ -114,3 +114,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 
 - Windows-facing PS1 files must have exactly one UTF8 BOM, with param as the first decoded token. When editing, read utf-8-sig and strip any remaining leading U+FEFF before writing utf-8-sig; never prepend a BOM to text that already contains one.
 - ParseFile errors alone cannot prove parameter binding: a doubled BOM can turn param into an unknown command without syntax errors. Verify a real ParamBlock and execute safe -File preflight cases before delivery. Keep native Windows execution distinct from PowerShell7 checks.
+
+
+## Shared library: report only and authorized removal (latest user requirement)
+
+- Shared-library listing/submission/confirmation shows only the translated URS, not a technical-analysis upload field or links. Stored-report submission must not require technical analysis or all workflow stages. Preserve historical pairs and the technical-analysis workflow itself. Legacy pair API compatibility is retained for already open clients, but the current UI submits report only.
+- Only the designated administrator and current publication confirmers may remove shared submissions. Recheck capability on each server request; ordinary authors cannot remove their own submissions. Removal hides the item across tabs/badges and blocks old view/download URLs, preserves immutable bytes/source/decisions/events, and appends an immutable removal record. Do not physically purge customer records or modify the source report.

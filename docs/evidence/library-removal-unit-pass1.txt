@@ -1,0 +1,56 @@
+.....FE.EE............F
+======================================================================
+ERROR: test_only_admin_and_reviewer_remove_and_repeated_delete_is_safe (test_publication_removal.RemovalTests.test_only_admin_and_reviewer_remove_and_repeated_delete_is_safe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_publication_removal.py", line 31, in test_only_admin_and_reviewer_remove_and_repeated_delete_is_safe
+    with self.assertRaises(AccessDenied):pub.remove(self.w,denied,identifier,{'confirmed':True})
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/urs-ai-report-github/urs/publications.py", line 73, in remove
+    db.execute('BEGIN IMMEDIATE')
+sqlite3.OperationalError: cannot start a transaction within a transaction
+
+======================================================================
+ERROR: test_revocation_and_pending_delete_preserve_bytes_and_history (test_publication_removal.RemovalTests.test_revocation_and_pending_delete_preserve_bytes_and_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_publication_removal.py", line 44, in test_revocation_and_pending_delete_preserve_bytes_and_history
+    with self.assertRaises(AccessDenied):pub.remove(self.w,'reviewer',identifier,{'confirmed':True})
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/urs-ai-report-github/urs/publications.py", line 73, in remove
+    db.execute('BEGIN IMMEDIATE')
+sqlite3.OperationalError: cannot start a transaction within a transaction
+
+======================================================================
+ERROR: test_stored_report_submission_without_analysis_or_workflow_completion (test_publication_removal.RemovalTests.test_stored_report_submission_without_analysis_or_workflow_completion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_publication_removal.py", line 60, in test_stored_report_submission_without_analysis_or_workflow_completion
+    row=pub.submit(self.w,'author',{'mode':'stored','title':'모의 URS','request_id':str(uuid.uuid4()),'document':doc,'report_sha256':candidate['report_sha256']});pub.remove(self.w,'boss',row['id'],{'confirmed':True})
+                                                                                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/urs-ai-report-github/urs/publications.py", line 73, in remove
+    db.execute('BEGIN IMMEDIATE')
+sqlite3.OperationalError: cannot start a transaction within a transaction
+
+======================================================================
+FAIL: test_http_authorization_csrf_and_validation (test_publication_removal.RemovalTests.test_http_authorization_csrf_and_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_publication_removal.py", line 73, in test_http_authorization_csrf_and_validation
+    if actor=='author':self.assertEqual(req(route,{'confirmed':True},cookie,csrf)[0],403)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 503 != 403
+
+======================================================================
+FAIL: test_types_sizes_required_pair_and_pdf_validation (test_publications.PublicationTests.test_types_sizes_required_pair_and_pdf_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_publications.py", line 59, in test_types_sizes_required_pair_and_pdf_validation
+    with self.assertRaises(pub.PublicationInputError):pub.submit(self.w,'author',request)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: PublicationInputError not raised
+
+----------------------------------------------------------------------
+Ran 23 tests in 26.164s
+
+FAILED (failures=2, errors=3)

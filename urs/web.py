@@ -133,15 +133,16 @@ def make_app(workspace, port=8795, secure_cookie=False):
                     if path=='/api/library' and not post:self.reply(200,pub.listing(workspace,owner));return
                     if path=='/api/library/candidates' and not post:self.reply(200,pub.candidates(workspace,owner));return
                     if path in ('/api/library/candidate','/api/library/candidate-file') and not post:
-                        found=pub.candidate(workspace,owner,query.get('document',[''])[0])
+                        found=pub.report_candidate(workspace,owner,query.get('document',[''])[0])
                         if path.endswith('candidate'):self.reply(200,{k:v for k,v in found.items() if k!='files'});return
                         kind=query.get('kind',[''])[0]
-                        if kind not in ('report','analysis'):raise pub.PublicationInputError('문서 종류를 확인하세요.')
+                        if kind!='report':raise pub.PublicationInputError('번역 URS 문서를 선택하세요.')
                         saved=found['files'][kind]
                         self.reply(200,saved['payload'],saved['mime'],attachment=saved['name'] if query.get('download')==['1'] else None,library=saved['mime'].startswith('text/html'));return
                     if path=='/api/library/submissions' and post:self.reply(201,pub.submit(workspace,owner,body));return
                     if len(parts)==4 and parts[:3]==['api','library','submissions'] and not post:self.reply(200,pub.get(workspace,owner,parts[3]));return
                     if len(parts)==5 and parts[:3]==['api','library','submissions']:
+                        if parts[4]=='remove' and post:self.reply(200,pub.remove(workspace,owner,parts[3],body));return
                         if parts[4]=='decision' and post:self.reply(200,pub.decide(workspace,owner,parts[3],body));return
                         if parts[4]=='seen' and post:
                             if body:raise PublicationInputError('새 문서 확인 요청을 확인하세요.')
