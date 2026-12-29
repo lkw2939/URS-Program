@@ -1,0 +1,14 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.986s
+
+OK
+
+PASS: no anonymous/hidden/expired polling; <=13 idle requests/hour; pending-update quick resume; restart recovery and new login resume.
+
+PASS: real logged-in update notice, pending -> changed version, unsaved draft preserved, no anonymous/after-logout requests. No paid API.
+
+PASS PowerShell syntax and download-pair semantics; native Windows execution unverified
+
+Valid configuration file at /workspace/work/urs-tools/ngrok-check/fixture.json
+

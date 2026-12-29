@@ -1,0 +1,64 @@
+{
+  "scope": "temporary fixtures; no actual ngrok authentication/paid AI/native Windows",
+  "pass": "2",
+  "results": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_public_connection.py"
+      ],
+      "exit_code": 0,
+      "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.986s\n\nOK\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/external_polling.test.js"
+      ],
+      "exit_code": 0,
+      "output": "PASS: no anonymous/hidden/expired polling; <=13 idle requests/hour; pending-update quick resume; restart recovery and new login resume.\n"
+    },
+    {
+      "command": [
+        "python",
+        "tests/browser_external_polling.py",
+        "2"
+      ],
+      "exit_code": 0,
+      "output": "PASS: real logged-in update notice, pending -> changed version, unsaved draft preserved, no anonymous/after-logout requests. No paid API.\n"
+    },
+    {
+      "command": [
+        "/tmp/urs-pwsh-parser/runtime/pwsh",
+        "-NoProfile",
+        "-Command",
+        "$tokens=$null;$errors=$null;[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) 'WINDOWS-PUBLIC.ps1'),[ref]$tokens,[ref]$errors);if($errors){$errors | Out-String | Write-Output;exit 1};$pairs=@(@('first','second'),@('third','fourth'));if($pairs.Count -ne 2 -or $pairs[0][1] -ne 'second'){throw 'nested pair semantics'};Write-Output 'PASS PowerShell syntax and download-pair semantics; native Windows execution unverified'"
+      ],
+      "exit_code": 0,
+      "output": "PASS PowerShell syntax and download-pair semantics; native Windows execution unverified\n"
+    },
+    {
+      "command": [
+        "/workspace/work/urs-tools/ngrok-check/ngrok",
+        "config",
+        "check",
+        "--config",
+        "/workspace/work/urs-tools/ngrok-check/fixture.json"
+      ],
+      "exit_code": 0,
+      "output": "Valid configuration file at /workspace/work/urs-tools/ngrok-check/fixture.json\n"
+    }
+  ],
+  "sources": {
+    "windows_public_host.py": "91c7959a747ed415c68d2b31efa1bfa9a7febd25d76823af3edf7011ff76eb11",
+    "WINDOWS-PUBLIC.ps1": "11d71a3a4d84f81ef2f0d7702802f4dae5a296ebab060749f5cb7e8ce97aca24",
+    "static/server-status.js": "899ac689725ac8577f731295a19ecbb70816f41d7de76fb65f0c3dee72522ff9",
+    "urs/web.py": "0dfd6e639153a00b79a311e0316c9e68d9981a9bc612bbc1eb84b2952553b520"
+  }
+}

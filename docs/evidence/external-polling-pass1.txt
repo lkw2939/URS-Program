@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/browser_external_polling.py", line 50, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/work/urs-ai-report-github/tests/browser_external_polling.py", line 31, in main
+    idle=len(calls)-start;assert 10<=idle<=13,('idle hourly requests',idle)
+                                 ^^^^^^^^^^^^
+AssertionError: ('idle hourly requests', 7)

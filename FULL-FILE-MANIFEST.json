@@ -1,5 +1,5 @@
 {
-  "scope": "Repair confirmed Windows LocalService AppData lstat EPERM via exact ancestor metadata RA/REA/X/S only; no recursion/inheritance/content rights on parents; nondestructive Repair path; browser-startup failure stops retry loop; final Python16 plus official PowerShell parser and ACL-function stub PASS after test-tool cache fix; actual Windows repair/boot pending, external access unconfigured; no customer DB or paid calls; runtime credentials databases excluded",
+  "scope": "Windows ngrok public HTTPS helper; restricted LocalService task and local masked token entry; proxy HTTPS cookies, authenticated request-budget polling; two focused fixture passes passed, native Windows/public URL/reboot pending; no paid AI or customer data changes",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -53,13 +53,17 @@
       "bytes": 12976,
       "sha256": "6600ef9f4d27f924aef09db14415085bfd7af7829fdaeff64f7975a3bc3915d5"
     },
+    "WINDOWS-PUBLIC.ps1": {
+      "bytes": 15443,
+      "sha256": "11d71a3a4d84f81ef2f0d7702802f4dae5a296ebab060749f5cb7e8ce97aca24"
+    },
     "docs/HANDOFF.md": {
-      "bytes": 207619,
-      "sha256": "28c4f140d8b30bd3be23713a59e96b410a9efee7ee1843f4152ff45d3fd37af2"
+      "bytes": 209472,
+      "sha256": "309306c63e0af769bf6756000f519da7ddb19f3a8f11fe2c85d918d8f7cc2927"
     },
     "docs/PROGRESS.md": {
-      "bytes": 186571,
-      "sha256": "c3fa6f2ffd4069da75ccba936136c3a76647df414b45a6b648a54b208c4479ba"
+      "bytes": 188424,
+      "sha256": "a79cd7d4bf128e493a68a69d290463939cdcb7175312ebd80154e8a5db2aba5b"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -82,8 +86,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 214620,
-      "sha256": "67d233f4ed7dacaf33c6ac36ce6bc88b210c6ed17788c32559f76bfe80e6d2d6"
+      "bytes": 216473,
+      "sha256": "45a91d0dc3e4952ef2fde7c28f8967e324e75969826f08d7ebbf37b77f819f49"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -264,6 +268,22 @@
     "docs/evidence/english-email-validation.json": {
       "bytes": 18801,
       "sha256": "d2c30c3123a18efa7bb2b8ca158a48dd6070e44340cd33abeac24369b7f623ec"
+    },
+    "docs/evidence/external-polling-pass1.json": {
+      "bytes": 620,
+      "sha256": "acff45ea6cc74e9d79489c575605052d46c812dad1cb3b716f017c16d48b6732"
+    },
+    "docs/evidence/external-polling-pass1.txt": {
+      "bytes": 471,
+      "sha256": "798c55eb74bf2699e83431ba0c79b5dd754f6a7181b39787ac5b1325e8ff48d4"
+    },
+    "docs/evidence/external-polling-pass2.json": {
+      "bytes": 620,
+      "sha256": "9753c017668e494d4eac9c3197cd00e3da63cea1cd45cc2e71b9ff588cbd55d0"
+    },
+    "docs/evidence/external-polling-pass2.txt": {
+      "bytes": 1367,
+      "sha256": "02806f8a6106cad3ad01df30964b9f82f4f5a9a5e5cdd132ebed2ff4960d1b12"
     },
     "docs/evidence/final-a4-generation-browser.txt": {
       "bytes": 613,
@@ -496,6 +516,30 @@
     "docs/evidence/pipeline-source-highlight.png": {
       "bytes": 52634,
       "sha256": "5c3f86070335edc8691f06fbf9cfdce618925dc2dc9615568461f2d704c6c6ab"
+    },
+    "docs/evidence/public-connection-notice-pass1.png": {
+      "bytes": 5842,
+      "sha256": "8de8654a7eb96137903c77abfdc91f3362b6c9eb3b0ce3270fa89717750d20e8"
+    },
+    "docs/evidence/public-connection-notice-pass2.png": {
+      "bytes": 5842,
+      "sha256": "8de8654a7eb96137903c77abfdc91f3362b6c9eb3b0ce3270fa89717750d20e8"
+    },
+    "docs/evidence/public-connection-pass1.json": {
+      "bytes": 2497,
+      "sha256": "156bae064fd53ea9ae8231130046124236ed7572c23e4fcd65ca8a7af386df8a"
+    },
+    "docs/evidence/public-connection-pass1.txt": {
+      "bytes": 549,
+      "sha256": "6e1863be4b03746847ea66f0e46477849ffe99b9cda1a9a1a1212b7de01275c2"
+    },
+    "docs/evidence/public-connection-pass2.json": {
+      "bytes": 2497,
+      "sha256": "63233f427117c5004b5e9f1b3c5c91b5c5f7d82a892f9a853f51590bb87787b6"
+    },
+    "docs/evidence/public-connection-pass2.txt": {
+      "bytes": 549,
+      "sha256": "ab55a61e16b4d08328543bd46b3ea4a6b356f90f577320ceadd58808cc19f975"
     },
     "docs/evidence/reinspection-review.json": {
       "bytes": 2085,
@@ -1386,8 +1430,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 214728,
-      "sha256": "8e53606a8083ad59c703a621a66f5b762d85436a32bdd6f0b4501333b47c081d"
+      "bytes": 216581,
+      "sha256": "042a65126f1582a3bb739ecf2f9b59039833145eeaf1477131312a9b6f57a318"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1400,6 +1444,10 @@
     "docs/windows-pc-migration.md": {
       "bytes": 3424,
       "sha256": "6b52de741c18b647025e4fadb8fd2db489671978c044ca48b04efd069dce5d19"
+    },
+    "docs/windows-public-access.md": {
+      "bytes": 4159,
+      "sha256": "a47f4ad34501c841fb997dad0fa2e13ef821f1465dfb2a098f91c5d6242cb31f"
     },
     "docs/word-upload.md": {
       "bytes": 4003,
@@ -1474,8 +1522,8 @@
       "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
     },
     "static/index.html": {
-      "bytes": 16802,
-      "sha256": "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a"
+      "bytes": 16804,
+      "sha256": "af9c34fe9b22bfc21b372196baf33886b11ff1273e78687999edd19759eeb356"
     },
     "static/report-text-edit.js": {
       "bytes": 5892,
@@ -1490,8 +1538,8 @@
       "sha256": "44269ffa3871d5d95fd54b7b85e5297d9c0e41e42189a68d3a635bca47c4d563"
     },
     "static/server-status.js": {
-      "bytes": 774,
-      "sha256": "2e7d89238c529684625a06987272b3cefcd9a33a487662ae0db6bfb09f83edf5"
+      "bytes": 1892,
+      "sha256": "899ac689725ac8577f731295a19ecbb70816f41d7de76fb65f0c3dee72522ff9"
     },
     "static/technical-report.css": {
       "bytes": 3754,
@@ -1528,6 +1576,10 @@
     "tests/browser_english_email.py": {
       "bytes": 7461,
       "sha256": "97c9231239bb7c0ee3aeeaa82b44b1cebca1f189903f548fb53752a4e840ddb2"
+    },
+    "tests/browser_external_polling.py": {
+      "bytes": 3405,
+      "sha256": "a2d07bef2a346dae84abb0618de854a2a065238b0d69c47aa93d3265e081b311"
     },
     "tests/browser_immediate_images.py": {
       "bytes": 8425,
@@ -1616,6 +1668,10 @@
     "tests/component_harness.py": {
       "bytes": 1578,
       "sha256": "361603d86f37a16198c3f3c4e215f7b328391d57f07d167373837915e3cdce26"
+    },
+    "tests/external_polling.test.js": {
+      "bytes": 2609,
+      "sha256": "3940cf02c0844f9811057b901c9827bbbdc8e6874ff33421e057957bce65bc8f"
     },
     "tests/fixtures.py": {
       "bytes": 6590,
@@ -1708,6 +1764,10 @@
     "tests/test_processing.py": {
       "bytes": 11991,
       "sha256": "031fc8ee3f945e2891a934f1b9f8976883d28110b6fea835e560df4efa6f2d99"
+    },
+    "tests/test_public_connection.py": {
+      "bytes": 5205,
+      "sha256": "ee8e8de75072be81961f0b172eb9a7a1eebc0aa6bde373db0e52f1bb8d7a5f27"
     },
     "tests/test_quantity_units.py": {
       "bytes": 2260,
@@ -2018,8 +2078,8 @@
       "sha256": "efa63924d6e96b44655017ac104d4827c9b4a0b9d204b13a9169e62f60d78f2c"
     },
     "urs/web.py": {
-      "bytes": 35511,
-      "sha256": "54e5fa384faabd062c1b42277a4153d6cb9d9e64c0d7e2ca4494a0dd82f6fb2a"
+      "bytes": 36395,
+      "sha256": "0dfd6e639153a00b79a311e0316c9e68d9981a9bc612bbc1eb84b2952553b520"
     },
     "urs/word_source.py": {
       "bytes": 3457,
@@ -2036,6 +2096,10 @@
     "windows_always_on.py": {
       "bytes": 7524,
       "sha256": "f37666cf9f4388bea01723fb70d59abc264bcd75717739097633a04a522032c1"
+    },
+    "windows_public_host.py": {
+      "bytes": 4732,
+      "sha256": "91c7959a747ed415c68d2b31efa1bfa9a7febd25d76823af3edf7011ff76eb11"
     },
     "windows_setup.py": {
       "bytes": 7576,

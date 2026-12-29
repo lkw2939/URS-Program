@@ -32,6 +32,10 @@ def make_app(workspace, port=8795, secure_cookie=False):
         def log_message(self, *args):
             pass
 
+        def https_hint(self):
+            # A proxy hint may only strengthen cookies, never turn Secure off.
+            return bool(secure_cookie or self.headers.get('X-Forwarded-Proto','').split(',')[0].strip().lower()=='https' or urlparse(self.headers.get('Origin','')).scheme=='https')
+
         def reply(self, code, body, kind='application/json; charset=utf-8', cookie=None, attachment=None, report=False, review=False):
             data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
             self.send_response(code)
@@ -39,6 +43,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
             self.send_header('Content-Length', str(len(data)))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
+            if self.https_hint():self.send_header('Strict-Transport-Security','max-age=31536000')
             from urllib.parse import parse_qs
             inline_ui=urlparse(self.path).path=='/' and parse_qs(urlparse(self.path).query).get('inline_css')==['1']
             self.send_header('Content-Security-Policy',
@@ -56,7 +61,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
 
         def cookie(self, token, expire=False):
             return ('urs_session=' + token + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' +
-                    ('0' if expire else '28800') + ('; Secure' if secure_cookie else ''))
+                    ('0' if expire else '28800') + ('; Secure' if self.https_hint() else ''))
 
         def token(self):
             cookie = SimpleCookie()
@@ -79,6 +84,10 @@ def make_app(workspace, port=8795, secure_cookie=False):
         def dispatch(self, post):
             try:
                 path = urlparse(self.path).path
+                if self.headers.get('X-Forwarded-Proto','').split(',')[0].strip().lower()=='http':
+                    host=self.headers.get('Host','')
+                    if not re.fullmatch(r'[A-Za-z0-9.-]+(?::[0-9]{1,5})?',host):raise ValueError('호스트를 확인하세요.')
+                    self.send_response(308);self.send_header('Location','https://'+host+self.path);self.send_header('Content-Length','0');self.send_header('Cache-Control','no-store');self.end_headers();return
                 if not post and re.fullmatch(r'/documents/[a-fA-F0-9]{32}/css/?',path):
                     self.reply(200,(STATIC / 'index.html').read_bytes(),'text/html; charset=utf-8');return
                 if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/server-status.js', '/report-text-edit.js', '/technical-report.js', '/technical-report.css'):

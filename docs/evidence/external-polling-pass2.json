@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tests/browser_external_polling.py",
+    "2"
+  ],
+  "exit_code": 1,
+  "source_sha256": {
+    "static/server-status.js": "66eae68b23e2d843384a90623c93d7d87e30d7270d56359b074c4b4e697776fd",
+    "static/index.html": "af9c34fe9b22bfc21b372196baf33886b11ff1273e78687999edd19759eeb356",
+    "tests/browser_external_polling.py": "e471a3fa54ee1e32eb72910c8d814733ca7a104c3140fba8ff34d39b7a6b4e20"
+  },
+  "real_paid_calls": 0,
+  "Windows_deployment": "UNVERIFIED",
+  "ngrok_address": "ACCOUNT_NOT_YET_PROVIDED_NOT_CONFIGURED"
+}

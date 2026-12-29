@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/browser_external_polling.py", line 57, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/work/urs-ai-report-github/tests/browser_external_polling.py", line 34, in main
+    page.get_by_label('직원 ID',exact=True).fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible');tick(10);until(lambda:len(calls)>=1);until(lambda:bool(page.locator('#prompt-version').text_content()))
+                                                                                                                                                                                                                                                   ^^^^^^^^
+  File "/workspace/work/urs-ai-report-github/tests/browser_external_polling.py", line 32, in tick
+    page.clock.run_for(ms);until(lambda:pending['count']==0);page.evaluate('Promise.resolve()');time.sleep(.07)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/urs-ai-report-github/tests/browser_external_polling.py", line 30, in until
+    raise AssertionError('Condition timed out')
+AssertionError: Condition timed out
