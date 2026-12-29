@@ -1,5 +1,5 @@
 {
-  "scope": "Per-account new approved publication badges and persistent acknowledgement; prior approved posts excluded by event baseline without fabricated read receipts; active-home 60s metadata polling and same-browser refresh, hidden/logout pause; two passes notification5/sharing13/actual browser/JS passed with polling accelerated; no paid API/customer DB changes, operating PC deployment pending",
+  "scope": "Official WOODO company introduction and signature in English customer email; focused browser final pass passed after exact login test locator fix; no paid API or customer record changes; operating PC deployment unverified",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -70,12 +70,12 @@
       "sha256": "5f0f2eb69674002d2b6dd4eb5f3396659fef852c98fb9bce151675f87399c051"
     },
     "docs/HANDOFF.md": {
-      "bytes": 221088,
-      "sha256": "6dc100fd943f67226beb825b4acd94e5a71dda33f86f38583fd43acd1211d76c"
+      "bytes": 222002,
+      "sha256": "2851aaf6991f7e147ff58e5864bcfbe78ee2f0553c23eb5dbb7cd2ef2615db6c"
     },
     "docs/PROGRESS.md": {
-      "bytes": 200040,
-      "sha256": "3cc3db328aebcaddef1eda1bb09e187f28b415af627658ed5871637cd02aeb6d"
+      "bytes": 200954,
+      "sha256": "3fae132b1e3cffdc75b47f39d2e34206827dbdd2cf7228102886aa4e0b068aaf"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 228089,
-      "sha256": "0cdbeec428ef05ca4fe36ce9a9a7c41e618eb5bfe26d22f72cf1ad64418b945f"
+      "bytes": 229003,
+      "sha256": "d50a50c0edd4cb33b093927bcc6aea651d3cecbaea97a27e1177b66099aa5c37"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -1253,6 +1253,14 @@
       "bytes": 505,
       "sha256": "a431f8a4dcf7c7c4a529e437f16874e8a5bb219223641fb1309940d3196f6ec1"
     },
+    "docs/evidence/woodo-english-email-validation.json": {
+      "bytes": 404,
+      "sha256": "4275c0d711836fb8bd9a4f95f666158f313594b07f33494539f02534471b0e77"
+    },
+    "docs/evidence/woodo-english-email.png": {
+      "bytes": 85236,
+      "sha256": "446a287ab2bf2402f0a7bb8ee196017a6d125ecc73eb90bfd9485073cb206194"
+    },
     "docs/evidence/woodo-ui-validation-pass1.json": {
       "bytes": 4791,
       "sha256": "46388e5c74e8dc2fcb82cfdbd3739de1f8cc74396960d7f59034a670b6881e8e"
@@ -1590,8 +1598,8 @@
       "sha256": "04780c12453075902314340d2ff13235365cc083982b14f1045840f436017c19"
     },
     "docs/sharing-patch.json": {
-      "bytes": 4445,
-      "sha256": "f783d20067a25470572f3204ac7f4cc723ba20424f8e06bcfe3c8dcef59eced0"
+      "bytes": 4723,
+      "sha256": "2a1f0026c76c62d98ae5e5786721e844bf91e9d61748f20fb3eb8e461f81109f"
     },
     "docs/single-post-css-review.md": {
       "bytes": 3842,
@@ -1634,8 +1642,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 228197,
-      "sha256": "bd8340ab45e36e0052178ff31da41aeaed8aa97eaa6a1afe06122bee2a7d9018"
+      "bytes": 229111,
+      "sha256": "c857bd0692e302d884d1fd29513be90543af5e87b4e1792967d8757f0a0d96c1"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1794,8 +1802,8 @@
       "sha256": "35a10e884b72705dde520e4fd930b0c9a632993b8f0303fc4ec284371a06758e"
     },
     "tests/browser_english_email.py": {
-      "bytes": 7461,
-      "sha256": "97c9231239bb7c0ee3aeeaa82b44b1cebca1f189903f548fb53752a4e840ddb2"
+      "bytes": 7594,
+      "sha256": "61f6b00789271772d81eb656bde48778afcd7738443e5010c4e9a23d259dcde9"
     },
     "tests/browser_external_polling.py": {
       "bytes": 3483,
@@ -2146,8 +2154,8 @@
       "sha256": "657ef9ce48436cc1d1513771d613f1a56e7da377366779b9b9069707d62002f6"
     },
     "urs/analysis_email.py": {
-      "bytes": 7271,
-      "sha256": "0cd75e17a0424a64c4972b702a1e5371f8a1e37dde323490ff8d49e3d2c51b62"
+      "bytes": 7337,
+      "sha256": "58c0a20596bcdc46ac4afeda91b32a2560980d488cf0653fed806d3e04e9fcd0"
     },
     "urs/audit.py": {
       "bytes": 4565,

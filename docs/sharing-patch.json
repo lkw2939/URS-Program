@@ -105,6 +105,14 @@
         "cb713ba15bfc1eddbc0046e4d4d673834d216eae27938dc063ca176519e6f0d7"
       ],
       "allow_missing": false
+    },
+    {
+      "path": "urs/analysis_email.py",
+      "sha256": "58c0a20596bcdc46ac4afeda91b32a2560980d488cf0653fed806d3e04e9fcd0",
+      "accepted_previous": [
+        "0cd75e17a0424a64c4972b702a1e5371f8a1e37dde323490ff8d49e3d2c51b62"
+      ],
+      "allow_missing": false
     }
   ]
 }

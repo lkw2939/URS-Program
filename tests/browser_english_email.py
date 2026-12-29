@@ -34,11 +34,11 @@ def main():
   try:
    with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);context=browser.new_context(viewport={'width':1280,'height':1100});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));base=f'http://127.0.0.1:{server.server_port}'
-    page.goto(base);page.get_by_label('직원 ID').fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible')
+    page.goto(base);page.get_by_label('직원 ID',exact=True).fill('fixture');page.get_by_label('비밀번호',exact=True).fill('fixture-password-123');page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible')
     page.on('dialog',lambda d:d.dismiss())
     for index,url in enumerate([base+f'/api/documents/{doc}/customer-questions.html',base+f'/?document={doc}&step=4']):
      page.goto(url);page.locator('#email-language').wait_for();assert page.locator('#email-language').input_value()=='en';assert page.locator('#email-subject').input_value().startswith('[URS clarification request]');assert page.locator('#email-body').input_value().startswith('Hello,')
-     choices=page.locator('[data-email-question]');choices.nth(0).check();choices.nth(1).check();draft=page.locator('#email-body').input_value();assert draft.startswith('Hello,');assert 'Best regards,' in draft and EN_SECOND in draft and FIRST['question_en'] in draft;assert '한국어:' not in draft and '원문' not in draft;assert not re.search('[가-힣]',draft.replace('우도산기',''));assert '[Source p. 1]' in draft;assert page.locator('#email-copy').is_enabled()
+     choices=page.locator('[data-email-question]');choices.nth(0).check();choices.nth(1).check();draft=page.locator('#email-body').input_value();assert draft.startswith('Hello,\n\nThis is the team at WOODO ENTERPRISE CO., LTD.');assert draft.endswith('Best regards,\nWOODO ENTERPRISE CO., LTD.');assert 'Best regards,' in draft and EN_SECOND in draft and FIRST['question_en'] in draft;assert '한국어:' not in draft and '원문' not in draft;assert not re.search('[가-힣]',draft);assert '[Source p. 1]' in draft;assert page.locator('#email-copy').is_enabled()
      page.evaluate('navigator.clipboard.writeText=async text=>window.copied=text');page.locator('#email-copy').click();assert page.evaluate('window.copied')==draft
      if index==0:page.locator('#customer-email').screenshot(path=str(ROOT/f'docs/evidence/technical-readable-english-email-pass{number}.png'))
      page.locator('#email-language').select_option('en-ko');assert '한국어: '+FIRST['question_ko'] in page.locator('#email-body').input_value();page.locator('#email-language').select_option('ko');assert page.locator('#email-body').input_value().startswith('안녕하세요.');assert page.locator('#email-subject').input_value().startswith('[URS 검토 문의]');page.locator('#email-language').select_option('en');assert page.locator('#email-body').input_value()==draft
@@ -53,6 +53,6 @@ def main():
    assert w.report_html('fixture',doc,revision=1)==original
    with w.workflow.connect() as db:
     for t,rows in before.items():assert [tuple(r) for r in db.execute('SELECT * FROM '+t)]==rows,t
-   print(json.dumps({'pass':number,'result':'PASS','default':'English','greeting_questions_closing':'English; original company name retained','korean_optional':True,'source_page_labels':'English','cached_questions_preloaded':True,'missing_and_stale_english_not_copied':True,'manual_edits_preserved':True,'paid_calls':0,'reports_reviews_cache_unchanged':True,'screens':['customer-questions','unified-technical']},ensure_ascii=False))
+   print(json.dumps({'pass':number,'result':'PASS','default':'English','greeting_questions_closing':'English; official WOODO ENTERPRISE CO., LTD. introduction and signature','korean_optional':True,'source_page_labels':'English','cached_questions_preloaded':True,'missing_and_stale_english_not_copied':True,'manual_edits_preserved':True,'paid_calls':0,'reports_reviews_cache_unchanged':True,'screens':['customer-questions','unified-technical']},ensure_ascii=False))
   finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()

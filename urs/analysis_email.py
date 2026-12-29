@@ -3,8 +3,8 @@ from html import escape
 import re
 
 INTRO='안녕하세요. 우도산기입니다.\n\nURS 검토 중 궁금한 점이 있어 연락드립니다.\n아래 사항을 확인해 주시면 감사하겠습니다.'
-INTRO_EN='Hello,\n\nWe are reviewing your URS and would appreciate your clarification on the following questions.'
-ENDING_EN='Thank you for your assistance.\nBest regards,\n우도산기'
+INTRO_EN='Hello,\n\nThis is the team at WOODO ENTERPRISE CO., LTD.\n\nWe are reviewing your URS and would appreciate your clarification on the following questions.'
+ENDING_EN='Thank you for your assistance.\n\nBest regards,\nWOODO ENTERPRISE CO., LTD.'
 
 ENDING='확인 후 회신 부탁드립니다.\n감사합니다.\n우도산기 드림'
 

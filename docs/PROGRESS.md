@@ -1283,3 +1283,10 @@ report_diagnostics는 시도별 추가 기록입니다. 기존 report HTML/프�
 - 새 알림5+기존 공유13 및 실제 로그인 브라우저의 계정 분리/파일과 사진 표시/재접속 보존/새 승인 자동 갱신/모바일/숨김·로그아웃 조회 중단을 두 차례 검사합니다. 60초 타이머는 시험에서 단축했고 실제 분 단위 대기를 검사한 것으로 표현하지 않습니다. 소스/종료 결과는 docs/evidence/library-update-validation-pass1/2.json입니다. 운영 PC 반영은 별도이며 기존 문서·판정·권한·프롬프트/사용량은 변경하지 않았습니다.
 
 [표시 기준·저장·갱신·시험 범위](library-update-badges.md)
+
+
+## 고객 이메일 영문 회사 소개·서명
+
+- 공식 https://www.woodocorp.com/ 의 메인 문구 WOODO ENTERPRISE CO.,LTD를 확인해 영문 초안에 “This is the team at WOODO ENTERPRISE CO., LTD.”와 같은 영문 서명을 적용했습니다. 저장 질문/번역/보고서는 바꾸지 않고 고정 인사말만 변경하며 유료 호출이 없습니다.
+- 집중 검사 1차: 기존 브라우저 시험 로그인 라벨이 새 직원 ID까지 중복 선택해 실패. exact=True로 시험 선택자를 수정한 최종 2차: 고객 질문/통합 기술분석 양쪽의 선택→영문 초안→복사, 선택 언어/수동 초안 보존, 저장 레코드 불변 통과. 실제 브라우저·모의 자료이며 운영 PC 적용은 미확인입니다.
+- PC 해시 검증 업데이트 목록에 urs/analysis_email.py를 포함했습니다. 화면 예시: docs/evidence/woodo-english-email.png.
