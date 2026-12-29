@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
  number=int(sys.argv[1]);assert number in (1,2)
  with tempfile.TemporaryDirectory() as folder,patch('urs.ai.OpenAI._pdf_request',side_effect=AssertionError('No paid API')) as paid:
-  w=Workspace(Path(folder)/'fixture.sqlite');w.add_user('fixture','fixture-password-123');server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base=f'http://127.0.0.1:{server.server_port}';calls=[];state={'loaded_version':'fixture:v1','update_pending':False,'error':''}
+  w=Workspace(Path(folder)/'fixture.sqlite');w.add_user('fixture','fixture-password-123');__import__('urs.account_admin',fromlist=['designate']).designate(w,'fixture');server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base=f'http://127.0.0.1:{server.server_port}';calls=[];state={'loaded_version':'fixture:v1','update_pending':False,'error':''}
   try:
    with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=browser.new_page(viewport={'width':1280,'height':950});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))

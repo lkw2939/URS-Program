@@ -12,11 +12,10 @@ def when(value):
  try:return datetime.fromisoformat(value).astimezone(timezone(timedelta(hours=9))).strftime('%Y-%m-%d %H:%M (한국시간)')
  except (ValueError,TypeError):return str(value or '기록 일시 미확인')
 def question_id(q):return digest({k:q[k] for k in ('question','pages','title','source_en','details')})
-def load(w,owner,document):
+def saved_data(w,owner,document):
+ """Read recorded prose/answers without entering a workflow stage or granting approval."""
  data=collect(w,owner,document)
- from urs.flow import enter
- flow=enter(w,owner,document,3,data['revision'])
- record=data['analysis_record'];body=data['analysis_body'];data['completed']=bool(body is not None and data['analysis_used']);data['flow']=flow
+ record=data['analysis_record'];body=data['analysis_body'];data['completed']=bool(body is not None and data['analysis_used'])
  data['fingerprint']=digest({'report':data['html_sha256'],'questions':data['question_fingerprint'],'analysis':{k:record.get(k) for k in ('attempt','created','status','state','reason')} if record else None,'body':body})
  with w.workflow.connect() as db:rows=db.execute("SELECT payload FROM artifacts WHERE document=? AND revision=? AND kind LIKE 'technical-question-note:%' ORDER BY rowid",(document,data['revision'])).fetchall()
  for q in data['questions']:
@@ -24,6 +23,12 @@ def load(w,owner,document):
   q['older_notes']=[v for r in rows if (v:=json.loads(r['payload'])).get('question')==q['question'] and v.get('pages')==q['pages'] and v.get('source')!=data['fingerprint']]
  from urs.email_translation import attach
  attach(w,data)
+ return data
+
+def load(w,owner,document):
+ data=saved_data(w,owner,document)
+ from urs.flow import enter
+ data['flow']=enter(w,owner,document,3,data['revision'])
  return data
 
 def save_note(w,owner,document,request):

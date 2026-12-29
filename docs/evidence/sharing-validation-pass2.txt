@@ -1,0 +1,24 @@
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 14.632s
+
+OK
+
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 2.021s
+
+OK
+
+...
+----------------------------------------------------------------------
+Ran 3 tests in 6.477s
+
+OK
+
+PASS: actual account-role UI, settings hidden/403, private upload -> delegated confirmation -> shared visible/download/photo, script isolation, stored unfinished workflow submission, rejection feedback, immediate revocation. Existing report/verdict/prompt/usage unchanged. No paid API.
+
+
+
+PASS PC updater syntax; native Windows apply not performed
+

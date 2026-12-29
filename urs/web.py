@@ -8,7 +8,7 @@ import sqlite3
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 from urs.workflow import Blocked
 from urs.ai import AIBlocked, AIError
@@ -16,6 +16,7 @@ from urs.ai_settings import SettingsError
 from urs.costing import CostError
 from urs.workspace import AccessDenied, Unauthorized, MAX_PDF
 from urs.account_admin import AccountInputError
+from urs.publications import PublicationInputError
 from urs.word_source import WordSourceError
 from urs.read_scope import scoped
 
@@ -36,7 +37,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
             # A proxy hint may only strengthen cookies, never turn Secure off.
             return bool(secure_cookie or self.headers.get('X-Forwarded-Proto','').split(',')[0].strip().lower()=='https' or urlparse(self.headers.get('Origin','')).scheme=='https')
 
-        def reply(self, code, body, kind='application/json; charset=utf-8', cookie=None, attachment=None, report=False, review=False):
+        def reply(self, code, body, kind='application/json; charset=utf-8', cookie=None, attachment=None, report=False, review=False, library=False):
             data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
             self.send_response(code)
             self.send_header('Content-Type', kind)
@@ -44,9 +45,10 @@ def make_app(workspace, port=8795, secure_cookie=False):
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
             if self.https_hint():self.send_header('Strict-Transport-Security','max-age=31536000')
-            from urllib.parse import parse_qs
+
             inline_ui=urlparse(self.path).path=='/' and parse_qs(urlparse(self.path).query).get('inline_css')==['1']
             self.send_header('Content-Security-Policy',
+                "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" if library else
                 "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; worker-src blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; img-src data: blob: https:; style-src 'unsafe-inline' https:; font-src data: blob: https:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" if report else
                 "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'" if review else
                 "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; frame-ancestors "+("'self'" if inline_ui else "'none'")+"; base-uri 'none'; form-action 'self'")
@@ -90,9 +92,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                     self.send_response(308);self.send_header('Location','https://'+host+self.path);self.send_header('Content-Length','0');self.send_header('Cache-Control','no-store');self.end_headers();return
                 if not post and re.fullmatch(r'/documents/[a-fA-F0-9]{32}/css/?',path):
                     self.reply(200,(STATIC / 'index.html').read_bytes(),'text/html; charset=utf-8');return
-                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/server-status.js', '/report-text-edit.js', '/technical-report.js', '/technical-report.css'):
-                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/analysis-email.js':'analysis-email.js','/server-status.js':'server-status.js','/report-text-edit.js':'report-text-edit.js','/technical-report.js':'technical-report.js','/technical-report.css':'technical-report.css'}[path]
-                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/analysis-email.js':'text/javascript','/server-status.js':'text/javascript','/report-text-edit.js':'text/javascript','/technical-report.js':'text/javascript','/technical-report.css':'text/css'}[path]
+                if not post and path in ('/', '/app.js', '/app.css', '/review.js', '/review.css', '/analysis.js', '/analysis-email.js', '/server-status.js', '/report-text-edit.js', '/technical-report.js', '/technical-report.css', '/shared-library.js'):
+                    file = {'/': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/review.js':'review.js','/review.css':'review.css','/analysis.js':'analysis.js','/analysis-email.js':'analysis-email.js','/server-status.js':'server-status.js','/report-text-edit.js':'report-text-edit.js','/technical-report.js':'technical-report.js','/technical-report.css':'technical-report.css','/shared-library.js':'shared-library.js'}[path]
+                    kind = {'/': 'text/html', '/app.js': 'text/javascript', '/app.css': 'text/css', '/review.js':'text/javascript','/review.css':'text/css','/analysis.js':'text/javascript','/analysis-email.js':'text/javascript','/server-status.js':'text/javascript','/report-text-edit.js':'text/javascript','/technical-report.js':'text/javascript','/technical-report.css':'text/css','/shared-library.js':'text/javascript'}[path]
                     self.reply(200, (STATIC / file).read_bytes(), kind + '; charset=utf-8')
                     return
                 body = {}
@@ -119,12 +121,37 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 owner, csrf = workspace.session(token)
                 if post and not hmac.compare_digest(self.headers.get('X-CSRF-Token', ''), csrf):
                     raise AccessDenied('요청 인증에 실패했습니다.')
+                from urs.account_admin import allowed,can_confirm
+                if path in ('/api/settings/ai','/api/settings/report','/api/settings/report-timeout') and not allowed(workspace,owner):
+                    raise AccessDenied('AI 설정은 관리자만 조회·변경할 수 있습니다.')
+                if path == '/api/admin/account-access':
+                    from urs.account_admin import account_access,set_access
+                    self.reply(200,set_access(workspace,owner,body) if post else account_access(workspace,owner));return
+                if path=='/api/library' or path.startswith('/api/library/'):
+                    from urs import publications as pub
+                    parts=path.strip('/').split('/');query=parse_qs(urlparse(self.path).query)
+                    if path=='/api/library' and not post:self.reply(200,pub.listing(workspace,owner));return
+                    if path=='/api/library/candidates' and not post:self.reply(200,pub.candidates(workspace,owner));return
+                    if path in ('/api/library/candidate','/api/library/candidate-file') and not post:
+                        found=pub.candidate(workspace,owner,query.get('document',[''])[0])
+                        if path.endswith('candidate'):self.reply(200,{k:v for k,v in found.items() if k!='files'});return
+                        kind=query.get('kind',[''])[0]
+                        if kind not in ('report','analysis'):raise pub.PublicationInputError('문서 종류를 확인하세요.')
+                        saved=found['files'][kind]
+                        self.reply(200,saved['payload'],saved['mime'],attachment=saved['name'] if query.get('download')==['1'] else None,library=saved['mime'].startswith('text/html'));return
+                    if path=='/api/library/submissions' and post:self.reply(201,pub.submit(workspace,owner,body));return
+                    if len(parts)==4 and parts[:3]==['api','library','submissions'] and not post:self.reply(200,pub.get(workspace,owner,parts[3]));return
+                    if len(parts)==5 and parts[:3]==['api','library','submissions']:
+                        if parts[4]=='decision' and post:self.reply(200,pub.decide(workspace,owner,parts[3],body));return
+                        if parts[4] in ('report','analysis') and not post:
+                            saved=pub.file(workspace,owner,parts[3],parts[4]);self.reply(200,saved['payload'],saved['mime'],attachment=saved['name'] if query.get('download')==['1'] else None,library=saved['mime'].startswith('text/html'));return
+                    self.reply(404,{'error':'공유 문서 경로를 확인하세요.'});return
                 if not post and path == '/api/server-status':
                     self.reply(200,self.server.patch_status());return
                 if not post and path == '/api/me':
                     from urs.word_source import capabilities
                     from urs.account_admin import allowed
-                    self.reply(200, {'username': owner, 'csrf': csrf, 'uploads': capabilities(),'can_create_accounts':allowed(workspace,owner)})
+                    self.reply(200, {'username': owner, 'csrf': csrf, 'uploads': capabilities(),'can_create_accounts':allowed(workspace,owner),'can_manage_settings':allowed(workspace,owner),'can_confirm_submissions':can_confirm(workspace,owner)})
                 elif path == '/api/admin/accounts':
                     from urs.account_admin import create,allowed
                     if not allowed(workspace,owner):raise AccessDenied('직원 계정은 지정된 관리자만 만들 수 있습니다.')
@@ -158,7 +185,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                         document, action = parts[2:]
                         if not post and action == 'original':
                             original = workspace.original(owner, document)
-                            from urllib.parse import parse_qs
+
                             inline=parse_qs(urlparse(self.path).query).get('view')==['1']
                             self.reply(200, original['original'], 'application/pdf', attachment=None if inline else document + '.pdf')
                         elif not post and action == 'uploaded-source':
@@ -221,14 +248,14 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             self.reply(200,history_html(workspace,owner,document),'text/html; charset=utf-8',review=True)
                         elif not post and action in ('saved-review.html','saved-review.json','saved-review-open.html'):
                             from urs.review_archive import saved,result_html,open_html
-                            from urllib.parse import parse_qs
+
                             key=parse_qs(urlparse(self.path).query)['key'][0]
                             if action=='saved-review.json':
                                 record,_=saved(workspace,owner,document,key)
                                 self.reply(200,record,'application/json; charset=utf-8',attachment='saved-review.json')
                             else:self.reply(200,(open_html if action=='saved-review-open.html' else result_html)(workspace,owner,document,key),'text/html; charset=utf-8',review=True)
                         elif not post and action=='review-result-data':
-                            from urllib.parse import parse_qs
+
                             from urs.review_results import load
                             q=parse_qs(urlparse(self.path).query)
                             self.reply(200,load(workspace,owner,document,q['target'][0],int(q['attempt'][0])))
@@ -306,7 +333,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                                 self.reply(201,{'id':ident})
                             else:self.reply(200,targets.listing(workspace,owner,document))
                         elif not post and action=='target-status':
-                            from urllib.parse import parse_qs
+
                             target=parse_qs(urlparse(self.path).query)['target'][0]
                             self.reply(200,target_tasks.status(owner,document,target))
                         elif post and action=='target-run':
@@ -317,7 +344,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             if body['stage'] not in ('verify','analyze'):raise ValueError('검토 단계를 확인하세요.')
                             self.reply(202,target_tasks.start(owner,document,body['target'],body['stage']))
                         elif not post and action in ('target.html','target-result.html'):
-                            from urllib.parse import parse_qs
+
                             q=parse_qs(urlparse(self.path).query);ident=q['target'][0]
                             if action=='target.html':
                                 row,_=targets.get(workspace,owner,document,ident)
@@ -328,7 +355,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                                 self.reply(200,targets.result_html(workspace,owner,document,ident,stage,int(q['attempt'][0])),'text/html; charset=utf-8',review=True)
                         elif not post and action in ('review-verification.html','review-analysis.html'):
                             from urs.reviews import result_html
-                            from urllib.parse import parse_qs
+
                             query=parse_qs(urlparse(self.path).query)
                             attempt=int(query['attempt'][0]) if 'attempt' in query else None
                             revision=int(query['revision'][0]) if 'revision' in query else None
@@ -337,12 +364,12 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             workspace.original(owner,document)
                             self.reply(200,tasks.status(document,'verify' if action=='verify-task' else 'analyze'))
                         elif not post and action == 'stored-review.zip':
-                            from urllib.parse import parse_qs
+
                             query=parse_qs(urlparse(self.path).query)
                             revision=int(query.get('revision',[workspace.status(owner,document)['revision']])[0])
                             self.reply(200,workspace.stored_report_review(owner,document,revision),'application/zip',attachment=f'stored-html-r{revision}.zip')
                         elif not post and action in ('report.html','report.raw.html'):
-                            from urllib.parse import parse_qs
+
                             query=parse_qs(urlparse(self.path).query)
                             revision=int(query['revision'][0]) if 'revision' in query else None
                             self.reply(200,workspace.report_html(owner,document,action=='report.raw.html',revision),
@@ -373,7 +400,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                             from urs.unified_technical import save_note
                             self.reply(200,save_note(workspace,owner,document,body))
                         elif not post and action in ('customer-questions.html','customer-report.html'):
-                            from urllib.parse import parse_qs
+
                             query=parse_qs(urlparse(self.path).query)
                             from urs.customer_questions import collect,render
                             from urs.question_marks import build
@@ -438,6 +465,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 self.reply(400,{'error':str(exc)})
             except WordSourceError as exc:
                 self.reply(400, {'error': str(exc)})
+            except PublicationInputError as exc:
+                self.reply(400,{'error':str(exc)})
             except (ValueError, KeyError, TypeError, binascii.Error):
                 self.reply(400, {'error': '요청을 확인해 주세요. PDF·Word 형식·크기 또는 입력이 올바르지 않습니다.'})
             except sqlite3.Error:

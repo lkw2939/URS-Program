@@ -62,6 +62,8 @@ class Workspace:
             ''')
         from urs.account_admin import schema as account_schema
         with self.workflow.connect() as db:account_schema(db)
+        from urs.publications import schema as publication_schema
+        with self.workflow.connect() as db:publication_schema(db)
         from urs.processing import Processing
         self.processing = Processing(self)
 
@@ -303,6 +305,8 @@ class Workspace:
 
     def report_settings(self, owner):
         with self.workflow.connect() as db:
+            from urs.account_admin import settings_owner
+            owner=settings_owner(db,owner)
             row=db.execute('SELECT version,prompt FROM report_settings WHERE owner=? ORDER BY version DESC LIMIT 1',(owner,)).fetchone()
         return dict(row) if row else {'version':0,'prompt':''}
 

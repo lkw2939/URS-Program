@@ -15,7 +15,7 @@ def main():
         calls.append((json.loads(req.data),kwargs))
         body=io.BytesIO(json.dumps({'status':'completed','output':[{'content':[{'type':'output_text','text':RAW.replace('src=urs-image:9:8','src=urs-image:1:1')}]}]}).encode());body.status=200;return body
     with patch('urs.costing.count_input_tokens',return_value=12000),patch.dict('os.environ',{'URS_AI_BUDGET_USD':'100','URS_AI_INPUT_USD_PER_MILLION':'1','URS_AI_OUTPUT_USD_PER_MILLION':'5'},clear=False),tempfile.TemporaryDirectory() as tmp,patch.dict('os.environ',env,clear=True),patch('urllib.request.urlopen',side_effect=mock):
-        w=Workspace(Path(tmp)/'fixture.sqlite');w.add_user('fixture','fixture-password-123');p=w.create_project('fixture','Mock timeout audit')
+        w=Workspace(Path(tmp)/'fixture.sqlite');w.add_user('fixture','fixture-password-123');__import__('urs.account_admin',fromlist=['designate']).designate(w,'fixture');p=w.create_project('fixture','Mock timeout audit')
         doc=w.upload('fixture',p,'fixture.pdf',visual_pdf());w.save_report_settings('fixture',PROMPT);w.report_timeout('fixture',900)
         server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         try:

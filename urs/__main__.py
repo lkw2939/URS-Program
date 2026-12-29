@@ -21,6 +21,8 @@ def main():
     reset.add_argument('username')
     administrator=sub.add_parser('set-account-admin',help='기존 직원 한 명에게 웹 계정 생성 권한 지정 (서버 운영자 전용)')
     administrator.add_argument('username')
+    owner_setup=sub.add_parser('ensure-account-admin',help='기존 관리자는 보존하고 지정되지 않았을 때만 운영자 ID 등록')
+    owner_setup.add_argument('username')
     for command in ('check-terminology','import-terminology'):
         terms=sub.add_parser(command,help='검토된 용어집 검사/등록 (외부 요청 없음)')
         terms.add_argument('file')
@@ -55,6 +57,11 @@ def main():
     Path(args.data).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     workspace = Workspace(args.data)
     os.chmod(args.data, 0o600)
+    if args.command=='ensure-account-admin':
+        from urs.account_admin import ensure_designated
+        ensure_designated(workspace,args.username)
+        print(json.dumps({'operation':'ensure-account-admin','username':args.username,'ready':True}))
+        return
     if args.command=='set-account-admin':
         from urs.account_admin import designate
         try:designate(workspace,args.username)

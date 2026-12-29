@@ -1,0 +1,97 @@
+{
+  "pass": "1",
+  "scope": "fixtures only, real HTTP/browser, no paid AI/customer data/Windows deployment",
+  "results": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_publications.py"
+      ],
+      "exit_code": 1,
+      "output": "E..........invalid pdf header: b'x'\nEOF marker not found\nEOF marker not found\n.\n======================================================================\nERROR: test_actual_http_admin_settings_auth_csrf_origin_and_html_isolation (test_publications.PublicationTests.test_actual_http_admin_settings_auth_csrf_origin_and_html_isolation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/work/urs-ai-report-github/tests/test_publications.py\", line 84, in test_actual_http_admin_settings_auth_csrf_origin_and_html_isolation\n    self.assertEqual(http('/api/library')[0],401)\n                     ^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/work/urs-ai-report-github/tests/test_publications.py\", line 78, in http\n    c=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=5);headers={'Content-Type':'application/json','Cookie':cookie,'X-CSRF-Token':csrf};\n      ^^^^^^^^^^^\nAttributeError: 'function' object has no attribute 'client'\n\n----------------------------------------------------------------------\nRan 12 tests in 11.918s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_account_admin.py"
+      ],
+      "exit_code": 0,
+      "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 2.295s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "test_ai_settings.AISettingsTests.test_http_settings_require_login_csrf_and_never_return_key",
+        "test_processing.ProcessingTests.test_live_ui_and_removed_routes_and_html_sandbox",
+        "test_report_transport.ReportTransportTests.test_web_accepts_and_polls_while_openai_pending_without_second_paid_request"
+      ],
+      "exit_code": 0,
+      "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 8.078s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "tests/browser_publications.py",
+        "1"
+      ],
+      "exit_code": 0,
+      "output": "PASS: actual account-role UI, settings hidden/403, private upload -> delegated confirmation -> shared visible/download/photo, script isolation, stored unfinished workflow submission, rejection feedback, immediate revocation. Existing report/verdict/prompt/usage unchanged. No paid API.\n"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "static/shared-library.js"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "static/app.js"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/tmp/urs-pwsh-parser/runtime/pwsh",
+        "-NoProfile",
+        "-Command",
+        "$t=$null;$e=$null;[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) 'WINDOWS-SHARING-UPDATE.ps1'),[ref]$t,[ref]$e);if($e){$e|Out-String|Write-Output;exit 1};Write-Output 'PASS PC updater syntax; native Windows apply not performed'"
+      ],
+      "exit_code": 0,
+      "output": "PASS PC updater syntax; native Windows apply not performed\n"
+    }
+  ],
+  "sources": {
+    "static/index.html": "4fea0fd9ff0aaa6a0762ec0b027b09f793a291cd2c99996eeb16873c0934776c",
+    "static/app.js": "a1eedca7c0377f1a5a4c5e998d0a7ff8cd67ec75bcc0dbb3261c380e6876b007",
+    "static/app.css": "aee0ed6d4915ee2875ab179a3659fde2544b65858b6c77c68b7500caa67c9e4c",
+    "static/shared-library.js": "c1342d18787bf4f800d428f1e29d2a6919a1efd6412674791be69fbd1f9d3551",
+    "urs/account_admin.py": "73e93df7df5cdc28035638d308793be23c6bdd56960bbc4345f06bd497d53020",
+    "urs/ai_settings.py": "6cd076950d74f5c7429a5bec7d7cd605b9f0729f44544402d433106faf39cba5",
+    "urs/workspace.py": "b9db9a66a26e0ef80ddeee4177fcd16495bf2898d6281d7ccae938417415434f",
+    "urs/web.py": "48fbb9b5937ce147ca22fb6b0b100f836d0f79f9517a4b19c6fb815ae15fbfc0",
+    "urs/publications.py": "21b2b5839481a93d02a970a916c96107b62062c6553c67cab308578fdd09d145",
+    "urs/unified_technical.py": "8bbe0f697270b600476ebee5cdd800628bb3a084607bbaada4a495ccb75f74fe",
+    "urs/__main__.py": "75a7b8cec41f4d8eea0c6903df2e46c26c79e2f941b413a16149216813c09803",
+    "WINDOWS-SHARING-UPDATE.ps1": "4fae07302ed02884b990730cd9ea2698653af95765b8d264f43560c67f558555"
+  }
+}

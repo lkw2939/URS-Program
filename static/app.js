@@ -243,13 +243,13 @@ async function api(path, data) {
   if (!response.ok) { if (response.status === 401 && path !== '/api/login') signedOut(); throw new Error(result.error || '요청에 실패했습니다.'); }
   return result;
 }
-function signedOut() {$('open-create-account').hidden=true;$('create-account-dialog').close();$('create-account-form').reset();$('create-account-feedback').textContent='';clearTimeout(a4PollTimer);a4Selections.clear();csrf='';selected=null;activeDoc=null;detail=null;$('workspace').hidden=true;$('identity').hidden=true;$('login-panel').hidden=false;$('review').hidden=true;$('report-preview').removeAttribute('src');$('report-prompt').value='';$('ai-model').value='';$('ai-effort').value='';$('ai-output-tokens').value='5000';$('ai-settings-summary').textContent='';$('documents').replaceChildren();$('project-list').replaceChildren();$('project-body').hidden=true;}
+function signedOut() {window.URSShared?.signedOut();$('workspace-settings').hidden=true;$('open-create-account').hidden=true;$('create-account-dialog').close();$('create-account-form').reset();$('create-account-feedback').textContent='';clearTimeout(a4PollTimer);a4Selections.clear();csrf='';selected=null;activeDoc=null;detail=null;$('workspace').hidden=true;$('identity').hidden=true;$('login-panel').hidden=false;$('review').hidden=true;$('report-preview').removeAttribute('src');$('report-prompt').value='';$('ai-model').value='';$('ai-effort').value='';$('ai-output-tokens').value='5000';$('ai-settings-summary').textContent='';$('documents').replaceChildren();$('project-list').replaceChildren();$('project-body').hidden=true;}
 function element(tag,text,cls) { const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node; }
 async function signedIn(){
- const me=await api('/api/me');csrf=me.csrf;const session=csrf;$('open-create-account').hidden=me.can_create_accounts!==true;$('upload').querySelector('input[type=file]').accept='.pdf,.docx,.doc,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';if(me.uploads){$('upload-help').textContent=me.uploads.word_available?'PDF · Word(.docx, .doc) · 최대 20MB. Word 원본은 보관하고 PDF로 변환해 처리합니다.':'PDF · Word(.docx, .doc) · 최대 20MB. Word 파일도 선택할 수 있습니다. Word 등록에는 서버의 LibreOffice 설치가 필요합니다.';}$('username').textContent=me.username;$('login-panel').hidden=true;$('workspace').hidden=!!readFlowLocation().id;$('identity').hidden=false;
+ const me=await api('/api/me');csrf=me.csrf;const session=csrf;$('workspace-settings').hidden=me.can_manage_settings!==true;$('open-create-account').hidden=me.can_create_accounts!==true;$('upload').querySelector('input[type=file]').accept='.pdf,.docx,.doc,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';if(me.uploads){$('upload-help').textContent=me.uploads.word_available?'PDF · Word(.docx, .doc) · 최대 20MB. Word 원본은 보관하고 PDF로 변환해 처리합니다.':'PDF · Word(.docx, .doc) · 최대 20MB. Word 파일도 선택할 수 있습니다. Word 등록에는 서버의 LibreOffice 설치가 필요합니다.';}$('username').textContent=me.username;$('login-panel').hidden=true;$('workspace').hidden=!!readFlowLocation().id;$('identity').hidden=false;
  if(readFlowLocation().id)message('문서의 다음 단계를 여는 중…');
  const apply=fn=>value=>{if(csrf===session)fn(value);};
- const settings=Promise.allSettled([projects(session),api('/api/settings/report-timeout').then(apply(renderReportTimeout)),api('/api/settings/ai').then(apply(renderAISettings)),api('/api/settings/report').then(apply(value=>{$('report-prompt').value=value.prompt;$('prompt-version').textContent=value.version?`저장 버전 ${value.version}`:'저장 전';}))]).then(results=>{if(csrf===session&&results.some(r=>r.status==='rejected'))message('일부 설정을 불러오지 못했습니다. 문서 작업은 계속할 수 있습니다.');});
+ const requests=[projects(session),window.URSShared?.signedIn(me)];if(me.can_manage_settings===true)requests.push(api('/api/settings/report-timeout').then(apply(renderReportTimeout)),api('/api/settings/ai').then(apply(renderAISettings)),api('/api/settings/report').then(apply(value=>{$('report-prompt').value=value.prompt;$('prompt-version').textContent=value.version?`저장 버전 ${value.version}`:'저장 전';})));const settings=Promise.allSettled(requests).then(results=>{if(csrf===session&&results.some(r=>r.status==='rejected'))message('일부 설정을 불러오지 못했습니다. 문서 작업은 계속할 수 있습니다.');});
  // Document navigation needs the authenticated session, not workspace/settings hydration.
  if(!readFlowLocation().id)await settings;
 }
@@ -276,7 +276,7 @@ async function documents() {
 }
 async function submit(form, fn) { const button=form.querySelector('button[type="submit"]')||form.querySelector('button');button.disabled=true;message('');try{await fn();}catch(e){message(e.message);}finally{button.disabled=false;} }
 $('login').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const data=new FormData(e.target);await api('/api/login',{username:data.get('username'),password:data.get('password')});e.target.reset();await signedIn();if(csrf)await restoreFlowLocation();});};
-$('open-create-account').onclick=()=>{$('create-account-feedback').textContent='';$('create-account-form').reset();$('create-account-dialog').showModal();$('new-account-id').focus();};
+$('open-create-account').onclick=()=>{$('create-account-feedback').textContent='';$('create-account-form').reset();$('create-account-dialog').showModal();$('new-account-id').focus();window.URSShared?.loadAccess();};
 $('close-create-account').onclick=()=>$('create-account-dialog').close();
 $('create-account-dialog').addEventListener('close',()=>{$('create-account-form').reset();$('create-account-feedback').textContent='';});
 $('create-account-form').onsubmit=async e=>{
@@ -284,7 +284,7 @@ $('create-account-form').onsubmit=async e=>{
  if(button.disabled)return;feedback.textContent='';
  if($('new-account-password').value!==$('new-account-confirm').value){feedback.textContent='비밀번호 확인이 일치하지 않습니다.';$('new-account-confirm').focus();return;}
  const session=csrf,fields=Object.fromEntries(new FormData(form));button.disabled=true;button.textContent='계정 생성 중…';
- try{const saved=await api('/api/admin/accounts',fields);if(csrf!==session)return;form.reset();feedback.textContent=`‘${saved.username}’ 계정 생성 완료. 직원에게 ID와 설정한 비밀번호를 전달하세요.`;feedback.dataset.state='success';}
+ try{const saved=await api('/api/admin/accounts',fields);if(csrf!==session)return;form.reset();feedback.textContent=`‘${saved.username}’ 계정 생성 완료. 직원에게 ID와 설정한 비밀번호를 전달하세요.`;feedback.dataset.state='success';window.URSShared?.loadAccess();}
  catch(error){if(csrf!==session)return;feedback.textContent=error.message;feedback.dataset.state='error';}
  finally{button.disabled=false;button.textContent='계정 생성';}
 };

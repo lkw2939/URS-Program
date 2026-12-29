@@ -121,6 +121,8 @@ class AISettingsTests(unittest.TestCase):
         self.assertIn('AI 호출 설정',json.loads(result['evidence'])['reason'])
 
     def test_http_settings_require_login_csrf_and_never_return_key(self):
+        from urs.account_admin import designate
+        designate(self.w,'alice')
         server=make_app(self.w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         self.addCleanup(server.server_close);self.addCleanup(thread.join);self.addCleanup(server.shutdown)
         base=f'http://127.0.0.1:{server.server_port}'

@@ -156,6 +156,8 @@ class ProcessingTests(unittest.TestCase):
         self.assertEqual(final,expected)
 
     def test_live_ui_and_removed_routes_and_html_sandbox(self):
+        from urs.account_admin import designate
+        designate(self.w,'alice')
         self.generate()
         server=make_app(self.w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         self.addCleanup(server.server_close);self.addCleanup(thread.join);self.addCleanup(server.shutdown)

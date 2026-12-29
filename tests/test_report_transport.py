@@ -77,6 +77,8 @@ class ReportTransportTests(unittest.TestCase):
         self.assertEqual(self.record()['processing_phase'],'image_binding');self.assertEqual(self.record()['outcome'],'html_processing_error')
         self.assertEqual(self.w.report_html('alice',self.doc,revision=1),old)
     def test_web_accepts_and_polls_while_openai_pending_without_second_paid_request(self):
+        from urs.account_admin import designate
+        designate(self.w,'alice')
         import threading,time
         from http.client import HTTPConnection
         from urs.web import make_app

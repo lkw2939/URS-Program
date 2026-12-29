@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
  number=int(sys.argv[1]);assert number in (1,2)
  with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'URS_OPENAI_MODEL':'fixture-model','URS_AI_BUDGET_USD':'10','URS_AI_INPUT_USD_PER_MILLION':'1','URS_AI_OUTPUT_USD_PER_MILLION':'5'},clear=True),patch('urs.ai.OpenAI._pdf_request',side_effect=AssertionError('Paid API forbidden')) as paid:
-  w=Workspace(Path(folder)/'test.sqlite');w.add_user('fixture','fixture-password-only-123');project=w.create_project('fixture','홈 이동 시험 프로젝트');doc=w.upload('fixture',project,'홈 이동 모의 문서.pdf',visual_pdf());w.save_report_settings('fixture',PROMPT);w.processing.provider=ReportAI(RAW.replace('src=urs-image:9:8','src=urs-image:1:1'));w.run('fixture',doc,'report');report=w.report_html('fixture',doc,revision=1);check_layout(w,'fixture',doc,1,hashlib.sha256(report).hexdigest())
+  w=Workspace(Path(folder)/'test.sqlite');w.add_user('fixture','fixture-password-only-123');__import__('urs.account_admin',fromlist=['designate']).designate(w,'fixture');project=w.create_project('fixture','홈 이동 시험 프로젝트');doc=w.upload('fixture',project,'홈 이동 모의 문서.pdf',visual_pdf());w.save_report_settings('fixture',PROMPT);w.processing.provider=ReportAI(RAW.replace('src=urs-image:9:8','src=urs-image:1:1'));w.run('fixture',doc,'report');report=w.report_html('fixture',doc,revision=1);check_layout(w,'fixture',doc,1,hashlib.sha256(report).hexdigest())
   with w.workflow.connect() as db:before={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in ['users','artifacts','report_settings','ai_usage']}
   server=make_app(w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base=f'http://127.0.0.1:{server.server_port}';errors=[];requests=[]
   try:

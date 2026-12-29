@@ -1,0 +1,39 @@
+E..........invalid pdf header: b'x'
+EOF marker not found
+EOF marker not found
+.
+======================================================================
+ERROR: test_actual_http_admin_settings_auth_csrf_origin_and_html_isolation (test_publications.PublicationTests.test_actual_http_admin_settings_auth_csrf_origin_and_html_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_publications.py", line 84, in test_actual_http_admin_settings_auth_csrf_origin_and_html_isolation
+    self.assertEqual(http('/api/library')[0],401)
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/urs-ai-report-github/tests/test_publications.py", line 78, in http
+    c=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=5);headers={'Content-Type':'application/json','Cookie':cookie,'X-CSRF-Token':csrf};
+      ^^^^^^^^^^^
+AttributeError: 'function' object has no attribute 'client'
+
+----------------------------------------------------------------------
+Ran 12 tests in 11.918s
+
+FAILED (errors=1)
+
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 2.295s
+
+OK
+
+...
+----------------------------------------------------------------------
+Ran 3 tests in 8.078s
+
+OK
+
+PASS: actual account-role UI, settings hidden/403, private upload -> delegated confirmation -> shared visible/download/photo, script isolation, stored unfinished workflow submission, rejection feedback, immediate revocation. Existing report/verdict/prompt/usage unchanged. No paid API.
+
+
+
+PASS PC updater syntax; native Windows apply not performed
+

@@ -100,3 +100,11 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 ## Employee accounts are administrator-created
 
 - Keep account creation simple: one operator-designated existing URS login only may create employees using ID/password/confirmation in the header dialog. No public signup, member-info screen, automatic first-user promotion or web self-assigned roles. Authorize every server write against the stored singleton and recheck at save; new accounts are ordinary employees with existing project isolation. Never guess the user's URS ID from GitHub. Preserve existing users/passwords/sessions/reports and never log or return credentials. Local operator CLI assignment is a one-time deployment step, not a verified live action without access.
+
+
+## Administrator configuration and human-approved shared pairs (2026-12-29)
+
+- AI/prompt settings UI and read/write APIs belong to the sole designated administrator. All users' new model work uses that administrator's active configuration; historical per-user rows remain preserved. Never expose settings to a reviewer merely because they can confirm publications.
+- The administrator may create ordinary users or grant/revoke publication-confirmation capability. Role labels and account-access listings appear only to the administrator. Other sessions receive capabilities, not role names, and see only relevant actions. Do not promise that visible action differences cannot be inferred.
+- Submitted translation URS and technical analysis are immutable snapshots, pending private to the author/current confirmers, approved visible only to all authenticated employees. Direct HTML/PDF upload and same-version stored result submission are both supported. Confirmers may approve their own pairs. Missing saved analysis is not fabricated or borrowed from another version.
+- Human publication approval may happen before workflow completion. Keep it separate from AI PASS, workflow stage completion and employee technical approval; never rewrite those records. Preserve submitted files, original results, answer notes, decision history and retry integrity. Recheck revoked permissions on every decision/file request and keep approved HTML sandboxed.

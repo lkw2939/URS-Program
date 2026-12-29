@@ -42,6 +42,8 @@ def effective(workflow,document=None,owner=None):
         if owner is None and document is not None:
             row=db.execute('SELECT p.owner FROM documents d JOIN projects p ON p.id=d.project WHERE d.id=?',(document,)).fetchone()
             owner=row['owner'] if row else None
+        from urs.account_admin import settings_owner
+        owner=settings_owner(db,owner)
         exists=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_settings'").fetchone()
         row=db.execute('SELECT version,payload FROM ai_settings WHERE owner=? ORDER BY version DESC LIMIT 1',(owner,)).fetchone() if exists and owner is not None else None
     if row:
