@@ -454,6 +454,10 @@ $('save-ai-settings').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{
  renderAISettings(config);message('AI 설정을 저장했습니다. 다음 호출부터 적용됩니다.');
 });};
 $('save-report-prompt').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const settings=await api('/api/settings/report',{prompt:$('report-prompt').value});$('prompt-version').textContent=`저장 버전 ${settings.version}`;message('보고서 프롬프트 원문을 저장했습니다. 기존 보고서는 변경하지 않았습니다.');});};
+$('go-home').onclick=event=>{
+ if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!csrf)return;
+ event.preventDefault();++flowRouteTicket;closeFlowScreen('push');window.scrollTo(0,0);
+};
 $('close-review').onclick=()=>closeFlowScreen('push');
 $('approve-document').onclick=()=>busy($('approve-document'),async()=>{if(!$('reviewed-html').checked)throw new Error('최종 HTML 검토를 확인해 주세요.');await api(`/api/documents/${activeDoc.id}/approve`,{revision:detail.status.revision,note:$('approval-note').value,reviewed_outputs:['report.html']});await refreshReview();});
 (async()=>{try{await signedIn();if(csrf)await restoreFlowLocation();}catch(e){signedOut();if(!e.message.includes('로그인'))message(e.message);}})();

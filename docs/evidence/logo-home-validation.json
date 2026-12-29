@@ -1,0 +1,14 @@
+{
+  "scope": "actual browser temporary fixture data; no operating Windows changes; no paid API calls",
+  "passes": {
+    "1": "PASS: report and CSS screens -> logo mouse/keyboard -> project workspace; no logout/reload/POST, back/reload session valid, unsaved prompt and stored report unchanged, mobile fits, no paid API.",
+    "2": "PASS: report and CSS screens -> logo mouse/keyboard -> project workspace; no logout/reload/POST, back/reload session valid, unsaved prompt and stored report unchanged, mobile fits, no paid API."
+  },
+  "source_hashes": {
+    "static/index.html": "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd",
+    "static/app.js": "64210b1ecb77909f7b5fafd752ec89befbbc76fb4cce2d450bc5110e94fefb8d",
+    "static/app.css": "6290ffca4d9bd5e7fdbcb9e4213ad1b697a493ac8beaff35b2c95a4de368d67f",
+    "docs/woodo-ui-patch.json": "962b9cef4bd044e842eb247a83ecc79fad39f1805c98020bf0ba8002cd7b2e54",
+    "tests/browser_logo_home.py": "0d4c8e33d13ed0a95c3cfe39915cc88cdf094fe106519c599540b6adb533bd13"
+  }
+}

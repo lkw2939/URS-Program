@@ -1,0 +1,1 @@
+PASS: report and CSS screens -> logo mouse/keyboard -> project workspace; no logout/reload/POST, back/reload session valid, unsaved prompt and stored report unchanged, mobile fits, no paid API.

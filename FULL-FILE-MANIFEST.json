@@ -1,5 +1,5 @@
 {
-  "scope": "WOODO original official logo and aligned application header/document toolbar; frontend-only checked PC updater; two focused passes with final browser six widths/account7/PS syntax/JS syntax passed after CSP test wait fix; operating PC UI and account-admin role unverified; no paid API/customer data writes",
+  "scope": "WOODO logo is authenticated project workspace home link; no logout, full reload or API generation; two focused browser passes preserve session/back/unsaved prompt/reports/mobile; operating Windows patch requires user execution; customer data excluded",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -62,12 +62,12 @@
       "sha256": "e50df3861dc6243e24ef4f786fe88ec1a99f72b410bc7a6afaf1e32cf77b2dce"
     },
     "docs/HANDOFF.md": {
-      "bytes": 212143,
-      "sha256": "7f04c6f37d4eba020a45b24be08a51eaf8148ed7745e9787cbb13376f74844fa"
+      "bytes": 213377,
+      "sha256": "364694162017f10622ff0eed90473b90eb4cf3be255ec0d349ce5a22b1cf5e0b"
     },
     "docs/PROGRESS.md": {
-      "bytes": 191095,
-      "sha256": "527af73047db2a7e1a463ad48d23a932af8886e77c324135ce66cf86d6316471"
+      "bytes": 192329,
+      "sha256": "ccba6e155e27616d8d3272dff1e1c11112f6438ee53ed222412c87024e05b0ae"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -90,8 +90,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 219144,
-      "sha256": "5d0d08c6bc8e9cf8a49b86204b6bb54f99f5d039f6a11ba21165792aba90f9d5"
+      "bytes": 220378,
+      "sha256": "47bb1b27399ac92cafd38fedfc4f31035e7bfb13354fd4002bcf647ece78fbcf"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -472,6 +472,26 @@
     "docs/evidence/layout-editor.png": {
       "bytes": 17914,
       "sha256": "6ad682e32b2db36047a0e62b869961bf3cefb2e4b91a336793f362909bf2bf53"
+    },
+    "docs/evidence/logo-home-pass1.png": {
+      "bytes": 41188,
+      "sha256": "9223868d69d0ff63a821fd84238a5f28d920a9167fc676985144dbfe463e64ef"
+    },
+    "docs/evidence/logo-home-pass1.txt": {
+      "bytes": 194,
+      "sha256": "f50445c314eddda1b3b5d247e908fa51b9b7e54ebbfe4ababbdf6b816cc81987"
+    },
+    "docs/evidence/logo-home-pass2.png": {
+      "bytes": 41188,
+      "sha256": "9223868d69d0ff63a821fd84238a5f28d920a9167fc676985144dbfe463e64ef"
+    },
+    "docs/evidence/logo-home-pass2.txt": {
+      "bytes": 194,
+      "sha256": "f50445c314eddda1b3b5d247e908fa51b9b7e54ebbfe4ababbdf6b816cc81987"
+    },
+    "docs/evidence/logo-home-validation.json": {
+      "bytes": 1033,
+      "sha256": "40490fc3478784fde37cdd49b46cbd3b91167e80817c33ebc95453b30ab70fa0"
     },
     "docs/evidence/model-layout-before.html": {
       "bytes": 14543,
@@ -1486,8 +1506,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 219252,
-      "sha256": "cdd4d4fd8ec79a2f63be27a0581b23c17b972c9b3c4dee99d6755b1af8305b9b"
+      "bytes": 220486,
+      "sha256": "ec095bc6a2c5de9475047ddafb74169f9d6585cee38d1e8660dbb877bedf3981"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1510,8 +1530,8 @@
       "sha256": "507b87b025bd4281a5faabd99c4e1a6ed0dac762398fc97e450c851b2771eae1"
     },
     "docs/woodo-ui-patch.json": {
-      "bytes": 897,
-      "sha256": "30579ff2d7fb72f277c81d272bfe9d3cfd5139f72ba29725fe5e759a4fa2aa60"
+      "bytes": 1125,
+      "sha256": "962b9cef4bd044e842eb247a83ecc79fad39f1805c98020bf0ba8002cd7b2e54"
     },
     "docs/word-upload.md": {
       "bytes": 4003,
@@ -1570,12 +1590,12 @@
       "sha256": "26fa604a3c10b38586a289d4ee38eccfd636e11dc973f227e5ac79a101e4d591"
     },
     "static/app.css": {
-      "bytes": 27669,
-      "sha256": "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c"
+      "bytes": 27794,
+      "sha256": "6290ffca4d9bd5e7fdbcb9e4213ad1b697a493ac8beaff35b2c95a4de368d67f"
     },
     "static/app.js": {
-      "bytes": 88786,
-      "sha256": "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70"
+      "bytes": 89003,
+      "sha256": "64210b1ecb77909f7b5fafd752ec89befbbc76fb4cce2d450bc5110e94fefb8d"
     },
     "static/fonts/NanumGothic-Regular.ttf": {
       "bytes": 2054744,
@@ -1586,8 +1606,8 @@
       "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
     },
     "static/index.html": {
-      "bytes": 21007,
-      "sha256": "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641"
+      "bytes": 21113,
+      "sha256": "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd"
     },
     "static/report-text-edit.js": {
       "bytes": 5892,
@@ -1656,6 +1676,10 @@
     "tests/browser_layout_edit.py": {
       "bytes": 4068,
       "sha256": "587450f657764f6da6f2c3d070327f64a69e78c5e3e92096b1d4bd003e4bae99"
+    },
+    "tests/browser_logo_home.py": {
+      "bytes": 4978,
+      "sha256": "0d4c8e33d13ed0a95c3cfe39915cc88cdf094fe106519c599540b6adb533bd13"
     },
     "tests/browser_pipeline.py": {
       "bytes": 11891,
