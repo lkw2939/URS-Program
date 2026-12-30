@@ -1,5 +1,5 @@
 {
-  "scope": "Same-version shared technical snapshots with original renderer/email functions and administrator account access removal; final 35 unit/HTTP and real browser passed; one mock translation, no real paid API/customer DB changes; operating SG4 HTTP401 and PC deployment unverified",
+  "scope": "Verified graceful update shutdown, automatic server restart, old-code recovery on failures and registered external resume; two PowerShell7 fixture passes and final encoding/entrypoint5 passed; native Windows deployment unverified, no app/customer DB or paid API changes",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -18,8 +18,8 @@
       "sha256": "122ab8d33e3336fe84498c5b4f69c05a213c594fda794ec011a18244ff41017b"
     },
     "AGENTS.md": {
-      "bytes": 19462,
-      "sha256": "81c81ddd6465e149a6aea0410a6f184c55bf83544c8347cebe05aa0c5ccb1f6f"
+      "bytes": 20306,
+      "sha256": "38fec44f438b1a4f88f4d3ebfa4c48c13c2f926f0a536aaf88b338efce8236f5"
     },
     "DOWNLOAD-START-HERE.md": {
       "bytes": 4262,
@@ -58,8 +58,8 @@
       "sha256": "11d71a3a4d84f81ef2f0d7702802f4dae5a296ebab060749f5cb7e8ce97aca24"
     },
     "WINDOWS-SHARING-UPDATE.ps1": {
-      "bytes": 5543,
-      "sha256": "9f64b9bc06a9bb9623b1f64641161d47f37dcd10e76c74d1fbe9e2b3d0b0b158"
+      "bytes": 13000,
+      "sha256": "94b91175f114740c54bc555e5e6a9b49173ae8a67427316e6238a8b3da469eb9"
     },
     "WINDOWS-UI-UPDATE.ps1": {
       "bytes": 4051,
@@ -70,12 +70,12 @@
       "sha256": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d"
     },
     "docs/HANDOFF.md": {
-      "bytes": 226738,
-      "sha256": "3704b99197ebc829555ae72d2f1e52d0d226c4be4b83c678a82f7a938f2a6da1"
+      "bytes": 227847,
+      "sha256": "8365a1316ec0ff023204745f165564db523f7206d46ff1bac52023ec7a38a163"
     },
     "docs/PROGRESS.md": {
-      "bytes": 205690,
-      "sha256": "7368e526e33f96a80cec769e825c21be82747f25da9304883d7353eccd8a747d"
+      "bytes": 206799,
+      "sha256": "7c908df75766dd932bd10a210c4a3052f0282bb92bb5a6e421161a422078c05d"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 233739,
-      "sha256": "f0bb8cd454a8282d50cafdf6d56cb2d9eb887e0238a485eec99f078e6d3c538e"
+      "bytes": 234848,
+      "sha256": "bf485a8e29a3de8fe31037fbf24e22598a1cc07caeb280ee37aa6c9c320cf0f9"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -1245,6 +1245,22 @@
       "bytes": 549,
       "sha256": "3c2f3922049b7f8f3efdc0df89ca80f4e98fd271eee7d43656d0bf7ab0b1f601"
     },
+    "docs/evidence/update-encoding-pass2.txt": {
+      "bytes": 103,
+      "sha256": "06e167d645fac8db2af25868c8bdf441634088b1bb0eb9184857e8ca1ccb7e52"
+    },
+    "docs/evidence/update-restart-pass1.txt": {
+      "bytes": 2673,
+      "sha256": "4bac3b82021acbeee3cb8cbf1b63aaaa7713e6faf44fdfc6033ec73d18a1557b"
+    },
+    "docs/evidence/update-restart-pass2.txt": {
+      "bytes": 2673,
+      "sha256": "90e8730e629f03f5bdeabe54298818281a55dfb74b55fa3e30abc6b3dc3232aa"
+    },
+    "docs/evidence/update-restart-validation.json": {
+      "bytes": 625,
+      "sha256": "2099f570c0a584892a61da254aac0f63f4abfd08dffeff4e5beed44594f03aa0"
+    },
     "docs/evidence/validation-summary.json": {
       "bytes": 51021,
       "sha256": "fff069fd86bcbb0f0a7881a3bc649b9ab714d2031b1b6958b17aa95f66d03755"
@@ -1749,9 +1765,13 @@
       "bytes": 3219,
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
+    "docs/update-auto-restart.md": {
+      "bytes": 5108,
+      "sha256": "c8083ff15ceb0531e0eeb4e5badfce45184b2b91af2ca089431edc0ee254465c"
+    },
     "docs/validation-report.md": {
-      "bytes": 233847,
-      "sha256": "4e64b9ec240d7a95d038242dd906618fe81f11bae15fa0e7c243c77046398e6e"
+      "bytes": 234956,
+      "sha256": "f020f425ebabd436b321c531ab97c01c95a6ef52f910cc5db2da1f1dc957d246"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -2028,6 +2048,10 @@
     "tests/check_startup_recovery.ps1": {
       "bytes": 4763,
       "sha256": "3a756b2a3bdeae1aaed56cf966ce673897712875590fb82755ea35026e3164db"
+    },
+    "tests/check_update_restart.ps1": {
+      "bytes": 8953,
+      "sha256": "d0d1d2ffecef6b8b51a7b56ef462d534f8651e5df80e43f3d6e2924952cb7df1"
     },
     "tests/check_windows_parent_acl.ps1": {
       "bytes": 2357,

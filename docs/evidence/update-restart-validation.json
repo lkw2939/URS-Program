@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "check": "restart",
+      "exit": 0
+    },
+    {
+      "check": "encoding",
+      "exit": 0
+    }
+  ],
+  "scope": "PowerShell7 actual updater functions with temporary file/backup/rollback fixtures and mocked Windows tasks/HTTP/CLI; encoding and safe real entrypoint checks",
+  "native_Windows_patch": "UNVERIFIED",
+  "paid_calls": 0,
+  "operating_data_changed": false,
+  "sources": {
+    "WINDOWS-SHARING-UPDATE.ps1": "94b91175f114740c54bc555e5e6a9b49173ae8a67427316e6238a8b3da469eb9",
+    "tests/check_update_restart.ps1": "d0d1d2ffecef6b8b51a7b56ef462d534f8651e5df80e43f3d6e2924952cb7df1"
+  }
+}
