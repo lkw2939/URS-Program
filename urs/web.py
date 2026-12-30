@@ -124,6 +124,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 from urs.account_admin import allowed,can_confirm
                 if path in ('/api/settings/ai','/api/settings/report','/api/settings/report-timeout') and not allowed(workspace,owner):
                     raise AccessDenied('AI 설정은 관리자만 조회·변경할 수 있습니다.')
+                if post and path=='/api/admin/account-delete':
+                    from urs.account_admin import delete_account
+                    self.reply(200,delete_account(workspace,owner,body));return
                 if path == '/api/admin/account-access':
                     from urs.account_admin import account_access,set_access
                     self.reply(200,set_access(workspace,owner,body) if post else account_access(workspace,owner));return
@@ -142,6 +145,15 @@ def make_app(workspace, port=8795, secure_cookie=False):
                     if path=='/api/library/submissions' and post:self.reply(201,pub.submit(workspace,owner,body));return
                     if len(parts)==4 and parts[:3]==['api','library','submissions'] and not post:self.reply(200,pub.get(workspace,owner,parts[3]));return
                     if len(parts)==5 and parts[:3]==['api','library','submissions']:
+                        if parts[4]=='technical-report.html' and not post:
+                            from urs.shared_technical import render
+                            self.reply(200,render(workspace,owner,parts[3]),'text/html; charset=utf-8',review=True);return
+                        if parts[4]=='technical-link' and post:
+                            from urs.shared_technical import link
+                            self.reply(200,link(workspace,owner,parts[3],body));return
+                        if parts[4] in ('email-english-quote','email-english') and post:
+                            from urs.email_translation import execute
+                            self.reply(200,execute(workspace,owner,None,body,count=parts[4]=='email-english-quote',publication=parts[3]));return
                         if parts[4]=='remove' and post:self.reply(200,pub.remove(workspace,owner,parts[3],body));return
                         if parts[4]=='decision' and post:self.reply(200,pub.decide(workspace,owner,parts[3],body));return
                         if parts[4]=='seen' and post:

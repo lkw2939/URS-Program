@@ -9,7 +9,7 @@ try{
  $stage=Join-Path $env:TEMP ('URS-Sharing-'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory $stage | Out-Null
  Invoke-WebRequest -UseBasicParsing ($SourceBase+'/docs/sharing-patch.json') -OutFile (Join-Path $stage 'manifest.json')
  $manifest=Get-Content (Join-Path $stage 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
- $names=@('static/index.html','static/app.js','static/app.css','static/shared-library.js','urs/account_admin.py','urs/ai_settings.py','urs/workspace.py','urs/web.py','urs/publications.py','urs/unified_technical.py','urs/__main__.py','urs/analysis_email.py')
+ $names=@('static/index.html','static/app.js','static/app.css','static/shared-library.js','urs/account_admin.py','urs/ai_settings.py','urs/workspace.py','urs/web.py','urs/publications.py','urs/unified_technical.py','urs/__main__.py','urs/analysis_email.py','urs/shared_technical.py','urs/email_translation.py','static/analysis-email.js')
  if($manifest.files.Count -ne $names.Count){throw '패치 파일 목록을 확인하지 못했습니다.'}
  foreach($name in $names){
   $entry=@($manifest.files | Where-Object {$_.path -eq $name});if($entry.Count -ne 1){throw '허용되지 않은 패치 파일입니다.'};$entry=$entry[0]

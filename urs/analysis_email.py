@@ -37,13 +37,14 @@ def questions(body,page_count=None):
     return result
 
 
-def composer(body,name='URS',page_count=None,external_choices=False,translation_context=None):
+def composer(body,name='URS',page_count=None,external_choices=False,translation_context=None,publication=None):
     items=questions(body,page_count)
     html='<section id="customer-email" class="customer-email analysis-screen-only" aria-labelledby="customer-email-title"><h2 id="customer-email-title">고객 문의 이메일</h2>'
     if not items:return html+'<p>저장된 기술분석 결과에 고객 질문이 없습니다.</p></section>'
     html+='<label for="email-language">이메일 언어</label><select id="email-language"><option value="en" selected>English · 고객 발송용</option><option value="en-ko">English + 한국어 뜻 보기</option><option value="ko">한국어</option></select>'
     attrs=''
-    if translation_context:attrs=' data-document="'+escape(translation_context['document'],quote=True)+'" data-source="'+escape(translation_context['source'],quote=True)+'" data-revision="'+str(translation_context['revision'])+'"'
+    if publication:attrs=' data-publication="'+escape(publication,quote=True)+'" data-source="'+escape(translation_context['source'],quote=True)+'" data-revision="'+str(translation_context['revision'])+'"'
+    elif translation_context:attrs=' data-document="'+escape(translation_context['document'],quote=True)+'" data-source="'+escape(translation_context['source'],quote=True)+'" data-revision="'+str(translation_context['revision'])+'"'
     html+='<p>보낼 질문을 선택한 뒤 이메일을 복사하세요. 초안은 직접 고칠 수 있습니다.</p><div class="email-options"><button type="button" data-email-select="all">전체 선택</button><button type="button" data-email-select="none">선택 해제</button><button type="button" id="email-translate" disabled'+attrs+'>영문 질문으로 변환</button><span id="email-selection-count" role="status">0개 선택</span></div><div class="email-questions">'
     for i,item in enumerate([] if external_choices else items):
         page='원문 '+'·'.join(str(p) for p in item['pages'])+'쪽' if item['pages'] else ''

@@ -11,6 +11,7 @@ def schema(db):
     db.executescript('''
     CREATE TABLE IF NOT EXISTS account_admin(
       singleton INTEGER PRIMARY KEY CHECK(singleton=1), username TEXT NOT NULL REFERENCES users(name));
+    CREATE TABLE IF NOT EXISTS account_deleted(username TEXT PRIMARY KEY REFERENCES users(name),actor TEXT NOT NULL,created TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS account_confirmers(username TEXT PRIMARY KEY REFERENCES users(name));
     CREATE TABLE IF NOT EXISTS account_admin_events(
       id INTEGER PRIMARY KEY, actor TEXT NOT NULL, subject TEXT NOT NULL, action TEXT NOT NULL, created TEXT NOT NULL);
@@ -60,6 +61,7 @@ def settings_owner(db,owner):
     return row['username'] if row else owner
 
 def can_confirm_db(db,owner):
+    if db.execute('SELECT 1 FROM account_deleted WHERE username=?',(owner,)).fetchone():return False
     return allowed_db(db,owner) or bool(db.execute('SELECT 1 FROM account_confirmers WHERE username=?',(owner,)).fetchone())
 
 def can_confirm(w,owner):
@@ -68,13 +70,14 @@ def can_confirm(w,owner):
 def account_access(w,owner):
     with w.workflow.connect() as db:
         if not allowed_db(db,owner):raise AccessDenied('이 작업은 관리자만 사용할 수 있습니다.')
-        return [{'username':r['name'],'role':'admin' if allowed_db(db,r['name']) else 'reviewer' if can_confirm_db(db,r['name']) else 'user'} for r in db.execute('SELECT name FROM users ORDER BY name').fetchall()]
+        return [{'username':r['name'],'role':'admin' if allowed_db(db,r['name']) else 'reviewer' if can_confirm_db(db,r['name']) else 'user'} for r in db.execute('SELECT name FROM users WHERE NOT EXISTS(SELECT 1 FROM account_deleted WHERE username=users.name) ORDER BY name').fetchall()]
 
 def set_access(w,owner,request):
     with w.workflow.connect() as db:
         if not allowed_db(db,owner):raise AccessDenied('이 작업은 관리자만 사용할 수 있습니다.')
         if not isinstance(request,dict) or set(request)!={'username','role'} or not isinstance(request['username'],str) or request['role'] not in ('user','reviewer'):raise AccountInputError('직원 ID와 권한을 확인하세요.')
         target=request['username']
+        if db.execute('SELECT 1 FROM account_deleted WHERE username=?',(target,)).fetchone():raise AccountInputError('삭제된 계정입니다.')
         if not db.execute('SELECT 1 FROM users WHERE name=?',(target,)).fetchone():raise AccountInputError('등록된 직원이 아닙니다.')
         if allowed_db(db,target):raise AccountInputError('관리자 계정의 권한은 이 화면에서 변경하지 않습니다.')
         before=can_confirm_db(db,target);after=request['role']=='reviewer'
@@ -94,3 +97,19 @@ def ensure_designated(w,username):
         if not db.execute('SELECT 1 FROM users WHERE name=?',(username,)).fetchone():raise AccountInputError('지정할 기존 관리자 ID를 찾지 못했습니다.')
         db.execute('INSERT INTO account_admin VALUES(1,?)',(username,))
         db.execute('INSERT INTO account_admin_events(actor,subject,action,created) VALUES(?,?,?,?)',('local-operator',username,'designated',datetime.now(timezone.utc).isoformat()))
+
+
+def delete_account(w,owner,request):
+    with w.workflow.connect() as db:
+        if not allowed_db(db,owner):raise AccessDenied('계정 삭제는 관리자만 할 수 있습니다.')
+        if not isinstance(request,dict) or set(request)!={'username','confirmed'} or not isinstance(request['username'],str) or request['confirmed'] is not True:raise AccountInputError('삭제할 계정을 확인하세요.')
+        target=request['username']
+        if target==owner or allowed_db(db,target):raise AccountInputError('관리자 본인 계정은 삭제할 수 없습니다.')
+        if not db.execute('SELECT 1 FROM users WHERE name=?',(target,)).fetchone():raise AccountInputError('등록된 직원이 아닙니다.')
+        if not db.execute('SELECT 1 FROM account_deleted WHERE username=?',(target,)).fetchone():
+            stamp=datetime.now(timezone.utc).isoformat()
+            db.execute('INSERT INTO account_deleted VALUES(?,?,?)',(target,owner,stamp))
+            db.execute('INSERT INTO account_admin_events(actor,subject,action,created) VALUES(?,?,?,?)',(owner,target,'deleted',stamp))
+        db.execute('DELETE FROM sessions WHERE name=?',(target,))
+        db.execute('DELETE FROM account_confirmers WHERE username=?',(target,))
+    return {'deleted':True,'username':target,'documents_preserved':True}

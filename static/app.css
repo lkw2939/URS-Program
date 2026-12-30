@@ -110,3 +110,5 @@ body>main{padding:0;margin-block:32px}
 .library-summary-meta{grid-column:2;font-weight:400;font-size:13px;line-height:1.75;color:#607987;overflow-wrap:anywhere}
 .library-item-body{padding:2px 4px 22px 34px}.library-item-body .library-item-heading{justify-content:flex-start;gap:12px}
 @media(max-width:640px){.library-item-summary{padding:16px 0;column-gap:8px}.library-summary-title{font-size:16px}.library-summary-meta{font-size:12px}.library-item-body{padding:2px 0 18px 26px}}
+
+.account-access-row{grid-template-columns:minmax(0,1fr) minmax(100px,1fr) auto auto}@media(max-width:640px){.account-access-row{grid-template-columns:minmax(0,1fr) auto auto}}

@@ -82,7 +82,7 @@ def email_text(q,questions):
  context=' · '.join(dict.fromkeys([q['title']]+[d['text'] for d in q['details'] if d['label'] in ('원문 조건','확인할 내용')]))
  return '['+context+'] '+q['question']
 
-def fragment(data):
+def fragment(data,publication=None):
  from urs.email_translation import english
  base='/api/documents/'+data['document'];record=data['analysis_record'];body=data['analysis_body'];completed=data['completed']
  state=('저장된 기술분석 확인 · 재실행 없이 다음 단계로 이동 가능' if record.get('reused') else '기술분석 완료 · 저장 결과') if completed else '기술분석 전 · 독립검증에서 넘겨온 확인사항'
@@ -92,8 +92,9 @@ def fragment(data):
  elif record and record.get('reason'):s+='<p class="unified-warning">'+esc(record['reason'])+'</p>'
  if completed and record.get('reused'):s+='<p class="unified-warning">'+esc(record['reason'])+' 입력: '+esc(record['input_label'])+'</p>'
  if not completed:s+='<p>아래는 저장된 확인사항입니다. 원문 전체의 기술분석은 위 실행 버튼을 눌러 진행하세요. 화면을 여는 것만으로 API를 호출하지 않습니다.</p>'
- s+='<div class="unified-links"><a target="_blank" rel="noopener" href="'+base+'/customer-report.html?revision='+str(data['revision'])+'&amp;source='+data['question_fingerprint']+'">한국어 보고서의 질문 표시 보기 · 사진 포함</a><a target="_blank" rel="noopener" href="'+base+'/technical-report.html">통합 보고서 새 탭으로 보기</a></div></header>'
- narrative=contents(analysis_view(body),data.get('page_count'),data['document']) if completed else ''
+ if publication:s+='<div class="unified-links"><a target="_blank" rel="noopener" href="/api/library/submissions/'+esc(publication,quote=True)+'/report">번역 URS 보기 · 사진 포함</a></div></header>'
+ else:s+='<div class="unified-links"><a target="_blank" rel="noopener" href="'+base+'/customer-report.html?revision='+str(data['revision'])+'&amp;source='+data['question_fingerprint']+'">한국어 보고서의 질문 표시 보기 · 사진 포함</a><a target="_blank" rel="noopener" href="'+base+'/technical-report.html">통합 보고서 새 탭으로 보기</a></div></header>'
+ narrative=contents(analysis_view(body),data.get('page_count'),None if publication else data['document']) if completed else ''
  if narrative:s+='<section id="technical-findings">'+narrative+'</section>'
  visible=re.sub(r'\s+','',unescape(re.sub(r'<[^>]*>',' ',narrative)))
  def covered(text):
@@ -120,16 +121,21 @@ def fragment(data):
   if any(quotes):s+='<details><summary>영어 원문 근거</summary>'+''.join('<blockquote>'+esc(v)+'</blockquote>' for v in quotes if v)+'</details>'
   s+='<label class="unified-mail-check"><input type="checkbox" data-email-question data-email-key="'+esc(q['key'],quote=True)+'" data-email-en="'+esc(english(q,data['questions']),quote=True)+'" data-email-page="'+esc(pages,quote=True)+'" value="'+esc(email_text(q,data['questions']),quote=True)+'"> 이메일에 이 질문 넣기</label>'
   note=q['note'];labels={'waiting':'답변 대기','answered':'답변 기록됨','internal_checked':'내부 검토 기록됨'}
+  if publication:
+   s+='<p class="question-note-state">'+(esc(labels.get(note['state'],'상태 미기록')+' · '+note['note']) if note else '답변 대기')+'</p>'
+   for h in q.get('history',[]):s+='<p>'+esc(when(h['created'])+' · '+h['note'])+'</p>'
+   for h in q.get('older_notes',[]):s+='<p>이전 자료 메모 · '+esc(h['note'])+'</p>'
+   s+='</section>';continue
   s+='<p class="question-note-state" role="status">'+(labels[note['state']]+' · '+esc(note['note']) if note else '답변 대기')+'</p><details class="question-note"><summary>답변·검토 메모 남기기</summary><label>상태<select data-note-state>'+''.join('<option value="'+k+'"'+(' selected' if note and note['state']==k else '')+'>'+v+'</option>' for k,v in labels.items())+'</select></label><label>받은 답변 또는 내부 검토 내용<textarea data-note-text rows="3" maxlength="20000">'+esc(note['note'] if note else '')+'</textarea></label><button type="button" data-note-save>메모 저장</button><p class="muted">메모만 저장합니다. 번역문·AI 판정은 바꾸지 않습니다.</p>'
   if q['history']:s+='<details><summary>이 메모의 저장 이력 '+str(len(q['history']))+'건</summary>'+''.join('<p>'+esc(h['created']+' · '+labels[h['state']]+' · '+h['note'])+'</p>' for h in q['history'])+'</details>'
   if q['older_notes']:s+='<details><summary>이전 자료에 남긴 메모 '+str(len(q['older_notes']))+'건 · 현재 답변으로 자동 적용하지 않음</summary>'+''.join('<p>'+esc(when(h['created'])+' · '+h['note'])+'</p>' for h in q['older_notes'])+'</details>'
   s+='</details></section>'
  from urs.analysis_email import composer
  s+='</section>'
- if data['questions']:s+=composer({'questions':[{'question_ko':email_text(q,data['questions']),'pages':q['pages']} for q in data['questions']]},data['name'],external_choices=True,translation_context={'document':data['document'],'revision':data['revision'],'source':data['question_fingerprint']})
+ if data['questions']:s+=composer({'questions':[{'question_ko':email_text(q,data['questions']),'pages':q['pages']} for q in data['questions']]},data['name'],external_choices=True,translation_context={'document':data['document'],'revision':data['revision'],'source':data['question_fingerprint']},publication=publication)
  else:s+='<section id="customer-email" class="customer-email"><h2>고객 문의 이메일</h2><p>현재 자료에는 보낼 고객 질문이 없습니다.</p></section>'
  s=s.replace('<script defer src="/analysis-email.js?v=english-first-4"></script>','')
  return s+'</article>'
 
-def document(data):
- return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>통합 기술분석 보고서</title><link rel="stylesheet" href="/technical-report.css"><script defer src="/analysis-email.js"></script><script defer src="/technical-report.js"></script></head><body><main>'+fragment(data)+'</main></body></html>').encode()
+def document(data,publication=None):
+ return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>통합 기술분석 보고서</title><link rel="stylesheet" href="/technical-report.css"><script defer src="/analysis-email.js"></script>'+('' if publication else '<script defer src="/technical-report.js"></script>')+'</head><body><main>'+fragment(data,publication)+'</main></body></html>').encode()

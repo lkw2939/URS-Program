@@ -1,0 +1,1 @@
+{"pass": 2, "result": "PASS", "scope": "legacy same-version link -> shared reader original renderer -> question selection/cost cancel/consented mock translation/cache/language/edit/copy; admin create/delete/cancel, session revoked, private source denied", "mock_translation_calls": 1, "real_paid_calls": 0, "actual_operating_SG4": "UNVERIFIED"}

@@ -26,12 +26,15 @@ def attach(w,data):
             if q['key'] in record.get('questions',{}):q['email_en']=record['questions'][q['key']]
 
 @scoped
-def execute(w,owner,document,body,count=False):
+def execute(w,owner,document,body,count=False,publication=None):
     from urs.unified_technical import load,email_text
     from urs import costing
     from urs.ai import OpenAI
     from urs.ai_settings import effective
-    data=load(w,owner,document)
+    if publication:
+        from urs.shared_technical import data as shared_data
+        data=shared_data(w,owner,publication);document=data['document']
+    else:data=load(w,owner,document)
     if body.get('revision')!=data['revision'] or body.get('source')!=data['question_fingerprint']:raise Blocked('질문이나 보고서가 바뀌었습니다. 현재 기술분석을 다시 열어 주세요.')
     keys=body.get('question_keys')
     if not isinstance(keys,list) or not keys or len(keys)>100 or any(not isinstance(k,str) for k in keys) or len(set(keys))!=len(keys):raise ValueError('영문으로 만들 질문을 선택하세요.')
@@ -49,6 +52,11 @@ def execute(w,owner,document,body,count=False):
     with w._locks_guard:lock=w._run_locks.setdefault(document,__import__('threading').Lock())
     if not lock.acquire(False):raise Blocked('다른 작업이 실행 중입니다. 완료 후 다시 눌러 주세요.')
     try:
+        current=shared_data(w,owner,publication) if publication else load(w,owner,document)
+        if current['question_fingerprint']!=data['question_fingerprint']:raise Blocked('질문 자료가 변경됐습니다. 다시 확인하세요. 유료 호출하지 않았습니다.')
+        selected_now=[q for q in current['questions'] if q['key'] in keys]
+        if all(english(q,current['questions']) for q in selected_now):return {'questions':{q['key']:english(q,current['questions']) for q in selected_now},'cached':True,'paid_calls':0}
+        if any(english(q,current['questions']) for q in selected_now if q['key'] in {q['key'] for q in missing}):raise Blocked('다른 창에서 영문 일부가 저장됐습니다. 다시 선택하면 저장된 영문을 무료로 불러옵니다. 유료 호출하지 않았습니다.')
         provider=OpenAI(w.workflow,document,settings=config,authorized_quotes={(document,'customer_email_translate'):quote['fingerprint']})
         result=provider._pdf_request('customer_email_translate',None,None,parts,True)
         entries=result.get('questions');translated={}
@@ -59,9 +67,13 @@ def execute(w,owner,document,body,count=False):
             if key in translated or not isinstance(text,str) or not text.strip() or len(text)>20000 or not re.search('[A-Za-z]',text):raise ValueError('영문 질문이 누락되거나 중복되었습니다. 자동 재호출하지 않습니다.')
             translated[key]=text.strip()
         if len(translated)!=len(missing):raise ValueError('선택한 영문 질문이 모두 돌아오지 않았습니다. 자동 재호출하지 않습니다.')
-        fresh=load(w,owner,document)
+        fresh=shared_data(w,owner,publication) if publication else load(w,owner,document)
         if fresh['question_fingerprint']!=data['question_fingerprint']:raise Blocked('질문 자료가 바뀌어 현재 초안에 적용하지 않았습니다. 재호출하지 말고 사용 기록을 확인하세요.')
         record={'source':data['question_fingerprint'],'questions':translated,'owner':owner,'created':datetime.now(timezone.utc).isoformat()}
-        with w.workflow.connect() as db:db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(document,data['revision'],'email-translation:'+uuid.uuid4().hex,json.dumps(record,ensure_ascii=False).encode()))
+        if publication:
+            from urs.shared_technical import save_translation
+            save_translation(w,owner,publication,record)
+        else:
+            with w.workflow.connect() as db:db.execute('INSERT INTO artifacts VALUES(?,?,?,?)',(document,data['revision'],'email-translation:'+uuid.uuid4().hex,json.dumps(record,ensure_ascii=False).encode()))
         return {'questions':{q['key']:translated.get(q['key']) or english(q,data['questions']) for q in selected},'cached':False,'paid_calls':1}
     finally:lock.release()

@@ -1,0 +1,14 @@
+..E..
+======================================================================
+ERROR: test_http_shared_access_and_account_delete_csrf (test_shared_technical_accounts.SharedTechnicalAccounts.test_http_shared_access_and_account_delete_csrf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_shared_technical_accounts.py", line 74, in test_http_shared_access_and_account_delete_csrf
+    doc,identifier=self.stored();self.approve(identifier);server=make_app(self.w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+                                                                 ^^^^^^^^
+NameError: name 'make_app' is not defined
+
+----------------------------------------------------------------------
+Ran 5 tests in 18.159s
+
+FAILED (errors=1)

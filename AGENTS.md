@@ -120,3 +120,10 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 
 - Shared-library listing/submission/confirmation shows only the translated URS, not a technical-analysis upload field or links. Stored-report submission must not require technical analysis or all workflow stages. Preserve historical pairs and the technical-analysis workflow itself. Legacy pair API compatibility is retained for already open clients, but the current UI submits report only.
 - Only the designated administrator and current publication confirmers may remove shared submissions. Recheck capability on each server request; ordinary authors cannot remove their own submissions. Removal hides the item across tabs/badges and blocks old view/download URLs, preserves immutable bytes/source/decisions/events, and appends an immutable removal record. Do not physically purge customer records or modify the source report.
+
+
+## Shared existing technical results and account removal (latest requirement)
+
+- Shared URS may link the same stored report version/hash technical result using the original integrated renderer and email composer, never a newly generated summary or arbitrary private-workspace redirect. Keep technical-file upload removed. Existing published attachments require current confirmer action; new submitted stored reports may snapshot a matching existing analysis for approval. Retain immutable source/snapshot/audit and protect private PDF/workspace/note writes.
+- Shared email selection/edit/languages/copy remain free; reuse matching saved English. Missing English requires the established cost quote and explicit consent, with only selected questions sent; no automatic paid call. Shared translations append to shared cache, not original reports/verdicts/notes.
+- Only the sole designated administrator may remove staff accounts. Reject self/admin deletion, revoke sessions and confirmation capability, exclude from active lists, block login and ID reuse, preserve documents/identity/audit. Account deletion is access removal, not physical destruction of all historical data. Never claim actual operating SG4 verification or Windows application based on mock results.

@@ -1,0 +1,28 @@
+{
+  "pass1": "test import missing; browser string wait blocked by CSP; fixed test harness without weakening CSP",
+  "pass2": {
+    "unit_http": 35,
+    "browser_exit": 0,
+    "mock_translation_responses": 1,
+    "actual_paid_calls": 0
+  },
+  "operating_SG4_endpoint": "HTTP401; contents/status/publication source mapping unverified",
+  "operating_accounts_modified": false,
+  "native_windows_patch": "UNVERIFIED",
+  "sources": {
+    "urs/shared_technical.py": "b7b406fc9cadaf91a39e0a866b80c9635b0d053fd9fa141f565d404249922c66",
+    "urs/publications.py": "739dcd366ea8093ec1707ef382f7c2f1763d6b4629e995852234352f8251c5a1",
+    "urs/email_translation.py": "b0ef4635fe45d2937adc22b14f83869f28ea3689fcccbc93983bca302ca1d0b6",
+    "urs/unified_technical.py": "adbc56b05b9d13143c9cdd12f6873c1f7d61f93b089fa46268763cae7508b324",
+    "urs/analysis_email.py": "b2575a8790010060533034bc858bd7b1377ad4d4d486353ac149ff184c451ced",
+    "urs/account_admin.py": "3197540349c51eae768ca3a970c34d9e862b1e45ca55b9157c97e01fa798512a",
+    "urs/workspace.py": "4c4db1631353475a8108e1a56c1e55675bf266091a4319407a38988d7a6d9fc7",
+    "urs/web.py": "bb48b4a3fff20fd2ab3d93b614d9bb47359b2f2998139083b553ea316b826d4b",
+    "static/shared-library.js": "b594aa9c29d75c5bb7b9074d5ccf462bd8b7f5ff3bc9f65cb7be8ec8eddb50aa",
+    "static/analysis-email.js": "1209c42adc48513b2b5ee5bafe89cf00b66723fb251285d7b1307e5a70e8d152",
+    "static/index.html": "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662",
+    "static/app.css": "b48321bb188e2157394acab2bf948230652054f597cba55efd8a36e54f526340",
+    "WINDOWS-SHARING-UPDATE.ps1": "9f64b9bc06a9bb9623b1f64641161d47f37dcd10e76c74d1fbe9e2b3d0b0b158",
+    "docs/sharing-patch.json": "71aa88af85b5963ee1f17f8d31e4504afc886bbe0b29e32cff4111c427d77903"
+  }
+}

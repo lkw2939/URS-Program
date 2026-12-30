@@ -35,10 +35,10 @@ window.URSAnalysisEmail={mount(root=document){
   if(translating||!selected().length)return;
   if(!usesEnglish())language.value='en';changed();
   if(!missing().length)return;
-  if(!translate.dataset.document){say('이 과거 결과에는 영문 질문이 없습니다. 현재 기술분석 화면에서 영문을 만들거나 초안을 직접 작성해 주세요.');return;}
+  if(!translate.dataset.document&&!translate.dataset.publication){say('이 과거 결과에는 영문 질문이 없습니다. 현재 기술분석 화면에서 영문을 만들거나 초안을 직접 작성해 주세요.');return;}
   translating=true;controls();say('선택한 질문의 비용을 확인하는 중…');
   const keys=selected().map(c=>c.dataset.emailKey),request={revision:Number(translate.dataset.revision),source:translate.dataset.source,question_keys:keys};
-  async function post(action,value){const meResponse=await fetch('/api/me');const me=await meResponse.json();if(!meResponse.ok)throw new Error(me.error||'로그인 상태를 확인하세요.');const response=await fetch('/api/documents/'+translate.dataset.document+'/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify(value)});const result=await response.json();if(!response.ok)throw new Error(result.error||'영문 질문을 만들지 못했습니다.');return result;}
+  async function post(action,value){const meResponse=await fetch('/api/me');const me=await meResponse.json();if(!meResponse.ok)throw new Error(me.error||'로그인 상태를 확인하세요.');const response=await fetch((translate.dataset.publication?'/api/library/submissions/'+translate.dataset.publication:'/api/documents/'+translate.dataset.document)+'/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify(value)});const result=await response.json();if(!response.ok)throw new Error(result.error||'영문 질문을 만들지 못했습니다.');return result;}
   try{
    const quote=await post('email-english-quote',request);let result=quote;
    if(!quote.cached){if(quote.status!=='READY'||quote.blocked)throw new Error('이번 영문 질문 예상액이 실행 한도를 넘거나 비용을 확인하지 못했습니다. 유료 호출하지 않았습니다.');

@@ -18,6 +18,12 @@ def schema(db):
  report_name TEXT NOT NULL,report_mime TEXT NOT NULL,report_payload BLOB NOT NULL,report_sha256 TEXT NOT NULL,
  analysis_name TEXT NOT NULL,analysis_mime TEXT NOT NULL,analysis_payload BLOB NOT NULL,analysis_sha256 TEXT NOT NULL,
  request_id TEXT NOT NULL,request_fingerprint TEXT NOT NULL,UNIQUE(owner,request_id));
+ CREATE TABLE IF NOT EXISTS publication_technical(publication TEXT PRIMARY KEY,payload BLOB NOT NULL,sha256 TEXT NOT NULL,actor TEXT NOT NULL,created TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS publication_email(id TEXT PRIMARY KEY,publication TEXT NOT NULL,payload BLOB NOT NULL);
+ CREATE TRIGGER IF NOT EXISTS publication_technical_keep_update BEFORE UPDATE ON publication_technical BEGIN SELECT RAISE(ABORT,'technical snapshot is immutable'); END;
+ CREATE TRIGGER IF NOT EXISTS publication_technical_keep_delete BEFORE DELETE ON publication_technical BEGIN SELECT RAISE(ABORT,'technical snapshot is immutable'); END;
+ CREATE TRIGGER IF NOT EXISTS publication_email_keep_update BEFORE UPDATE ON publication_email BEGIN SELECT RAISE(ABORT,'email translation audit is immutable'); END;
+ CREATE TRIGGER IF NOT EXISTS publication_email_keep_delete BEFORE DELETE ON publication_email BEGIN SELECT RAISE(ABORT,'email translation audit is immutable'); END;
  CREATE TABLE IF NOT EXISTS publication_removed(publication TEXT PRIMARY KEY,actor TEXT NOT NULL,created TEXT NOT NULL);
  CREATE TRIGGER IF NOT EXISTS publication_removed_keep_update BEFORE UPDATE ON publication_removed BEGIN SELECT RAISE(ABORT,'removal history is immutable'); END;
  CREATE TRIGGER IF NOT EXISTS publication_removed_keep_delete BEFORE DELETE ON publication_removed BEGIN SELECT RAISE(ABORT,'removal history is immutable'); END;
@@ -37,7 +43,7 @@ def summary(row):
  return {k:row[k] for k in ('id','owner','title','state','created','decided','decided_by','note','report_name','report_mime','report_sha256','analysis_name','analysis_mime','analysis_sha256')}|{'source':json.loads(row['source'])}
 COLUMNS='id,owner,title,state,created,decided,decided_by,note,source,report_name,report_mime,report_sha256,analysis_name,analysis_mime,analysis_sha256'
 def require_user(db,owner):
- if not db.execute('SELECT 1 FROM users WHERE name=?',(owner,)).fetchone():raise AccessDenied('로그인이 필요합니다.')
+ if not db.execute('SELECT 1 FROM users WHERE name=?',(owner,)).fetchone() or db.execute('SELECT 1 FROM account_deleted WHERE username=?',(owner,)).fetchone():raise AccessDenied('로그인이 필요합니다.')
 def listing(w,owner):
  with w.workflow.connect() as db:
   require_user(db,owner);reviewer=can_confirm_db(db,owner)
@@ -46,13 +52,14 @@ def listing(w,owner):
   rows=[r for r in rows if r['id'] not in removed]
   seen={r['publication'] for r in db.execute('SELECT publication FROM publication_seen WHERE username=?',(owner,)).fetchall()}
   fresh={r['publication'] for r in db.execute("SELECT publication FROM publication_events WHERE action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)").fetchall()}
-  items=[summary(r)|{'is_new':r['state']=='approved' and r['id'] in fresh and r['id'] not in seen} for r in rows]
+  snapshots={r['publication'] for r in db.execute('SELECT publication FROM publication_technical')}
+  items=[summary(r)|{'has_technical':r['id'] in snapshots,'can_link_technical':reviewer and r['id'] not in snapshots and json.loads(r['source']).get('kind')=='stored','is_new':r['state']=='approved' and r['id'] in fresh and r['id'] not in seen} for r in rows]
   return {'can_confirm':reviewer,'can_delete':reviewer,'items':items,'new_count':sum(r['is_new'] for r in items)}
 def get(w,owner,identifier):
  with w.workflow.connect() as db:
   require_user(db,owner);row=db.execute('SELECT '+COLUMNS+' FROM publications WHERE id=?',(identifier,)).fetchone()
   if not row or is_removed(db,identifier) or not(row['state']=='approved' or row['owner']==owner or can_confirm_db(db,owner)):raise AccessDenied('이 제출 문서를 열람할 수 없습니다.')
-  result=summary(row);result['is_new']=row['state']=='approved' and bool(db.execute("SELECT 1 FROM publication_events WHERE publication=? AND action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)",(identifier,)).fetchone()) and not bool(db.execute('SELECT 1 FROM publication_seen WHERE publication=? AND username=?',(identifier,owner)).fetchone());result['can_delete']=can_confirm_db(db,owner);result['can_decide']=can_confirm_db(db,owner) and row['state']=='pending'
+  result=summary(row);result['has_technical']=bool(db.execute('SELECT 1 FROM publication_technical WHERE publication=?',(identifier,)).fetchone());result['is_new']=row['state']=='approved' and bool(db.execute("SELECT 1 FROM publication_events WHERE publication=? AND action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)",(identifier,)).fetchone()) and not bool(db.execute('SELECT 1 FROM publication_seen WHERE publication=? AND username=?',(identifier,owner)).fetchone());result['can_delete']=can_confirm_db(db,owner);result['can_decide']=can_confirm_db(db,owner) and row['state']=='pending'
   result['history']=[dict(r) for r in db.execute('SELECT actor,action,note,created FROM publication_events WHERE publication=? ORDER BY id',(identifier,)).fetchall()]
   return result
 
@@ -173,6 +180,8 @@ def submit(w,owner,request):
   data=(candidate if 'analysis_sha256' in request else report_candidate)(w,owner,request['document'])
   if any(request[k+'_sha256']!=data[k+'_sha256'] for k in ('report','analysis') if k+'_sha256' in request):raise Blocked('선택한 저장 결과가 변경됐습니다. 다시 확인한 뒤 제출하세요.')
   files=data['files'];source=data['source']
+ from urs.shared_technical import matching,store
+ technical=matching(w,owner,source,files['report']['sha256'])
  files.setdefault('analysis',{'name':'','mime':'','payload':b'','sha256':sha(b'')})
  identifier=uuid.uuid4().hex;created=now();values=[identifier,owner,title.strip(),'pending',created,json.dumps(source,ensure_ascii=False)]
  for k in ('report','analysis'):values.extend(files[k][f] for f in ('name','mime','payload','sha256'))
@@ -186,6 +195,7 @@ def submit(w,owner,request):
    return summary(old)
   db.execute('INSERT INTO publications(id,owner,title,state,created,source,report_name,report_mime,report_payload,report_sha256,analysis_name,analysis_mime,analysis_payload,analysis_sha256,request_id,request_fingerprint) VALUES('+','.join('?'*16)+')',values)
   db.execute('INSERT INTO publication_events(publication,actor,action,note,created) VALUES(?,?,?,?,?)',(identifier,owner,'submitted','',created))
+  store(db,identifier,technical,owner)
  return get(w,owner,identifier)
 
 def decide(w,owner,identifier,request):

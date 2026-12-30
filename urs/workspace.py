@@ -105,7 +105,7 @@ class Workspace:
             row = db.execute('SELECT * FROM users WHERE name=?', (name,)).fetchone()
             salt = row['salt'] if row else b'unknown-user-salt'
             digest = self._password(password, salt)
-            valid = hmac.compare_digest(digest, row['digest'] if row else bytes(64))
+            valid = hmac.compare_digest(digest, row['digest'] if row else bytes(64)) and not db.execute('SELECT 1 FROM account_deleted WHERE username=?',(name,)).fetchone()
             if not valid:
                 failures = attempt['failures'] + 1 if attempt and now - attempt['since'] < 60 else 1
                 since = attempt['since'] if failures > 1 else now
@@ -124,7 +124,7 @@ class Workspace:
         with self.workflow.connect() as db:
             row = db.execute('SELECT * FROM sessions WHERE digest=? AND expires>?',
                              (hashlib.sha256(token.encode()).hexdigest(), time.time())).fetchone()
-            if row is None:
+            if row is None or db.execute('SELECT 1 FROM account_deleted WHERE username=?',(row['name'],)).fetchone():
                 raise Unauthorized('로그인이 필요합니다.')
             return row['name'], row['csrf']
 
