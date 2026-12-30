@@ -1,0 +1,6 @@
+{
+  "installer": "PASS PowerShell parser/real ParamBlock and 19 application allowlist + 1 host hash verified",
+  "new_module": "urs/cost_settings.py allow_missing explicitly enabled",
+  "rollback_previous_hashes": "PASS",
+  "native_Windows": "UNVERIFIED"
+}

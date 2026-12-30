@@ -1,9 +1,9 @@
 {
-  "scope": "Approved same-version shared technical reader with original email UI and administrator account removal; source reports and historical records preserved",
+  "scope": "Administrator model-bound persistent cost settings and explicit same-model historical price restoration; no paid API, no inferred prices, old reports and cost snapshots preserved",
   "files": [
     {
       "path": "static/index.html",
-      "sha256": "f0866cd4d33285345e0fea5bec7a45d4b62da00818d1ef17361ce5e096ef588c",
+      "sha256": "b2514af53736492983b9d93d18d2eb8e75c6ddaa3542afff52899878dce1ad62",
       "accepted_previous": [
         "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a",
         "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd",
@@ -14,13 +14,14 @@
         "727aa43e9edeb4d9415efef7f8bbb81d9a4ea1bd89155c31ea13998cab5a2c62",
         "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973",
         "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662",
-        "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00"
+        "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00",
+        "f0866cd4d33285345e0fea5bec7a45d4b62da00818d1ef17361ce5e096ef588c"
       ],
       "allow_missing": false
     },
     {
       "path": "static/app.js",
-      "sha256": "a1eedca7c0377f1a5a4c5e998d0a7ff8cd67ec75bcc0dbb3261c380e6876b007",
+      "sha256": "5b82f935442562a73c882d0fa516e95fb55ae06bac9d279175c9743d3db1bd08",
       "accepted_previous": [
         "64210b1ecb77909f7b5fafd752ec89befbbc76fb4cce2d450bc5110e94fefb8d",
         "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70",
@@ -90,14 +91,15 @@
     },
     {
       "path": "urs/web.py",
-      "sha256": "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787",
+      "sha256": "157c547a0cef4203c0bad68b9f1b9fcaa58173079323b24fbb65c3f8ffa32dc6",
       "accepted_previous": [
         "0dfd6e639153a00b79a311e0316c9e68d9981a9bc612bbc1eb84b2952553b520",
         "48fbb9b5937ce147ca22fb6b0b100f836d0f79f9517a4b19c6fb815ae15fbfc0",
         "54e5fa384faabd062c1b42277a4153d6cb9d9e64c0d7e2ca4494a0dd82f6fb2a",
         "5017aab2a3a81bc150c4610089482674b24e13051fad795d12ca1c8a6616b328",
         "f305883da8c30690bdb0142d32bfa739708db3f03071e541e489eb42ad7c446f",
-        "bb48b4a3fff20fd2ab3d93b614d9bb47359b2f2998139083b553ea316b826d4b"
+        "bb48b4a3fff20fd2ab3d93b614d9bb47359b2f2998139083b553ea316b826d4b",
+        "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787"
       ],
       "allow_missing": false
     },
@@ -169,6 +171,28 @@
       "sha256": "5e3caf83d3b2a7006ffba21935bc098d4487374af4c00a7cf82a6d31a44a7137",
       "accepted_previous": [
         "bd5e30ec4d6bb4761ecf36c5cf39c020ac081343da74e39f651f1d39533a8142"
+      ],
+      "allow_missing": false
+    },
+    {
+      "path": "urs/costing.py",
+      "sha256": "0776971589fe1de776db4e99949723862bfe1391563e2fc53b58f3b7d551a676",
+      "accepted_previous": [
+        "2dcca9cff7fb8d04d5bff8c0352956cb63b9434d77fbedfe0431df8e18572b34"
+      ],
+      "allow_missing": false
+    },
+    {
+      "path": "urs/cost_settings.py",
+      "sha256": "dbfe0c766694ef4eb6167bd8e8d27c32f52ff731fe19c11300b2bf85fc279c07",
+      "accepted_previous": [],
+      "allow_missing": true
+    },
+    {
+      "path": "urs/usage_audit.py",
+      "sha256": "af029bad2edddcbe33116c6437384da90386a12feaee9460a5cb3986ff940cc3",
+      "accepted_previous": [
+        "97900b3cf86640b6ede5318cf30b54bffb06ca7e132f120c7ef7ec253dd457d9"
       ],
       "allow_missing": false
     }

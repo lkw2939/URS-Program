@@ -1,5 +1,5 @@
 {
-  "scope": "Horizontal equal-height library actions; successful technical link opens result automatically, local persistent errors; exact historical revision read without selection changes; focused validation and preexisting policy-test correction recorded; no real paid API/customer data change, native deployment unverified",
+  "scope": "Administrator model-bound persistent web pricing and explicit same-model historical candidate restoration; two passes unit37/42 and actual browser with mock technical token count1, real paid0; no operating PC verification",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -58,8 +58,8 @@
       "sha256": "11d71a3a4d84f81ef2f0d7702802f4dae5a296ebab060749f5cb7e8ce97aca24"
     },
     "WINDOWS-SHARING-UPDATE.ps1": {
-      "bytes": 14858,
-      "sha256": "110d1188500e3cc76f19d995701c7f1ef09a927be2cb03099b1262f876954b97"
+      "bytes": 14919,
+      "sha256": "1174db853bae0540f24fed31435aaaffdaccd3ffbde7863be26506a8b04b2cac"
     },
     "WINDOWS-UI-UPDATE.ps1": {
       "bytes": 4051,
@@ -70,12 +70,12 @@
       "sha256": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d"
     },
     "docs/HANDOFF.md": {
-      "bytes": 232465,
-      "sha256": "ee4b5587ba0484249ee257f532d6bc1d4104312788bfa4d4f5181044f7c6f09f"
+      "bytes": 233794,
+      "sha256": "42367c426bbcf222d3059f83203746f2f2684e27e770c67a99d4a24a509f5606"
     },
     "docs/PROGRESS.md": {
-      "bytes": 210989,
-      "sha256": "2b5dbc9d966a44241aa0704323875c692306a8a37a137698d0a2ce761f1c3a12"
+      "bytes": 212318,
+      "sha256": "2c35e27fa56d38b761aec59569aa50620427b3df1bc9dce67ec742debbe19c68"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 239038,
-      "sha256": "48c819d03633408b2039ff3378e70b7d51451540d5ca688c8e077153dc0ff7e9"
+      "bytes": 240367,
+      "sha256": "49c08ce7d6153a2fb2ff447af9a853f36b78886db2e5ae6d28877bdb9e009f9b"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -312,6 +312,54 @@
     "docs/evidence/cost-preview.png": {
       "bytes": 73322,
       "sha256": "74e785625d4fcd3921e824e3c41fa1af2cb57c4ee1a02ae597c04bb3cca4496a"
+    },
+    "docs/evidence/cost-settings-after-pass1.png": {
+      "bytes": 40963,
+      "sha256": "c5212443c7af85ecd4cc082267a5bbe61e80690eb0962c52db307910de6d4bcb"
+    },
+    "docs/evidence/cost-settings-after-pass2.png": {
+      "bytes": 40963,
+      "sha256": "c5212443c7af85ecd4cc082267a5bbe61e80690eb0962c52db307910de6d4bcb"
+    },
+    "docs/evidence/cost-settings-before-pass1.png": {
+      "bytes": 59569,
+      "sha256": "fd69574ddfcf26101e9414cb8edc1b6f8aedd72b87d8c1567350b6210bfc4953"
+    },
+    "docs/evidence/cost-settings-before-pass2.png": {
+      "bytes": 59572,
+      "sha256": "ec6943b4507dfb874c92a28486b5e92dc59bb8205308784aae6c6fba7c348978"
+    },
+    "docs/evidence/cost-settings-browser-pass1.txt": {
+      "bytes": 350,
+      "sha256": "2b9a3fd1306208cec218959c75f7795d406bc97dc9526b4182c2befa3525c125"
+    },
+    "docs/evidence/cost-settings-browser-pass2.txt": {
+      "bytes": 391,
+      "sha256": "5b3d7c3aa22b41222c48fdea4ea8560448ec92695baca8fd30e0a17661a72578"
+    },
+    "docs/evidence/cost-settings-installer-pass2.json": {
+      "bytes": 257,
+      "sha256": "8fd610c9d4fc052f950c5d85b61369a45afa071a0e12278de206ea6068f04887"
+    },
+    "docs/evidence/cost-settings-mobile-pass1.png": {
+      "bytes": 41681,
+      "sha256": "376aa9df85766ab4f6ad8c5bc4958f73cd32ab7e7a7ca29b85c427a658980f10"
+    },
+    "docs/evidence/cost-settings-mobile-pass2.png": {
+      "bytes": 41681,
+      "sha256": "376aa9df85766ab4f6ad8c5bc4958f73cd32ab7e7a7ca29b85c427a658980f10"
+    },
+    "docs/evidence/cost-settings-unit-pass1.txt": {
+      "bytes": 5874,
+      "sha256": "749af32de64a21d2d0154de96e4c933bf8b6ca0e2ec4f08c7fa7b8e4ce314f66"
+    },
+    "docs/evidence/cost-settings-unit-pass2.txt": {
+      "bytes": 6901,
+      "sha256": "986513b04ec2229e23fe0791d034793cbfb4492b3e77cddda762d7bd6e6c3514"
+    },
+    "docs/evidence/cost-settings-validation.json": {
+      "bytes": 1431,
+      "sha256": "e81d4fc89c49a9c52ce1e52825b46abed4687d6bfef956bf8cb5b71ec76e15cf"
     },
     "docs/evidence/current-report-binding.png": {
       "bytes": 265773,
@@ -1866,8 +1914,8 @@
       "sha256": "4329fa904aa4fb8a34f592c1100fd8f90d8c552eb8328f717233a3630b00e73b"
     },
     "docs/sharing-patch.json": {
-      "bytes": 8169,
-      "sha256": "dab02529ca11175218d6791c93e88b18982485e724f045078cbd6094408f9822"
+      "bytes": 9088,
+      "sha256": "9ad5f541ebb030503e26d27615ce6f33cd0af95a966f2683078c54223b013bf6"
     },
     "docs/single-post-css-review.md": {
       "bytes": 3842,
@@ -1918,8 +1966,12 @@
       "sha256": "c8083ff15ceb0531e0eeb4e5badfce45184b2b91af2ca089431edc0ee254465c"
     },
     "docs/validation-report.md": {
-      "bytes": 239146,
-      "sha256": "581eb5d7570cb98233e662ba10fd5022bb9065bfb62cb396ac25f3b62e75fc4d"
+      "bytes": 240475,
+      "sha256": "a25568f3ef2c0fd5298283b6a4002c693e41469aad7a15a8dcfb46cdbe062c4e"
+    },
+    "docs/web-cost-settings.md": {
+      "bytes": 3514,
+      "sha256": "d8e8791bd8f9989cf3631e32a0be67201af132fef668bea8a07763fd7a21a3c6"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -2014,8 +2066,8 @@
       "sha256": "80228ebe88643fc8590231415e807dbded03074daa72e30ecb6547994398d9cc"
     },
     "static/app.js": {
-      "bytes": 89295,
-      "sha256": "a1eedca7c0377f1a5a4c5e998d0a7ff8cd67ec75bcc0dbb3261c380e6876b007"
+      "bytes": 91543,
+      "sha256": "5b82f935442562a73c882d0fa516e95fb55ae06bac9d279175c9743d3db1bd08"
     },
     "static/fonts/NanumGothic-Regular.ttf": {
       "bytes": 2054744,
@@ -2026,8 +2078,8 @@
       "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
     },
     "static/index.html": {
-      "bytes": 25500,
-      "sha256": "f0866cd4d33285345e0fea5bec7a45d4b62da00818d1ef17361ce5e096ef588c"
+      "bytes": 26734,
+      "sha256": "b2514af53736492983b9d93d18d2eb8e75c6ddaa3542afff52899878dce1ad62"
     },
     "static/report-text-edit.js": {
       "bytes": 5892,
@@ -2072,6 +2124,10 @@
     "tests/browser_correction_flow.py": {
       "bytes": 12943,
       "sha256": "a37d385d89605f451bd75056eb829f93218c35727c8a8e747a44061d2939da38"
+    },
+    "tests/browser_cost_settings.py": {
+      "bytes": 6151,
+      "sha256": "bed3975a89156bdd7610ac9c5a93997d377e6e9c3fe4f44305074a3a9ee4e394"
     },
     "tests/browser_costs.py": {
       "bytes": 5703,
@@ -2305,6 +2361,10 @@
       "bytes": 28157,
       "sha256": "d6de3de8240219163a64161de578e254f43806949336b5567558d578f28a014b"
     },
+    "tests/test_cost_settings.py": {
+      "bytes": 6990,
+      "sha256": "5ffaf04b518f8f946ecc944251687d530a5d54a97d0a5a0c5b8c6006d4726fb0"
+    },
     "tests/test_costing.py": {
       "bytes": 10583,
       "sha256": "14001a73c637e828bebbbfe5b2b49b12153d7629e365f73ad218c997750ca53f"
@@ -2509,9 +2569,13 @@
       "bytes": 12131,
       "sha256": "939b4b7f9f3657bfccb4dbecb9baf389917b4adce03636b01f3ed9e9b9bf242a"
     },
+    "urs/cost_settings.py": {
+      "bytes": 5995,
+      "sha256": "dbfe0c766694ef4eb6167bd8e8d27c32f52ff731fe19c11300b2bf85fc279c07"
+    },
     "urs/costing.py": {
-      "bytes": 12194,
-      "sha256": "2dcca9cff7fb8d04d5bff8c0352956cb63b9434d77fbedfe0431df8e18572b34"
+      "bytes": 12217,
+      "sha256": "0776971589fe1de776db4e99949723862bfe1391563e2fc53b58f3b7d551a676"
     },
     "urs/css_only.py": {
       "bytes": 4148,
@@ -2674,16 +2738,16 @@
       "sha256": "33914b299e39712d06aaee7e331066ef26db3423a635d51d12aa096f2c1c2995"
     },
     "urs/usage_audit.py": {
-      "bytes": 4165,
-      "sha256": "97900b3cf86640b6ede5318cf30b54bffb06ca7e132f120c7ef7ec253dd457d9"
+      "bytes": 4183,
+      "sha256": "af029bad2edddcbe33116c6437384da90386a12feaee9460a5cb3986ff940cc3"
     },
     "urs/verification.py": {
       "bytes": 1622,
       "sha256": "efa63924d6e96b44655017ac104d4827c9b4a0b9d204b13a9169e62f60d78f2c"
     },
     "urs/web.py": {
-      "bytes": 40472,
-      "sha256": "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787"
+      "bytes": 40706,
+      "sha256": "157c547a0cef4203c0bad68b9f1b9fcaa58173079323b24fbb65c3f8ffa32dc6"
     },
     "urs/word_source.py": {
       "bytes": 3457,

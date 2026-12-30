@@ -41,4 +41,4 @@ def server_preview(workspace,owner,document):
     from urs.costing import rates
     workspace.original(owner,document)
     with workspace.workflow.connect() as db:result=ledger(db,document)
-    return {**result,'per_execution_cap_usd':rates()['cap_usd'],'budget_scope':'per_execution','provider_balance_usd':None,'read_only':True}
+    return {**result,'per_execution_cap_usd':rates(workspace.workflow)['cap_usd'],'budget_scope':'per_execution','provider_balance_usd':None,'read_only':True}

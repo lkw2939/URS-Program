@@ -1,0 +1,27 @@
+{
+  "scope": "Administrator model-bound web pricing, explicit same-model historical candidate restoration, missing environment and actual technical cost-preview HTTP path",
+  "pass1": {
+    "unit_tests": 37,
+    "browser": "PASS"
+  },
+  "pass2": {
+    "unit_tests": 42,
+    "browser": "PASS",
+    "mock_technical_input_token_calculations": 1
+  },
+  "actual_paid_calls": 0,
+  "actual_external_token_count_calls": 0,
+  "operating_PC": "UNVERIFIED",
+  "source_hashes": {
+    "urs/cost_settings.py": "dbfe0c766694ef4eb6167bd8e8d27c32f52ff731fe19c11300b2bf85fc279c07",
+    "urs/costing.py": "0776971589fe1de776db4e99949723862bfe1391563e2fc53b58f3b7d551a676",
+    "urs/usage_audit.py": "af029bad2edddcbe33116c6437384da90386a12feaee9460a5cb3986ff940cc3",
+    "urs/web.py": "157c547a0cef4203c0bad68b9f1b9fcaa58173079323b24fbb65c3f8ffa32dc6",
+    "static/app.js": "5b82f935442562a73c882d0fa516e95fb55ae06bac9d279175c9743d3db1bd08",
+    "static/index.html": "b2514af53736492983b9d93d18d2eb8e75c6ddaa3542afff52899878dce1ad62",
+    "WINDOWS-SHARING-UPDATE.ps1": "1174db853bae0540f24fed31435aaaffdaccd3ffbde7863be26506a8b04b2cac",
+    "docs/sharing-patch.json": "9ad5f541ebb030503e26d27615ce6f33cd0af95a966f2683078c54223b013bf6",
+    "tests/test_cost_settings.py": "5ffaf04b518f8f946ecc944251687d530a5d54a97d0a5a0c5b8c6006d4726fb0",
+    "tests/browser_cost_settings.py": "bed3975a89156bdd7610ac9c5a93997d377e6e9c3fe4f44305074a3a9ee4e394"
+  }
+}

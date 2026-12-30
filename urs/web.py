@@ -122,7 +122,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 if post and not hmac.compare_digest(self.headers.get('X-CSRF-Token', ''), csrf):
                     raise AccessDenied('요청 인증에 실패했습니다.')
                 from urs.account_admin import allowed,can_confirm
-                if path in ('/api/settings/ai','/api/settings/report','/api/settings/report-timeout') and not allowed(workspace,owner):
+                if path in ('/api/settings/ai','/api/settings/cost','/api/settings/report','/api/settings/report-timeout') and not allowed(workspace,owner):
                     raise AccessDenied('AI 설정은 관리자만 조회·변경할 수 있습니다.')
                 if post and path=='/api/admin/account-delete':
                     from urs.account_admin import delete_account
@@ -177,6 +177,9 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 elif post and path == '/api/logout':
                     workspace.logout(token)
                     self.reply(200, {'ok': True}, cookie=self.cookie('', True))
+                elif path == '/api/settings/cost':
+                    from urs.cost_settings import status,save
+                    self.reply(200,save(workspace,owner,body) if post else status(workspace,owner))
                 elif path == '/api/settings/ai':
                     self.reply(200,workspace.save_ai_settings(owner,body) if post else workspace.ai_settings(owner))
                 elif path == '/api/settings/report-timeout':

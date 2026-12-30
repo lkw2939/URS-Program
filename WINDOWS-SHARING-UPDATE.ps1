@@ -5,7 +5,7 @@
 )
 $ErrorActionPreference='Stop'
 function Update-Names {
- return @('static/index.html','static/app.js','static/app.css','static/shared-library.js','urs/account_admin.py','urs/ai_settings.py','urs/workspace.py','urs/web.py','urs/publications.py','urs/unified_technical.py','urs/__main__.py','urs/analysis_email.py','urs/shared_technical.py','urs/email_translation.py','static/analysis-email.js','urs/customer_questions.py')
+ return @('static/index.html','static/app.js','static/app.css','static/shared-library.js','urs/account_admin.py','urs/ai_settings.py','urs/workspace.py','urs/web.py','urs/publications.py','urs/unified_technical.py','urs/__main__.py','urs/analysis_email.py','urs/shared_technical.py','urs/email_translation.py','static/analysis-email.js','urs/customer_questions.py','urs/costing.py','urs/cost_settings.py','urs/usage_audit.py')
 }
 function Update-Target($entry){
  if($entry.area -eq 'host'){return (Join-Path $HostRoot $entry.path)}

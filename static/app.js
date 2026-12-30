@@ -243,13 +243,13 @@ async function api(path, data) {
   if (!response.ok) { if (response.status === 401 && path !== '/api/login') signedOut(); throw new Error(result.error || '요청에 실패했습니다.'); }
   return result;
 }
-function signedOut() {window.URSShared?.signedOut();$('workspace-settings').hidden=true;$('open-create-account').hidden=true;$('create-account-dialog').close();$('create-account-form').reset();$('create-account-feedback').textContent='';clearTimeout(a4PollTimer);a4Selections.clear();csrf='';selected=null;activeDoc=null;detail=null;$('workspace').hidden=true;$('identity').hidden=true;$('login-panel').hidden=false;$('review').hidden=true;$('report-preview').removeAttribute('src');$('report-prompt').value='';$('ai-model').value='';$('ai-effort').value='';$('ai-output-tokens').value='5000';$('ai-settings-summary').textContent='';$('documents').replaceChildren();$('project-list').replaceChildren();$('project-body').hidden=true;}
+function signedOut() {costSettings=null;fillCostFields(null);$('cost-settings-feedback').textContent='';window.URSShared?.signedOut();$('workspace-settings').hidden=true;$('open-create-account').hidden=true;$('create-account-dialog').close();$('create-account-form').reset();$('create-account-feedback').textContent='';clearTimeout(a4PollTimer);a4Selections.clear();csrf='';selected=null;activeDoc=null;detail=null;$('workspace').hidden=true;$('identity').hidden=true;$('login-panel').hidden=false;$('review').hidden=true;$('report-preview').removeAttribute('src');$('report-prompt').value='';$('ai-model').value='';$('ai-effort').value='';$('ai-output-tokens').value='5000';$('ai-settings-summary').textContent='';$('documents').replaceChildren();$('project-list').replaceChildren();$('project-body').hidden=true;}
 function element(tag,text,cls) { const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node; }
 async function signedIn(){
  const me=await api('/api/me');csrf=me.csrf;const session=csrf;$('workspace-settings').hidden=me.can_manage_settings!==true;$('open-create-account').hidden=me.can_create_accounts!==true;$('upload').querySelector('input[type=file]').accept='.pdf,.docx,.doc,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';if(me.uploads){$('upload-help').textContent=me.uploads.word_available?'PDF · Word(.docx, .doc) · 최대 20MB. Word 원본은 보관하고 PDF로 변환해 처리합니다.':'PDF · Word(.docx, .doc) · 최대 20MB. Word 파일도 선택할 수 있습니다. Word 등록에는 서버의 LibreOffice 설치가 필요합니다.';}$('username').textContent=me.username;$('login-panel').hidden=true;$('workspace').hidden=!!readFlowLocation().id;$('identity').hidden=false;
  if(readFlowLocation().id)message('문서의 다음 단계를 여는 중…');
  const apply=fn=>value=>{if(csrf===session)fn(value);};
- const requests=[projects(session),window.URSShared?.signedIn(me)];if(me.can_manage_settings===true)requests.push(api('/api/settings/report-timeout').then(apply(renderReportTimeout)),api('/api/settings/ai').then(apply(renderAISettings)),api('/api/settings/report').then(apply(value=>{$('report-prompt').value=value.prompt;$('prompt-version').textContent=value.version?`저장 버전 ${value.version}`:'저장 전';})));const settings=Promise.allSettled(requests).then(results=>{if(csrf===session&&results.some(r=>r.status==='rejected'))message('일부 설정을 불러오지 못했습니다. 문서 작업은 계속할 수 있습니다.');});
+ const requests=[projects(session),window.URSShared?.signedIn(me)];if(me.can_manage_settings===true)requests.push(api('/api/settings/report-timeout').then(apply(renderReportTimeout)),api('/api/settings/ai').then(apply(renderAISettings)),api('/api/settings/cost').then(apply(renderCostSettings)),api('/api/settings/report').then(apply(value=>{$('report-prompt').value=value.prompt;$('prompt-version').textContent=value.version?`저장 버전 ${value.version}`:'저장 전';})));const settings=Promise.allSettled(requests).then(results=>{if(csrf===session&&results.some(r=>r.status==='rejected'))message('일부 설정을 불러오지 못했습니다. 문서 작업은 계속할 수 있습니다.');});
  // Document navigation needs the authenticated session, not workspace/settings hydration.
  if(!readFlowLocation().id)await settings;
 }
@@ -448,10 +448,27 @@ function renderAISettings(config){
  $('ai-model').value=config.model;$('ai-effort').value=config.effort||'';$('ai-output-tokens').value=String(config.max_output_tokens);
  $('ai-settings-summary').textContent=`${config.source==='web'?'저장 버전 '+config.version:'서버 기본값'} · 모델 ${config.model||'미설정'} · effort ${config.effort||'API 기본값'} · 출력 ${Number(config.max_output_tokens).toLocaleString()} 토큰${config.configuration_error?' · 설정 확인: '+config.configuration_error:''}`;
 }
+let costSettings=null;
+const costFields={cap_usd:'cost-cap',input_rate:'cost-input',output_rate:'cost-output',cached_input_rate:'cost-cache'};
+function fillCostFields(pricing){for(const [key,id] of Object.entries(costFields))$(id).value=pricing?.[key]??'';}
+function renderCostSettings(value){
+ costSettings=value;fillCostFields(value.pricing);$('cost-settings-feedback').textContent='';
+ $('cost-settings-status').textContent=value.status==='READY'?`적용 중 · 모델 ${value.model} · ${value.source==='web'?'웹에 저장됨':'기존 서버 환경설정'}`:`비용 설정 확인 필요 · 모델 ${value.model||'미설정'} · `+value.issue;
+ $('cost-history-note').textContent=value.candidate?value.candidate.note:'이 모델의 이전 단가 기록이 없습니다. 확인한 단가만 입력해 주세요. API 키는 입력하지 않습니다.';
+ $('cost-use-history').hidden=!value.candidate;$('save-cost-settings').querySelector('[type=submit]').disabled=!value.model;
+}
+$('cost-use-history').onclick=()=>{if(!costSettings?.candidate)return;fillCostFields(costSettings.candidate.pricing);$('cost-settings-feedback').textContent='이전 금액을 불러왔습니다. 아직 적용되지 않았습니다. 금액을 확인한 뒤 비용 설정 저장을 누르세요.';};
+$('save-cost-settings').onsubmit=event=>{event.preventDefault();submit(event.target,async()=>{
+ if(!costSettings)throw new Error('비용 설정을 다시 불러와 주세요.');
+ const pricing={};for(const [key,id] of Object.entries(costFields)){const text=$(id).value.trim();pricing[key]=key==='cached_input_rate'&&!text?null:Number(text);}
+ let value;try{value=await api('/api/settings/cost',{model:costSettings.model,version:costSettings.version,pricing});}catch(error){$('cost-settings-feedback').textContent=error.message;throw error;}renderCostSettings(value);
+ $('cost-settings-feedback').textContent='저장 완료 · 모든 직원의 다음 비용 계산부터 적용됩니다. 유료 API를 호출하지 않았습니다.';
+ if(activeDoc)await refreshReview();
+});};
 for(const preset of document.querySelectorAll('[data-output-tokens]'))preset.onclick=()=>{$('ai-output-tokens').value=preset.dataset.outputTokens;};
 $('save-ai-settings').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{
  const config=await api('/api/settings/ai',{model:$('ai-model').value,effort:$('ai-effort').value,max_output_tokens:Number($('ai-output-tokens').value)});
- renderAISettings(config);message('AI 설정을 저장했습니다. 다음 호출부터 적용됩니다.');
+ renderAISettings(config);renderCostSettings(await api('/api/settings/cost'));message('AI 설정을 저장했습니다. 다음 호출부터 적용됩니다.');
 });};
 $('save-report-prompt').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const settings=await api('/api/settings/report',{prompt:$('report-prompt').value});$('prompt-version').textContent=`저장 버전 ${settings.version}`;message('보고서 프롬프트 원문을 저장했습니다. 기존 보고서는 변경하지 않았습니다.');});};
 $('go-home').onclick=event=>{

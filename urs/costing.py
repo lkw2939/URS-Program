@@ -12,17 +12,14 @@ class CostError(ValueError):pass
 
 def schema(db):
     db.executescript('''CREATE TABLE IF NOT EXISTS ai_cost_quotes(fingerprint TEXT PRIMARY KEY,payload TEXT NOT NULL,created REAL NOT NULL);
-    CREATE TABLE IF NOT EXISTS ai_call_costs(call_id INTEGER PRIMARY KEY,payload TEXT NOT NULL);''')
+    CREATE TABLE IF NOT EXISTS ai_call_costs(call_id INTEGER PRIMARY KEY,payload TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS ai_pricing_settings(owner TEXT,version INTEGER,model TEXT,payload TEXT,created REAL,PRIMARY KEY(owner,version));
+    CREATE TRIGGER IF NOT EXISTS preserve_pricing_update BEFORE UPDATE ON ai_pricing_settings BEGIN SELECT RAISE(ABORT, 'pricing history is immutable'); END;
+    CREATE TRIGGER IF NOT EXISTS preserve_pricing_delete BEFORE DELETE ON ai_pricing_settings BEGIN SELECT RAISE(ABORT, 'pricing history is immutable'); END;''')
 
-def rates():
-    def value(key,optional=False):
-        raw=os.environ.get(key,'').strip()
-        if optional and not raw:return None
-        try:v=float(raw)
-        except ValueError:raise CostError('1회 실행 한도·단가 설정을 확인하세요.') from None
-        if not math.isfinite(v) or v<0 or (not optional and v==0):raise CostError('1회 실행 한도·단가 설정을 확인하세요.')
-        return v
-    return {'cap_usd':value('URS_AI_BUDGET_USD'),'input_rate':value('URS_AI_INPUT_USD_PER_MILLION'),'output_rate':value('URS_AI_OUTPUT_USD_PER_MILLION'),'cached_input_rate':value('URS_AI_CACHED_INPUT_USD_PER_MILLION',True)}
+def rates(workflow=None,model=None):
+    from urs.cost_settings import environment_pricing,selected
+    return selected(workflow,model) if workflow is not None else environment_pricing()
 
 def review_parts(task,html,customer_findings=None):
     """Transport copy only: replace embedded src bytes with IDs, attach same PNGs.
@@ -75,7 +72,7 @@ def count_input_tokens(request):
     except Exception:raise CostError('무료 입력 토큰 계산에 실패했습니다. 예상액 미확인으로 유료 호출하지 않습니다. 자동 재시도하지 않습니다.') from None
 
 def quote(workflow,request,count=False):
-    pricing=rates();key=fingerprint(request,pricing)
+    pricing=rates(workflow,request['model']);key=fingerprint(request,pricing)
     with workflow.connect() as db:
         row=db.execute('SELECT payload,created FROM ai_cost_quotes WHERE fingerprint=?',(key,)).fetchone()
     if row and time.time()-row['created']<TTL:return json.loads(row['payload'])
