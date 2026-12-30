@@ -1,5 +1,5 @@
 {
-  "scope": "Boot startup audit and recovery: honest host start failures, owned controller resume from graceful stop before external connection; two PowerShell7 fixture passes; no native Windows boot verification, no paid API/customer data changes, no cleanup deletion",
+  "scope": "Collapsed shared-library titles, publishers and dates; independent accessible expansion and session open-state preservation; two focused real browser passes; no backend/document or paid API changes; operating PC deployment unverified",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -70,12 +70,12 @@
       "sha256": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d"
     },
     "docs/HANDOFF.md": {
-      "bytes": 224231,
-      "sha256": "96a372077e11be1cff5a0bf86b37fc57d249a97d81dbc91522c227e7607e66b4"
+      "bytes": 225327,
+      "sha256": "c9bb219361918ebffac01ae9e8f5d14cd6311683b34aebcf1877ef547aa0929e"
     },
     "docs/PROGRESS.md": {
-      "bytes": 203183,
-      "sha256": "ce79c58b395dfa8756f69820352c4b3a8652f8aa52c23a94f6bd69b2fd6a1a65"
+      "bytes": 204279,
+      "sha256": "99273b0730b578ffe8bf9dd5a01e929ccb45dc8d05f5ff686528adf6309ebaee"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 231232,
-      "sha256": "7ab4a0facdcbcb01fbae6b3c3adab0431d0f5abaaf20ee821edc7f5f8fb1e1f7"
+      "bytes": 232328,
+      "sha256": "d36bf8df344417381e2939313256c76035123fe815773c576ff8a9efafe977be"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -480,6 +480,34 @@
     "docs/evidence/layout-editor.png": {
       "bytes": 17914,
       "sha256": "6ad682e32b2db36047a0e62b869961bf3cefb2e4b91a336793f362909bf2bf53"
+    },
+    "docs/evidence/library-folded-desktop-pass1.png": {
+      "bytes": 57402,
+      "sha256": "d486d1846974a5a5c4156a4d952e4f4c93c693672f9786fe6223066a49a18aba"
+    },
+    "docs/evidence/library-folded-desktop-pass2.png": {
+      "bytes": 54654,
+      "sha256": "673cba84606f2c21bfad2684dc9bbfa90a45dd1308f8a2e0134ee71ffe07ee72"
+    },
+    "docs/evidence/library-folded-mobile-pass1.png": {
+      "bytes": 55418,
+      "sha256": "96d69aa24a1bb3343760b1542ed5c99f970bcc94ffc763dd743835fb51258da8"
+    },
+    "docs/evidence/library-folded-mobile-pass2.png": {
+      "bytes": 54430,
+      "sha256": "d39e94acf8eb37e84192f6d77a051f29bbc86075dc6d1adc6d6cbcec7466cb31"
+    },
+    "docs/evidence/library-folding-pass1.txt": {
+      "bytes": 426,
+      "sha256": "4fba2fed854ef955ec394913992fea4decd99839b3bccfa3eebce45394901301"
+    },
+    "docs/evidence/library-folding-pass2.txt": {
+      "bytes": 426,
+      "sha256": "7783e2357eafe10eb053113c983fa53cb72be528ee500d0e3af571608ad12746"
+    },
+    "docs/evidence/library-folding-validation.json": {
+      "bytes": 1873,
+      "sha256": "0cd31e10f9e10e5f001edb69ea0d6e6ca835d35e97a6444275eebafbad55eab4"
     },
     "docs/evidence/library-removal-browser-pass2.txt": {
       "bytes": 264,
@@ -1634,8 +1662,8 @@
       "sha256": "8eb89a64e0c8d210c81fc9253cb2e66a81f2236106bc542cb6cd7f6949023c4b"
     },
     "docs/sharing-patch.json": {
-      "bytes": 5144,
-      "sha256": "e9c7db8077d5898a559fff43e65ef96e2b4a122aeb76f2e663306149ac4f6d1a"
+      "bytes": 5372,
+      "sha256": "cdb5b0e24fb0131fe77f27def6d74c5b212551813f47c746d46aad2a7be6b49d"
     },
     "docs/single-post-css-review.md": {
       "bytes": 3842,
@@ -1682,8 +1710,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 231340,
-      "sha256": "fc49c18fb16539bd6e1594d03b46382f91993c6b28bf792aa0ed8fa34afe72ee"
+      "bytes": 232436,
+      "sha256": "cfbc313e592f3bc5cc78a6b05f129ea9a7e35f57e980bdd70134652a6cf67ff4"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1770,8 +1798,8 @@
       "sha256": "26fa604a3c10b38586a289d4ee38eccfd636e11dc973f227e5ac79a101e4d591"
     },
     "static/app.css": {
-      "bytes": 31824,
-      "sha256": "4bcf1a96058e45d808ce2b557bb96343680f50313d7749cc06f8f4df7dda0453"
+      "bytes": 33141,
+      "sha256": "b8dad219e28a08080bf53767fa828dffe1ebff780afec34a701567d15d87eb48"
     },
     "static/app.js": {
       "bytes": 89295,
@@ -1786,8 +1814,8 @@
       "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
     },
     "static/index.html": {
-      "bytes": 25271,
-      "sha256": "727aa43e9edeb4d9415efef7f8bbb81d9a4ea1bd89155c31ea13998cab5a2c62"
+      "bytes": 25256,
+      "sha256": "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973"
     },
     "static/report-text-edit.js": {
       "bytes": 5892,
@@ -1806,8 +1834,8 @@
       "sha256": "899ac689725ac8577f731295a19ecbb70816f41d7de76fb65f0c3dee72522ff9"
     },
     "static/shared-library.js": {
-      "bytes": 15396,
-      "sha256": "7b19e737297642dd2a380aeef1b074654f3d386fb7a9059f5f1f1c902ee0ea89"
+      "bytes": 15949,
+      "sha256": "45e8f6ce2dcd006d4d8edae015622cf060d18493cb4114a4dfd95c81756beb54"
     },
     "static/technical-report.css": {
       "bytes": 3754,
@@ -1869,17 +1897,21 @@
       "bytes": 11891,
       "sha256": "18bb0747761e69edc941b3b047c9012f64137bf2513dc9f594d873fdc863ba26"
     },
+    "tests/browser_publication_folding.py": {
+      "bytes": 6357,
+      "sha256": "121ed0eef27f15b1af16b9e1ef0e172a9b4892633c7b8854c9de04e4960e4c86"
+    },
     "tests/browser_publication_notifications.py": {
-      "bytes": 5470,
-      "sha256": "fe992093572990dd7f711fc4b4604d45c4a45b5a5b5ed42397892784d0b4fb4b"
+      "bytes": 5571,
+      "sha256": "3e258373d3535e781d562e7d24efe70dca9842dacfeb75ffbb565e993f996d54"
     },
     "tests/browser_publication_removal.py": {
-      "bytes": 6086,
-      "sha256": "344845e5e581e0835dff4d01a27b7ce66f91653666f1970966dd8edf5b8875ac"
+      "bytes": 6379,
+      "sha256": "d9005c551d994e744fa05cb66d475894dab1bbd6a2363cde6d61bbc8ac596acd"
     },
     "tests/browser_publications.py": {
-      "bytes": 9644,
-      "sha256": "33349a99a7b44613c1802703653bb7508127208a8ddf87f2e3e279f2a5955510"
+      "bytes": 9926,
+      "sha256": "833db03bd67e3dca1c838847ae05806c1c78f6bc35c5ddc2fc5a499065a7c510"
     },
     "tests/browser_report_text_edit.py": {
       "bytes": 9377,

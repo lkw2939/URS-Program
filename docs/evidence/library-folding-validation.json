@@ -1,0 +1,50 @@
+{
+  "passes": [
+    {
+      "pass": 1,
+      "result": "PASS",
+      "real_browser": [
+        "default collapsed title/publisher/date",
+        "independent expansion",
+        "keyboard Enter/Space",
+        "refresh and read-badge redraw preserve open item",
+        "opening a fold does not mark document read",
+        "photo decoded and download exact",
+        "long-title mobile fit",
+        "ordinary staff no delete",
+        "pending confirmation and reviewer removal retained",
+        "reload defaults collapsed"
+      ],
+      "paid_calls": 0
+    },
+    {
+      "pass": 2,
+      "result": "PASS",
+      "real_browser": [
+        "default collapsed title/publisher/date",
+        "independent expansion",
+        "keyboard Enter/Space",
+        "refresh and read-badge redraw preserve open item",
+        "opening a fold does not mark document read",
+        "photo decoded and download exact",
+        "long-title mobile fit",
+        "ordinary staff no delete",
+        "pending confirmation and reviewer removal retained",
+        "reload defaults collapsed"
+      ],
+      "paid_calls": 0
+    }
+  ],
+  "sources": {
+    "static/index.html": "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973",
+    "static/app.css": "b8dad219e28a08080bf53767fa828dffe1ebff780afec34a701567d15d87eb48",
+    "static/shared-library.js": "45e8f6ce2dcd006d4d8edae015622cf060d18493cb4114a4dfd95c81756beb54",
+    "tests/browser_publication_folding.py": "121ed0eef27f15b1af16b9e1ef0e172a9b4892633c7b8854c9de04e4960e4c86",
+    "docs/sharing-patch.json": "cdb5b0e24fb0131fe77f27def6d74c5b212551813f47c746d46aad2a7be6b49d"
+  },
+  "production": "UNVERIFIED",
+  "backend_and_documents": "unchanged",
+  "existing_browser_scenarios": "adapted to expand item before actions; syntax checked, not rerun",
+  "syntax": "Python browser scripts and JS passed",
+  "paid_calls": 0
+}

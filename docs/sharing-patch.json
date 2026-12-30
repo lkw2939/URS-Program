@@ -3,14 +3,15 @@
   "files": [
     {
       "path": "static/index.html",
-      "sha256": "727aa43e9edeb4d9415efef7f8bbb81d9a4ea1bd89155c31ea13998cab5a2c62",
+      "sha256": "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973",
       "accepted_previous": [
         "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a",
         "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd",
         "4fea0fd9ff0aaa6a0762ec0b027b09f793a291cd2c99996eeb16873c0934776c",
         "af9c34fe9b22bfc21b372196baf33886b11ff1273e78687999edd19759eeb356",
         "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641",
-        "55c6cece7c96724e58071dcb9c394e643cfd438977590dfb7c6250a83f65b2e7"
+        "55c6cece7c96724e58071dcb9c394e643cfd438977590dfb7c6250a83f65b2e7",
+        "727aa43e9edeb4d9415efef7f8bbb81d9a4ea1bd89155c31ea13998cab5a2c62"
       ],
       "allow_missing": false
     },
@@ -27,22 +28,24 @@
     },
     {
       "path": "static/app.css",
-      "sha256": "4bcf1a96058e45d808ce2b557bb96343680f50313d7749cc06f8f4df7dda0453",
+      "sha256": "b8dad219e28a08080bf53767fa828dffe1ebff780afec34a701567d15d87eb48",
       "accepted_previous": [
         "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c",
         "6290ffca4d9bd5e7fdbcb9e4213ad1b697a493ac8beaff35b2c95a4de368d67f",
         "6d74d096de0864be95052b927f24dcd447cc659a8db9a23940ac53d2e4a6fd4f",
         "aee0ed6d4915ee2875ab179a3659fde2544b65858b6c77c68b7500caa67c9e4c",
-        "692d434ece99b0cd8480cce005b2eaf54bc52a7de79fa2113f08e4dc9255e7d5"
+        "692d434ece99b0cd8480cce005b2eaf54bc52a7de79fa2113f08e4dc9255e7d5",
+        "4bcf1a96058e45d808ce2b557bb96343680f50313d7749cc06f8f4df7dda0453"
       ],
       "allow_missing": false
     },
     {
       "path": "static/shared-library.js",
-      "sha256": "7b19e737297642dd2a380aeef1b074654f3d386fb7a9059f5f1f1c902ee0ea89",
+      "sha256": "45e8f6ce2dcd006d4d8edae015622cf060d18493cb4114a4dfd95c81756beb54",
       "accepted_previous": [
         "c1342d18787bf4f800d428f1e29d2a6919a1efd6412674791be69fbd1f9d3551",
-        "e87671e9db8ee8917696fbc8e0be5871d88069118ee78ee98fc3e69f10224219"
+        "e87671e9db8ee8917696fbc8e0be5871d88069118ee78ee98fc3e69f10224219",
+        "7b19e737297642dd2a380aeef1b074654f3d386fb7a9059f5f1f1c902ee0ea89"
       ],
       "allow_missing": true
     },
