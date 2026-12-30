@@ -77,6 +77,16 @@ def worker(root,control,port,instance):
     finally:server.server_close()
     return 0
 
+def bound_worker(receipt,instance,port):
+    """The Windows venv launcher PID can differ from the Python worker PID.
+
+    Trust only the receipt for this fresh launch nonce and requested bound port.
+    The protected receipt is written after the worker binds; HTTP is checked too.
+    """
+    if not isinstance(receipt,dict) or receipt.get('instance')!=instance or receipt.get('port')!=port:return None
+    pid=receipt.get('pid')
+    return pid if type(pid) is int and pid>0 else None
+
 def supervise(root,control,port,popen=None,sleep=time.sleep,probe=health):
     control.mkdir(parents=True,exist_ok=True)
     with instance_lock(control/'host.lock') as acquired:
@@ -93,14 +103,16 @@ def supervise(root,control,port,popen=None,sleep=time.sleep,probe=health):
             with (control/'server.log').open('ab',buffering=0) as output:
                 flags={'creationflags':subprocess.CREATE_NO_WINDOW} if os.name=='nt' else {}
                 child=popen([str(python),str(Path(__file__).resolve()),'--worker','--root',str(root),'--control',str(control),'--port',str(port),'--instance',instance],cwd=root,stdin=subprocess.DEVNULL,stdout=output,stderr=output,env={**os.environ,'PYTHONIOENCODING':'utf-8'},**flags)
-                announced=False;stopping=False
+                announced=False;stopping=False;worker_pid=None
+                state('starting',instance=instance,launcher_pid=child.pid)
                 while child.poll() is None:
                     if (control/'stop.requested').exists():
-                        if not stopping:state('stopping',instance=instance,child_pid=child.pid);stopping=True
+                        if not stopping:state('stopping',instance=instance,child_pid=worker_pid or child.pid,launcher_pid=child.pid);stopping=True
                     elif not announced:
                         try:bound=json.loads((control/'bound.json').read_text(encoding='utf-8'))
                         except (OSError,ValueError):bound={}
-                        if bound.get('instance')==instance and bound.get('pid')==child.pid and probe(port):state('ready',instance=instance,child_pid=child.pid);announced=True
+                        worker_pid=bound_worker(bound,instance,port)
+                        if worker_pid and probe(port):state('ready',instance=instance,child_pid=worker_pid,launcher_pid=child.pid);announced=True
                     # No liveness timeout or terminate(): the worker drains accepted jobs.
                     sleep(.3)
             if (control/'stop.requested').exists():break

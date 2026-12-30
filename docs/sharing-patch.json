@@ -158,5 +158,15 @@
       ],
       "allow_missing": false
     }
+  ],
+  "host_files": [
+    {
+      "path": "windows_always_on.py",
+      "sha256": "67f455df952b29b598bf893526f403a24afe40bbe760abf30801048a9d1bedaa",
+      "accepted_previous": [
+        "f37666cf9f4388bea01723fb70d59abc264bcd75717739097633a04a522032c1"
+      ],
+      "allow_missing": false
+    }
   ]
 }

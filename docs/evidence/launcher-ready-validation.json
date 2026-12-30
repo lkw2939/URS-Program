@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "index": 0,
+      "exit": 0
+    },
+    {
+      "index": 1,
+      "exit": 0
+    },
+    {
+      "index": 2,
+      "exit": 0
+    }
+  ],
+  "scope": "Real redirector -> worker process -> real local HTTP -> ready/stopped, wrong nonce/port receipts rejected; real PowerShell .NET loopback probe under broken default proxy; actual app+host staging/copy/backup/rollback functions with mocked task/port/CLI; actual safe encoding entrypoint checks",
+  "native_Windows_execution": "UNVERIFIED",
+  "paid_calls": 0,
+  "operating_data_changed": false,
+  "sources": {
+    "windows_always_on.py": "67f455df952b29b598bf893526f403a24afe40bbe760abf30801048a9d1bedaa",
+    "WINDOWS-SHARING-UPDATE.ps1": "b1759e93bea44c8fe5366e8a3095e09551d313f40af948fd4bc4f5cb18fe3449",
+    "docs/sharing-patch.json": "646146ec935e4c98dea69c10429ea3247f1bdc7708808fe32d8cffabf72a1ec1",
+    "tests/test_windows_always_on.py": "81b24f5af9577c4471478323a32f89c92bc0a1d8c677333638890a341e7d936d",
+    "tests/check_update_restart.ps1": "1ebf2a6cc8514e5fb7767f8ae532ecd2312b8e6ed82c8636798750eb687e7db2",
+    "tests/check_update_local_health.ps1": "0ea1c3e2818bc4e9c93a426b53f08ed69afcd010cf7f6734d822e3f5f641c8c0"
+  }
+}

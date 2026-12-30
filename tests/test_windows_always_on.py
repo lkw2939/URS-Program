@@ -66,6 +66,39 @@ class HostTests(unittest.TestCase):
     with self.assertRaises(host.StartupBlocked):host.worker(self.root,control,8795,'fixture-instance')
    failure=json.loads((control/'startup-failure.json').read_text());self.assertEqual(failure['stage'],'browser_probe');self.assertEqual(failure['instance'],'fixture-instance');self.assertFalse((self.root/'.runtime/workspace.sqlite').exists())
   finally:os.chdir(cwd);sys.path[:]=original_path
+ def test_current_receipt_does_not_require_launcher_pid_and_rejects_stale_or_wrong_port(self):
+  self.assertEqual(host.bound_worker({'instance':'new','pid':7742,'port':8795},'new',8795),7742)
+  for record in ({'instance':'old','pid':7742,'port':8795},{'instance':'new','pid':7742,'port':9999},{'instance':'new','pid':True,'port':8795},{'instance':'new','pid':0,'port':8795},[]):self.assertIsNone(host.bound_worker(record,'new',8795))
+
+ def test_real_redirecting_launcher_reports_actual_worker_pid(self):
+  app=self.root/'wrapper-app';app.mkdir();(app/'urs').symlink_to(ROOT/'urs',target_is_directory=True);(app/'start.py').write_text('# fixture');(app/'static').mkdir();control=self.root/'wrapper-control';control.mkdir()
+  w=Workspace(app/'.runtime/workspace.sqlite');w.add_user('fixture','fixture-password-123');w.create_project('fixture','preserved wrapper fixture')
+  with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+  wrapper=self.root/'launcher.py';wrapper.write_text('import sys,subprocess\nraise SystemExit(subprocess.Popen(sys.argv[1:]).wait())\n')
+  runner=self.root/'supervisor.py';runner.write_text('import sys,subprocess\nfrom pathlib import Path\nsys.path.insert(0,'+repr(str(ROOT))+')\nimport windows_always_on as host\ndef launch(command,**kw):return subprocess.Popen([sys.executable,'+repr(str(wrapper))+',*command],**kw)\nraise SystemExit(host.supervise(Path('+repr(str(app))+'),Path('+repr(str(control))+'),'+str(port)+',popen=launch))\n')
+  env={**os.environ,'URS_OPENAI_API_KEY':'','OPENAI_API_KEY':'','URS_OPENAI_MODEL':'fixture-model'}
+  with (self.root/'wrapper.log').open('wb') as log:
+   process=subprocess.Popen([sys.executable,str(runner)],stdout=log,stderr=log,start_new_session=True,env=env)
+   try:
+    end=time.monotonic()+25;state={}
+    while time.monotonic()<end:
+     try:state=json.loads((control/'status.json').read_text())
+     except (OSError,ValueError):state={}
+     if state.get('phase')=='ready':break
+     if process.poll() is not None:self.fail((self.root/'wrapper.log').read_text())
+     time.sleep(.1)
+    self.assertEqual(state.get('phase'),'ready',(control/'server.log').read_text() if (control/'server.log').exists() else state)
+    bound=json.loads((control/'bound.json').read_text());self.assertEqual(state['child_pid'],bound['pid']);self.assertNotEqual(state['child_pid'],state['launcher_pid']);self.assertEqual(bound['instance'],state['instance']);self.assertTrue(host.health(port))
+    # Test the real PowerShell loopback HTTP probe with a deliberately broken proxy.
+    pwsh=Path('/tmp/urs-pwsh-parser/runtime/pwsh')
+    if pwsh.exists():
+     psenv={**env,'XDG_CACHE_HOME':'/tmp/urs-pwsh-parser/cache','XDG_CONFIG_HOME':'/tmp/urs-pwsh-parser/config','XDG_DATA_HOME':'/tmp/urs-pwsh-parser/data','POWERSHELL_TELEMETRY_OPTOUT':'1'}
+     result=subprocess.run([str(pwsh),'-NoProfile','-File',str(ROOT/'tests/check_update_local_health.ps1'),'-Url',f'http://127.0.0.1:{port}/'],env=psenv,capture_output=True,text=True,timeout=15);self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+    (control/'stop.requested').touch();self.assertEqual(process.wait(timeout=15),0);self.assertFalse(host.health(port))
+    with w.workflow.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM projects').fetchone()[0],1);self.assertEqual(db.execute('SELECT COUNT(*) FROM ai_usage').fetchone()[0],0)
+   finally:
+    if process.poll() is None:os.killpg(process.pid,signal.SIGTERM);process.wait(timeout=5) # isolated fixture process group only
+
  def test_real_worker_restart_and_graceful_manual_stop_without_api(self):
   app=self.root/'app';app.mkdir();(app/'urs').symlink_to(ROOT/'urs',target_is_directory=True);(app/'start.py').write_text('# fixture');(app/'static').mkdir();(app/'static/test.css').write_text('/* fixture */');control=self.root/'control';control.mkdir()
   w=Workspace(app/'.runtime/workspace.sqlite');w.add_user('fixture','fixture-password-123');w.create_project('fixture','preserved fixture project')

@@ -25,8 +25,11 @@ function Fixture {
  @{OwnerSid=$OwnerSid;AppRoot=$AppRoot}|ConvertTo-Json|Set-Content (Join-Path $HostRoot 'owner.json')
  $args='"'+(Join-Path $HostRoot 'windows_always_on.py')+'" --root "'+$AppRoot+'" --control "'+$Control+'" --port 8795'
  $script:Web=[pscustomobject]@{Description=('URS unattended LocalService host v1; owner='+$OwnerSid);Actions=[pscustomobject]@{Execute=(Join-Path $AppRoot '.venv\Scripts\pythonw.exe');Arguments=$args};State='Running';Enabled=$true;Principal=[pscustomobject]@{UserId='S-1-5-19';LogonType='ServiceAccount';RunLevel='Limited'}}
+ $script:LegacyStarting=$false;
+ $hostName='windows_always_on.py';Set-Content (Join-Path $remote $hostName) 'new fixture host supervisor';Set-Content (Join-Path $HostRoot $hostName) 'old fixture host supervisor';$script:Old['host/'+$hostName]=Hash (Join-Path $HostRoot $hostName);$script:New['host/'+$hostName]=Hash (Join-Path $remote $hostName)
+ @{files=$entries;host_files=@(@{path=$hostName;sha256=$script:New['host/'+$hostName];accepted_previous=@($script:Old['host/'+$hostName]);allow_missing=$false})}|ConvertTo-Json -Depth 8|Set-Content (Join-Path $remote 'docs/sharing-patch.json')
  $script:Events=@();$script:Waits=0;$script:Drain=2;$script:BackupFail=$false;$script:CopyFail=$false;$script:NewStartFail=$false;$script:DisableFail=$false;$script:PublicReady=$true;$script:External=$null
- @{phase='ready';child_pid=4242}|ConvertTo-Json|Set-Content (Join-Path $Control 'status.json')
+ @{phase='ready';child_pid=4242;instance='fixture-launch'}|ConvertTo-Json|Set-Content (Join-Path $Control 'status.json');@{instance='fixture-launch';pid=4242;port=8795}|ConvertTo-Json|Set-Content (Join-Path $Control 'bound.json')
 }
 function Get-ScheduledTask {param($TaskPath,$TaskName,$ErrorAction)
  if($TaskName -eq 'URS-Zrok-8795'){return $script:External}
@@ -42,7 +45,7 @@ function Start-ScheduledTask {param($TaskPath,$TaskName)
  if($script:NewStartFail -and (Hash (Join-Path $AppRoot 'static/index.html')) -eq $script:New['static/index.html']){
   $script:Web.State='Ready';@{phase='blocked';reason='fixture new version startup fails'}|ConvertTo-Json|Set-Content (Join-Path $Control 'status.json');return
  }
- $script:Web.State='Running';$script:Drain=2;@{phase='ready';child_pid=4242}|ConvertTo-Json|Set-Content (Join-Path $Control 'status.json')
+ $script:Web.State='Running';$script:Drain=2;@{phase=$(if($script:LegacyStarting){'starting'}else{'ready'});child_pid=4242;instance='fixture-launch'}|ConvertTo-Json|Set-Content (Join-Path $Control 'status.json');@{instance='fixture-launch';pid=4242;port=8795}|ConvertTo-Json|Set-Content (Join-Path $Control 'bound.json')
 }
 function Get-NetTCPConnection {param($State,$LocalPort,$ErrorAction) if($script:Web.State -eq 'Running'){return [pscustomobject]@{OwningProcess=4242}}}
 function Start-Sleep {param($Seconds) $script:Waits++}
@@ -58,17 +61,19 @@ function Copy-Item {param($LiteralPath,$Destination,[switch]$Force)
  if($script:CopyFail -and $Destination -eq (Join-Path $AppRoot 'static/analysis-email.js')){$script:CopyFail=$false;Set-Content $Destination 'partially corrupted fixture';throw 'fixture partial copy failure'}
  Microsoft.PowerShell.Management\Copy-Item -LiteralPath $LiteralPath -Destination $Destination -Force:$Force
 }
+function Fixture-Target([string]$name){if($name.StartsWith('host/')){return (Join-Path $HostRoot $name.Substring(5))};return (Join-Path $AppRoot $name)}
 function Old-Preserved {
- foreach($name in $script:Old.Keys){Assert ((Hash (Join-Path $AppRoot $name)) -eq $script:Old[$name]) ('old code not restored '+$name)}
+ foreach($name in $script:Old.Keys){Assert ((Hash (Fixture-Target $name)) -eq $script:Old[$name]) ('old code not restored '+$name)}
  Assert (-not(Test-Path (Join-Path $AppRoot 'urs/shared_technical.py'))) 'new file not removed on rollback'
  Assert ((Hash $Db) -eq $script:DbHash) 'database rolled back or changed'
 }
 try{
  Fixture;Invoke-Update
  Assert ($script:Waits -ge 1) 'did not wait for graceful drain'
- foreach($name in $script:New.Keys){Assert ((Hash (Join-Path $AppRoot $name)) -eq $script:New[$name]) ('new file missing '+$name)}
+ foreach($name in $script:New.Keys){Assert ((Hash (Fixture-Target $name)) -eq $script:New[$name]) ('new file missing '+$name)}
  Assert ((Hash $Db) -eq $script:DbHash) 'database changed';Assert (Update-Health 'http://127.0.0.1:8795/') 'success left server stopped'
  $count=$script:Events.Count;Invoke-Update;Assert ($script:Events.Count -eq $count) 'same patch unnecessarily restarted server'
+ Fixture;$script:LegacyStarting=$true;Invoke-Update;Assert ((Get-Content (Join-Path $Control 'status.json') -Raw|ConvertFrom-Json).phase -eq 'starting') 'legacy readiness falsely rewritten';Assert ($script:Web.State -eq 'Running') 'valid nonce/worker/port legacy receipt rejected'
  Fixture;$script:BackupFail=$true;$failed=$false;try{Invoke-Update}catch{$failed=$true};Assert ($failed -and $script:Web.State -eq 'Running') 'backup failure left old server stopped';Old-Preserved
  Fixture;$script:CopyFail=$true;$failed=$false;try{Invoke-Update}catch{$failed=$true};Assert ($failed -and $script:Web.State -eq 'Running') 'partial copy failure not recovered';Old-Preserved
  Fixture;$script:NewStartFail=$true;$failed=$false;try{Invoke-Update}catch{$failed=$true};Assert ($failed -and $script:Web.State -eq 'Running') 'new startup failure not recovered';Old-Preserved

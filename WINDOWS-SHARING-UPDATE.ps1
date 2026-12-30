@@ -7,6 +7,12 @@ $ErrorActionPreference='Stop'
 function Update-Names {
  return @('static/index.html','static/app.js','static/app.css','static/shared-library.js','urs/account_admin.py','urs/ai_settings.py','urs/workspace.py','urs/web.py','urs/publications.py','urs/unified_technical.py','urs/__main__.py','urs/analysis_email.py','urs/shared_technical.py','urs/email_translation.py','static/analysis-email.js')
 }
+function Update-Target($entry){
+ if($entry.area -eq 'host'){return (Join-Path $HostRoot $entry.path)}
+ return (Join-Path $AppRoot $entry.path)
+}
+function Update-Key($entry){if($entry.area -eq 'host'){return ('host/'+$entry.path)};return $entry.path}
+function Update-Staged($entry){return (Join-Path $stage ((Update-Key $entry).Replace('/','__')))}
 function Read-UpdateTask {
  $marker=Join-Path $HostRoot 'owner.json'
  if(-not(Test-Path -LiteralPath $marker)){throw 'URS 자동 실행 소유 기록이 없습니다. 자동 실행 등록을 먼저 확인하세요.'}
@@ -21,7 +27,15 @@ function Read-UpdateTask {
  return $task
 }
 function Update-Health([string]$url){
- try{$r=Invoke-WebRequest -UseBasicParsing $url -Headers @{'Cache-Control'='no-cache'} -TimeoutSec 5;return ($r.StatusCode -eq 200 -and $r.Content -match '<title>URS AI REPORT SYSTEM</title>')}catch{return $false}
+ try{
+  if(([Uri]$url).IsLoopback){
+   $request=[Net.HttpWebRequest]::Create($url);$request.Proxy=$null;$request.Timeout=5000
+   $response=$request.GetResponse();$reader=$null
+   try{$reader=[IO.StreamReader]::new($response.GetResponseStream());$content=$reader.ReadToEnd();return ([int]$response.StatusCode -eq 200 -and $content -match '<title>URS AI REPORT SYSTEM</title>')}finally{if($reader){$reader.Dispose()};$response.Close()}
+  }
+  $r=Invoke-WebRequest -UseBasicParsing $url -Headers @{'Cache-Control'='no-cache'} -TimeoutSec 5
+  return ($r.StatusCode -eq 200 -and $r.Content -match '<title>URS AI REPORT SYSTEM</title>')
+ }catch{return $false}
 }
 function Stop-UpdateWeb {
  $task=Read-UpdateTask
@@ -41,15 +55,22 @@ function Start-UpdateWeb {
  Remove-Item -LiteralPath (Join-Path $Control 'status.json') -ErrorAction SilentlyContinue
  Enable-ScheduledTask -TaskPath '\' -TaskName 'URS-Web-8795' | Out-Null
  Start-ScheduledTask -TaskPath '\' -TaskName 'URS-Web-8795'
- Write-Host '서버를 자동으로 다시 켜고 응답을 확인하는 중…'
+ Write-Host '감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…'
  $watch=[Diagnostics.Stopwatch]::StartNew()
  do{
   $task=Read-UpdateTask;$state=$null;$status=Join-Path $Control 'status.json'
   if(Test-Path -LiteralPath $status){try{$state=Get-Content -LiteralPath $status -Raw -Encoding UTF8 | ConvertFrom-Json}catch{$state=$null}}
   if($state -and $state.phase -eq 'blocked'){throw ('서버 시작 점검 실패: '+$state.reason)}
-  if($task.State -eq 'Running' -and $state -and $state.phase -eq 'ready'){
+  $bound=$null;$boundPath=Join-Path $Control 'bound.json'
+  if(Test-Path -LiteralPath $boundPath){try{$bound=Get-Content -LiteralPath $boundPath -Raw -Encoding UTF8 | ConvertFrom-Json}catch{$bound=$null}}
+  if($task.State -eq 'Running' -and $state -and $bound -and $state.phase -in @('ready','starting') -and $state.instance -and $bound.instance -eq $state.instance -and $bound.port -eq 8795 -and $bound.pid -gt 0){
    $ports=@(Get-NetTCPConnection -State Listen -LocalPort 8795 -ErrorAction SilentlyContinue)
-   if($state.child_pid -and @($ports | Where-Object {$_.OwningProcess -eq $state.child_pid}).Count -and (Update-Health 'http://127.0.0.1:8795/')){Write-Host 'URS 서버 자동 재시작·실제 응답 확인 완료.' -ForegroundColor Green;return}
+   $pidMatches=($state.phase -eq 'starting' -or $state.child_pid -eq $bound.pid)
+   if($pidMatches -and @($ports | Where-Object {$_.OwningProcess -eq $bound.pid}).Count -and (Update-Health 'http://127.0.0.1:8795/')){
+    Write-Host 'URS 서버 자동 재시작·실제 응답 확인 완료.' -ForegroundColor Green
+    if($state.phase -eq 'starting'){Write-Host '이전 감독 코드의 starting 표시가 남아 있지만, 새 실행 식별값·서버 PID·포트·HTTP 일치를 확인했습니다.'}
+    return
+   }
   }
   Start-Sleep -Seconds 2
  }while($watch.Elapsed.TotalSeconds -lt 60)
@@ -63,31 +84,36 @@ function Download-Update {
  Invoke-WebRequest -UseBasicParsing ($SourceBase+'/docs/sharing-patch.json') -OutFile (Join-Path $stage 'manifest.json')
  $manifest=Get-Content (Join-Path $stage 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
  $names=Update-Names
- if($manifest.files.Count -ne $names.Count){throw '패치 파일 목록을 확인하지 못했습니다.'}
+ if($manifest.files.Count -ne $names.Count -or @($manifest.host_files).Count -ne 1 -or $manifest.host_files[0].path -ne 'windows_always_on.py'){throw '웹/감독 프로그램 패치 목록을 확인하지 못했습니다.'}
+ $all=@()
  foreach($name in $names){
   $entries=@($manifest.files | Where-Object {$_.path -eq $name});if($entries.Count -ne 1){throw '허용되지 않은 패치 파일입니다.'};$entry=$entries[0]
-  $target=Join-Path $AppRoot $name
-  if(Test-Path -LiteralPath $target){$hash=(Get-FileHash -LiteralPath $target).Hash.ToLowerInvariant();if($hash -ne $entry.sha256 -and $entry.accepted_previous -notcontains $hash){throw ('로컬 수정이 있는 파일은 교체하지 않습니다: '+$name)}}elseif(-not $entry.allow_missing){throw ('기존 파일이 없습니다: '+$name)}
-  $download=Join-Path $stage ($name.Replace('/','__'))
-  Invoke-WebRequest -UseBasicParsing ($SourceBase+'/'+$name) -OutFile $download
-  if((Get-FileHash $download).Hash.ToLowerInvariant() -ne $entry.sha256){throw ('다운로드 확인 실패: '+$name)}
+  $entry|Add-Member -NotePropertyName area -NotePropertyValue app -Force;$all+=,$entry
  }
- return $manifest.files
+ $hostEntry=$manifest.host_files[0];$hostEntry|Add-Member -NotePropertyName area -NotePropertyValue host -Force;$all+=,$hostEntry
+ foreach($entry in $all){
+  $name=$entry.path;$target=Update-Target $entry
+  if(Test-Path -LiteralPath $target){$hash=(Get-FileHash -LiteralPath $target).Hash.ToLowerInvariant();if($hash -ne $entry.sha256 -and $entry.accepted_previous -notcontains $hash){throw ('로컬 수정이 있는 파일은 교체하지 않습니다: '+(Update-Key $entry))}}elseif(-not $entry.allow_missing){throw ('기존 파일이 없습니다: '+(Update-Key $entry))}
+  $download=Update-Staged $entry
+  Invoke-WebRequest -UseBasicParsing ($SourceBase+'/'+$name) -OutFile $download
+  if((Get-FileHash $download).Hash.ToLowerInvariant() -ne $entry.sha256){throw ('다운로드 확인 실패: '+(Update-Key $entry))}
+ }
+ return $all
 }
 function Restore-UpdateCode($changed,$backups){
- foreach($name in $changed){
-  $target=Join-Path $AppRoot $name
+ foreach($entry in $changed){
+  $name=Update-Key $entry;$target=Update-Target $entry
   if($backups[$name]){
    Copy-Item -LiteralPath $backups[$name] -Destination $target -Force
    if((Get-FileHash $target).Hash -ne (Get-FileHash $backups[$name]).Hash){throw ('이전 코드 복구 지문 확인 실패: '+$name)}
   }elseif(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -ErrorAction Stop}
  }
- Write-Host '이전 코드 복구 완료. 문서 DB는 과거 백업으로 되돌리지 않았습니다.'
+ Write-Host '이전 웹 코드와 감독 코드 복구 완료. 문서 DB는 과거 백업으로 되돌리지 않았습니다.'
 }
 function Invoke-Update {
  [void](Read-UpdateTask)
  $entries=@(Download-Update);$changed=@();$backups=@{};$restartNeeded=$false
- $different=@($entries | Where-Object {-not(Test-Path -LiteralPath (Join-Path $AppRoot $_.path)) -or (Get-FileHash -LiteralPath (Join-Path $AppRoot $_.path)).Hash.ToLowerInvariant() -ne $_.sha256})
+ $different=@($entries | Where-Object {-not(Test-Path -LiteralPath (Update-Target $_)) -or (Get-FileHash -LiteralPath (Update-Target $_)).Hash.ToLowerInvariant() -ne $_.sha256})
  if(-not $different.Count){
   Write-Host '이미 같은 수정 코드입니다. 불필요하게 서버를 종료하지 않습니다.'
   if(-not(Update-Health 'http://127.0.0.1:8795/')){Start-UpdateWeb}
@@ -99,15 +125,15 @@ function Invoke-Update {
   $backup=Join-Path $AppRoot ('.runtime\sharing-backups\'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $backup -Force | Out-Null
   Update-Workspace 'backup' (Join-Path $backup 'before.sqlite')
   foreach($entry in $entries){
-   $name=$entry.path;$target=Join-Path $AppRoot $name;$saved=Join-Path $backup ($name.Replace('/','__'))
+   $name=Update-Key $entry;$target=Update-Target $entry;$saved=Join-Path $backup ($name.Replace('/','__'))
    if(Test-Path -LiteralPath $target){Copy-Item -LiteralPath $target -Destination $saved;$backups[$name]=$saved}else{$backups[$name]=$null}
   }
   foreach($entry in $different){
-   $name=$entry.path;$target=Join-Path $AppRoot $name
+   $name=Update-Key $entry;$target=Update-Target $entry
    if(Test-Path -LiteralPath $target){$current=(Get-FileHash -LiteralPath $target).Hash.ToLowerInvariant();if($current -ne $entry.sha256 -and $entry.accepted_previous -notcontains $current){throw ('적용 중 로컬 파일이 변경됐습니다: '+$name)}}
    # Register before copying so a partially failed write is also rolled back.
-   $changed+=,$name
-   Copy-Item -LiteralPath (Join-Path $stage ($name.Replace('/','__'))) -Destination $target -Force
+   $changed+=,$entry
+   Copy-Item -LiteralPath (Update-Staged $entry) -Destination $target -Force
    if((Get-FileHash $target).Hash.ToLowerInvariant() -ne $entry.sha256){throw ('파일 반영 확인 실패: '+$name)}
   }
   Update-Workspace 'ensure-account-admin' 'giwoonglee'

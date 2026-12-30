@@ -139,3 +139,9 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 
 - Administrator may create the same visible login after its previous account was deleted. Active duplicate logins still fail. Use a distinct new identity/password and current explicit role; do not reactivate the archived account, rename historical document owners or grant old private projects/submissions/roles/sessions. Repeated delete/recreate must remain isolated.
 - Keep visible login IDs in account management, session headers and publisher labels; archived authorship may be labelled deleted. Server-side identity determines “my submissions”, never a reused display name. Retain all old source/audit records and reject direct login with hidden identity keys. Update the creation hint with the changed behavior.
+
+
+## Windows redirector readiness and host deployment
+
+- A Windows venv launcher PID may differ from the real worker PID. Never require equality to mark readiness. Validate the fresh protected instance/port receipt and actual HTTP; report real worker as child_pid and launcher_pid separately. Reject stale/invalid receipts and preserve graceful-stop/startup-blocked behavior. Include a real two-process redirector test, not just same-PID Linux workers or Windows cmdlet mocks.
+- PC fixes to windows_always_on.py must actually ship into URS-Host through the pinned host_files allowlist with hashes/backups and rollback, not only into the application source folder. Verify both code areas. Do not write ready into an unhealthy/stale status file or loosen nonce/port/HTTP checks to conceal a failure.

@@ -1532,3 +1532,10 @@ API 재개는 사용자가 나중에 명시적으로 재개할 때다. 그때 �
 - 초기 단위4+브라우저, 최종 관련39+실제 브라우저 통과. 이후 발견한 오래된 관리자 탭 요청 위험을 ref 검증으로 보완하고 새 단위4/해당 브라우저만 좁게 재확인했습니다. 유료 호출/운영 자료 변경0, 이번 PC 패치 적용은 미확인. 상세: docs/deleted-login-reuse.md.
 
 현재 운영 연결 상태 참고: 사용자가 관리자 PowerShell에서 URS-Web-8795/URS-Zrok-8795 둘 다 Running을 제공했고 이어 외부 GET HTTP200/URS 로그인 제목을 직접 확인했습니다. 자동 작업 등록/현재 연결은 확인된 상태이며 로그인 전 실제 재부팅 시험만 별도 미확인입니다. 이번 ID 재사용 코드를 운영에 반영했다는 증거와는 구분합니다.
+
+
+## Windows launcher PID와 worker PID 분리·감독 파일 동시 배포
+
+- 운영 기록에서 동일 instance의 bound PID와 실제 8795 PID가 일치하는데 status starting인 상황을 확인했습니다. 코드의 launcher PID==worker PID 강제 조건은 Windows venv redirector에서 부적절합니다. 실제 프로세스 트리를 조회했다고 단정하지 않으며 별도 실제 launcher+worker로 재현해 수정했습니다. ready.child_pid는 실제 worker, launcher_pid는 별도 기록하고 현재 nonce/포트/HTTP로 검증합니다.
+- 앱만 패치하고 URS-Host 감독 파일을 빠뜨린 배포도 보완했습니다. host_files의 고정 windows_always_on.py를 해시 검사→정상 종료→앱/감독 백업·동시 교체/실패 복구합니다. 루프백 HTTP만 기본 프록시를 우회하며 외부 HTTPS 정책은 유지합니다. old starting 상태 복구도 fresh nonce·실제 포트 PID·HTTP가 전부 맞을 때 확인하고 status를 위조하지 않습니다.
+- 두 차례 Python10(실제 redirector/worker/HTTP·정상 종료 포함)+PS 앱/감독 패치 집중 검사, 최종 entry/encoding5 통과. Windows Native/UAC/운영 새 적용은 미확인, 유료 호출·운영 자료 변경0. 상세: docs/windows-launcher-readiness.md.
