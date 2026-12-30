@@ -53,14 +53,16 @@ def listing(w,owner):
   seen={r['publication'] for r in db.execute('SELECT publication FROM publication_seen WHERE username=?',(owner,)).fetchall()}
   fresh={r['publication'] for r in db.execute("SELECT publication FROM publication_events WHERE action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)").fetchall()}
   snapshots={r['publication'] for r in db.execute('SELECT publication FROM publication_technical')}
-  items=[summary(r)|{'has_technical':r['id'] in snapshots,'can_link_technical':reviewer and r['id'] not in snapshots and json.loads(r['source']).get('kind')=='stored','is_new':r['state']=='approved' and r['id'] in fresh and r['id'] not in seen} for r in rows]
+  from urs.account_admin import display_name_db
+  items=[summary(r)|{'owner_label':display_name_db(db,r['owner'],True),'is_mine':r['owner']==owner,'has_technical':r['id'] in snapshots,'can_link_technical':reviewer and r['id'] not in snapshots and json.loads(r['source']).get('kind')=='stored','is_new':r['state']=='approved' and r['id'] in fresh and r['id'] not in seen} for r in rows]
   return {'can_confirm':reviewer,'can_delete':reviewer,'items':items,'new_count':sum(r['is_new'] for r in items)}
 def get(w,owner,identifier):
  with w.workflow.connect() as db:
   require_user(db,owner);row=db.execute('SELECT '+COLUMNS+' FROM publications WHERE id=?',(identifier,)).fetchone()
   if not row or is_removed(db,identifier) or not(row['state']=='approved' or row['owner']==owner or can_confirm_db(db,owner)):raise AccessDenied('이 제출 문서를 열람할 수 없습니다.')
-  result=summary(row);result['has_technical']=bool(db.execute('SELECT 1 FROM publication_technical WHERE publication=?',(identifier,)).fetchone());result['is_new']=row['state']=='approved' and bool(db.execute("SELECT 1 FROM publication_events WHERE publication=? AND action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)",(identifier,)).fetchone()) and not bool(db.execute('SELECT 1 FROM publication_seen WHERE publication=? AND username=?',(identifier,owner)).fetchone());result['can_delete']=can_confirm_db(db,owner);result['can_decide']=can_confirm_db(db,owner) and row['state']=='pending'
-  result['history']=[dict(r) for r in db.execute('SELECT actor,action,note,created FROM publication_events WHERE publication=? ORDER BY id',(identifier,)).fetchall()]
+  from urs.account_admin import display_name_db
+  result=summary(row);result['owner_label']=display_name_db(db,row['owner'],True);result['is_mine']=row['owner']==owner;result['has_technical']=bool(db.execute('SELECT 1 FROM publication_technical WHERE publication=?',(identifier,)).fetchone());result['is_new']=row['state']=='approved' and bool(db.execute("SELECT 1 FROM publication_events WHERE publication=? AND action='approved' AND id>(SELECT last_event FROM publication_notice_baseline WHERE singleton=1)",(identifier,)).fetchone()) and not bool(db.execute('SELECT 1 FROM publication_seen WHERE publication=? AND username=?',(identifier,owner)).fetchone());result['can_delete']=can_confirm_db(db,owner);result['can_decide']=can_confirm_db(db,owner) and row['state']=='pending'
+  result['history']=[dict(r)|{'actor_label':display_name_db(db,r['actor'],True)} for r in db.execute('SELECT actor,action,note,created FROM publication_events WHERE publication=? ORDER BY id',(identifier,)).fetchall()]
   return result
 
 def mark_seen(w,owner,identifier):

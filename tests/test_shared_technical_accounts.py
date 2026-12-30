@@ -68,8 +68,9 @@ class SharedTechnicalAccounts(unittest.TestCase):
   delete_account(self.w,'boss',{'username':'reader','confirmed':True});delete_account(self.w,'boss',{'username':'reader','confirmed':True})
   with self.assertRaises(Unauthorized):self.w.session(token)
   with self.assertRaises(Unauthorized):self.w.login('reader',PASSWORD)
-  with self.assertRaises(Blocked):create(self.w,'boss',{'username':'reader','password':PASSWORD,'password_confirm':PASSWORD})
-  self.assertNotIn('reader',[r['username'] for r in account_access(self.w,'boss')])
+  create(self.w,'boss',{'username':'reader','password':'new-fixture-password-456','password_confirm':'new-fixture-password-456'})
+  fresh,_=self.w.login('reader','new-fixture-password-456');self.assertNotEqual(self.w.session(fresh)[0],'reader');self.assertEqual(self.w.projects(self.w.session(fresh)[0]),[])
+  self.assertEqual([r['username'] for r in account_access(self.w,'boss')].count('reader'),1)
   with self.w.workflow.connect() as db:self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM projects')],before);self.assertEqual(db.execute("SELECT COUNT(*) FROM account_admin_events WHERE action='deleted'").fetchone()[0],1)
  def test_http_shared_access_and_account_delete_csrf(self):
   doc,identifier=self.stored();self.approve(identifier);server=make_app(self.w,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

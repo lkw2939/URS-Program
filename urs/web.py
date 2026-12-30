@@ -167,7 +167,8 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 if not post and path == '/api/me':
                     from urs.word_source import capabilities
                     from urs.account_admin import allowed
-                    self.reply(200, {'username': owner, 'csrf': csrf, 'uploads': capabilities(),'can_create_accounts':allowed(workspace,owner),'can_manage_settings':allowed(workspace,owner),'can_confirm_submissions':can_confirm(workspace,owner)})
+                    from urs.account_admin import display_name
+                    self.reply(200, {'username': display_name(workspace,owner), 'csrf': csrf, 'uploads': capabilities(),'can_create_accounts':allowed(workspace,owner),'can_manage_settings':allowed(workspace,owner),'can_confirm_submissions':can_confirm(workspace,owner)})
                 elif path == '/api/admin/accounts':
                     from urs.account_admin import create,allowed
                     if not allowed(workspace,owner):raise AccessDenied('직원 계정은 지정된 관리자만 만들 수 있습니다.')

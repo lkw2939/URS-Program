@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "static/index.html",
-      "sha256": "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662",
+      "sha256": "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00",
       "accepted_previous": [
         "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a",
         "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd",
@@ -12,7 +12,8 @@
         "fb7ecf496447824e536ba8930056a5e0cb273c0f2cf28977936e7302275ba641",
         "55c6cece7c96724e58071dcb9c394e643cfd438977590dfb7c6250a83f65b2e7",
         "727aa43e9edeb4d9415efef7f8bbb81d9a4ea1bd89155c31ea13998cab5a2c62",
-        "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973"
+        "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973",
+        "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662"
       ],
       "allow_missing": false
     },
@@ -43,21 +44,25 @@
     },
     {
       "path": "static/shared-library.js",
-      "sha256": "b594aa9c29d75c5bb7b9074d5ccf462bd8b7f5ff3bc9f65cb7be8ec8eddb50aa",
+      "sha256": "8893b1c5eef6a4679b30c6c8383aaf8ad1a1e7a3e4cc5274f473982ac891ba03",
       "accepted_previous": [
         "c1342d18787bf4f800d428f1e29d2a6919a1efd6412674791be69fbd1f9d3551",
         "e87671e9db8ee8917696fbc8e0be5871d88069118ee78ee98fc3e69f10224219",
         "7b19e737297642dd2a380aeef1b074654f3d386fb7a9059f5f1f1c902ee0ea89",
-        "45e8f6ce2dcd006d4d8edae015622cf060d18493cb4114a4dfd95c81756beb54"
+        "45e8f6ce2dcd006d4d8edae015622cf060d18493cb4114a4dfd95c81756beb54",
+        "b594aa9c29d75c5bb7b9074d5ccf462bd8b7f5ff3bc9f65cb7be8ec8eddb50aa",
+        "ec047e0c63d959bb5ea90f8a0fc67fd1858db41b2f9cffa9e89d5f838e87c026"
       ],
       "allow_missing": true
     },
     {
       "path": "urs/account_admin.py",
-      "sha256": "3197540349c51eae768ca3a970c34d9e862b1e45ca55b9157c97e01fa798512a",
+      "sha256": "19b73493f337df6f7fe67fe4c242815231c162737bba9669438a08320bb22b14",
       "accepted_previous": [
         "262cbff099acc498ac0cade5e8bba0b01b9c806109701b7ade3560d5d795aa63",
-        "73e93df7df5cdc28035638d308793be23c6bdd56960bbc4345f06bd497d53020"
+        "73e93df7df5cdc28035638d308793be23c6bdd56960bbc4345f06bd497d53020",
+        "3197540349c51eae768ca3a970c34d9e862b1e45ca55b9157c97e01fa798512a",
+        "a1a1511e8dbeafe7b9bb784f26d3bf0ba9f1fc69e7245f8a45b6992491e6ceef"
       ],
       "allow_missing": false
     },
@@ -72,32 +77,35 @@
     },
     {
       "path": "urs/workspace.py",
-      "sha256": "4c4db1631353475a8108e1a56c1e55675bf266091a4319407a38988d7a6d9fc7",
+      "sha256": "0f29a4e01177bbf1f0ee520c92236f22db1e4d986ffd4fde0baed39803587e5d",
       "accepted_previous": [
         "b5369ee8da592a5a4e7af196c49f1b29ee7c0ec6d39fdfb723864b70c870a971",
-        "b9db9a66a26e0ef80ddeee4177fcd16495bf2898d6281d7ccae938417415434f"
+        "b9db9a66a26e0ef80ddeee4177fcd16495bf2898d6281d7ccae938417415434f",
+        "4c4db1631353475a8108e1a56c1e55675bf266091a4319407a38988d7a6d9fc7"
       ],
       "allow_missing": false
     },
     {
       "path": "urs/web.py",
-      "sha256": "bb48b4a3fff20fd2ab3d93b614d9bb47359b2f2998139083b553ea316b826d4b",
+      "sha256": "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787",
       "accepted_previous": [
         "0dfd6e639153a00b79a311e0316c9e68d9981a9bc612bbc1eb84b2952553b520",
         "48fbb9b5937ce147ca22fb6b0b100f836d0f79f9517a4b19c6fb815ae15fbfc0",
         "54e5fa384faabd062c1b42277a4153d6cb9d9e64c0d7e2ca4494a0dd82f6fb2a",
         "5017aab2a3a81bc150c4610089482674b24e13051fad795d12ca1c8a6616b328",
-        "f305883da8c30690bdb0142d32bfa739708db3f03071e541e489eb42ad7c446f"
+        "f305883da8c30690bdb0142d32bfa739708db3f03071e541e489eb42ad7c446f",
+        "bb48b4a3fff20fd2ab3d93b614d9bb47359b2f2998139083b553ea316b826d4b"
       ],
       "allow_missing": false
     },
     {
       "path": "urs/publications.py",
-      "sha256": "739dcd366ea8093ec1707ef382f7c2f1763d6b4629e995852234352f8251c5a1",
+      "sha256": "91fd72d624b5bf63b1aba60e8248d1a8fae85f0fc6326500e73e1d16af1669fa",
       "accepted_previous": [
         "2487a2863a81663235eca3fccf62357c33b434e5aeed0cb68b397d51a826a08e",
         "db52f4f8b53bba74ad5b140536f78ce5d7322c9b18dd3ad55fca48d70d6e26dd",
-        "331733bfa3ef47879e5910d4bcee0da089b68792fd6a10b1e37493bceaca44ee"
+        "331733bfa3ef47879e5910d4bcee0da089b68792fd6a10b1e37493bceaca44ee",
+        "739dcd366ea8093ec1707ef382f7c2f1763d6b4629e995852234352f8251c5a1"
       ],
       "allow_missing": true
     },

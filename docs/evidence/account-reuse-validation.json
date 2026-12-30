@@ -1,0 +1,19 @@
+{
+  "initial": "new unit4 and actual browser passed",
+  "final_before_stale_guard": "related unit/HTTP39 and actual browser passed",
+  "additional_targeted": "stale administrative target guard added; unit4 and relevant real browser rechecked; not an extra full regression suite",
+  "paid_calls": 0,
+  "operating_account_changes": false,
+  "production_deployment": "UNVERIFIED",
+  "sources": {
+    "urs/account_admin.py": "19b73493f337df6f7fe67fe4c242815231c162737bba9669438a08320bb22b14",
+    "urs/workspace.py": "0f29a4e01177bbf1f0ee520c92236f22db1e4d986ffd4fde0baed39803587e5d",
+    "urs/web.py": "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787",
+    "urs/publications.py": "91fd72d624b5bf63b1aba60e8248d1a8fae85f0fc6326500e73e1d16af1669fa",
+    "static/shared-library.js": "8893b1c5eef6a4679b30c6c8383aaf8ad1a1e7a3e4cc5274f473982ac891ba03",
+    "static/index.html": "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00",
+    "tests/test_account_reuse.py": "09f0366ca325adfafec17d582c4accedfaeaacf82c1b447fbc43136bec556f11",
+    "tests/browser_account_reuse.py": "3a83b7eebae218f4633773106adbe412d068dc63c681a1fe379c8f56fd01390f",
+    "docs/sharing-patch.json": "f8be015b8b24aa57470e3745ef053283d9d290afb32d329f1908af65edbdbbe4"
+  }
+}

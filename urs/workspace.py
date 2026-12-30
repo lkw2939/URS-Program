@@ -88,11 +88,13 @@ class Workspace:
         if not isinstance(name,str) or not name.strip():raise ValueError('직원 ID를 확인해 주세요.')
         salt=secrets.token_bytes(16);digest=self._password(password,salt)
         with self.workflow.connect() as db:
+            from urs.account_admin import resolve_login
+            login_name=name;name=resolve_login(db,name)
             if db.execute('SELECT 1 FROM users WHERE name=?',(name,)).fetchone() is None:
                 raise ValueError('등록된 직원 계정이 없습니다.')
             db.execute('UPDATE users SET salt=?,digest=? WHERE name=?',(salt,digest,name))
             db.execute('DELETE FROM sessions WHERE name=?',(name,))
-            db.execute('DELETE FROM attempts WHERE name=?',(name,))
+            db.execute('DELETE FROM attempts WHERE name=?',(login_name,))
 
     def login(self, name, password):
         if not isinstance(name, str) or not isinstance(password, str) or len(name) > 80 or len(password) > 256:
@@ -102,10 +104,12 @@ class Workspace:
             attempt = db.execute('SELECT * FROM attempts WHERE name=?', (name,)).fetchone()
             if attempt and attempt['failures'] >= 5 and now - attempt['since'] < 60:
                 raise Unauthorized('잠시 후 다시 로그인해 주세요.')
-            row = db.execute('SELECT * FROM users WHERE name=?', (name,)).fetchone()
+            from urs.account_admin import resolve_login
+            account=resolve_login(db,name)
+            row = db.execute('SELECT * FROM users WHERE name=?', (account,)).fetchone()
             salt = row['salt'] if row else b'unknown-user-salt'
             digest = self._password(password, salt)
-            valid = hmac.compare_digest(digest, row['digest'] if row else bytes(64)) and not db.execute('SELECT 1 FROM account_deleted WHERE username=?',(name,)).fetchone()
+            valid = hmac.compare_digest(digest, row['digest'] if row else bytes(64)) and not db.execute('SELECT 1 FROM account_deleted WHERE username=?',(account,)).fetchone()
             if not valid:
                 failures = attempt['failures'] + 1 if attempt and now - attempt['since'] < 60 else 1
                 since = attempt['since'] if failures > 1 else now
@@ -115,7 +119,7 @@ class Workspace:
                 token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
                 db.execute('DELETE FROM sessions WHERE expires<?', (now,))
                 db.execute('INSERT INTO sessions VALUES(?,?,?,?)',
-                           (hashlib.sha256(token.encode()).hexdigest(), name, csrf, now + 8 * 3600))
+                           (hashlib.sha256(token.encode()).hexdigest(), account, csrf, now + 8 * 3600))
         if not valid:
             raise Unauthorized('로그인 정보를 확인해 주세요.')
         return token, csrf

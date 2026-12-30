@@ -1,5 +1,5 @@
 {
-  "scope": "Register boot task without stopping the current server, activate boot and clear stale stop marker; two initial PS7 function checks plus targeted marker correction; no native Windows verification, paid API or customer-data changes",
+  "scope": "Deleted visible login may be recreated as distinct new identity, archived private data/roles/sessions not inherited, friendly UI and stale-management target protection; focused unit/HTTP/browser validation recorded; no paid API or operating account changes; PC deployment unverified",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -18,8 +18,8 @@
       "sha256": "122ab8d33e3336fe84498c5b4f69c05a213c594fda794ec011a18244ff41017b"
     },
     "AGENTS.md": {
-      "bytes": 20306,
-      "sha256": "38fec44f438b1a4f88f4d3ebfa4c48c13c2f926f0a536aaf88b338efce8236f5"
+      "bytes": 21101,
+      "sha256": "1dd3a7ffefabb6783a5ed9ad4b62670eb192c8445a6e6330607ff697417fe844"
     },
     "DOWNLOAD-START-HERE.md": {
       "bytes": 4262,
@@ -70,12 +70,12 @@
       "sha256": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d"
     },
     "docs/HANDOFF.md": {
-      "bytes": 228769,
-      "sha256": "bd76a33237d2191a6aef5a1b4f70a84a6f5177017f52568a380278cd66c14925"
+      "bytes": 230081,
+      "sha256": "75bc844a861fdf0be3762da5c3a5daffee3ec6334d42f7d416659e9155fb58b6"
     },
     "docs/PROGRESS.md": {
-      "bytes": 207721,
-      "sha256": "f9ddd9c340bffd28d91a0d5d3d9a0d4ccaa680af0263002454eaba089063c4e8"
+      "bytes": 208605,
+      "sha256": "1f656b2c5349c2e11237820b8bb50c53910b83671c9585fcacb0615193ac9e08"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 235770,
-      "sha256": "e207329435e2712a6b1200ac109f14a7b77caa4d7a6a9e046d9b66c3470d0798"
+      "bytes": 236654,
+      "sha256": "4079c52194472ba7b4799fcfec219dd9413f42bc03cf794517d8a7105c55012f"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -116,6 +116,10 @@
     "docs/css-only-layout.md": {
       "bytes": 2552,
       "sha256": "9ac22580dcfbd6e57721f747ec9b7a1582b4fd64fd9845d08f4655d57de4c4e4"
+    },
+    "docs/deleted-login-reuse.md": {
+      "bytes": 3534,
+      "sha256": "4bd3090c2edacebef3f366351e08c45fabf9810c778e7ee3524e5077d9be3145"
     },
     "docs/direct-html-report.md": {
       "bytes": 5055,
@@ -180,6 +184,62 @@
     "docs/evidence/account-delete-pass2.png": {
       "bytes": 54776,
       "sha256": "9da61d349b37dc6c3d4325b17f280d2b2303d5ea3a0ce531d6d5fd9e68081abe"
+    },
+    "docs/evidence/account-reuse-admin-pass1.png": {
+      "bytes": 58909,
+      "sha256": "26f829497be7f1d40463d2e10ba8439a827c0bdcf3c878a11f0e654af5fd6f99"
+    },
+    "docs/evidence/account-reuse-admin-pass2.png": {
+      "bytes": 58961,
+      "sha256": "853446eb3be3efc2ba5186f5b36f0a0040285fd7ed40e82719fbd483d3ddbf38"
+    },
+    "docs/evidence/account-reuse-browser-pass1.txt": {
+      "bytes": 402,
+      "sha256": "91fb31222b8d7275e818ac4d40d8954f286f19fedf928e64c69b7db2973319ed"
+    },
+    "docs/evidence/account-reuse-final-0.txt": {
+      "bytes": 102,
+      "sha256": "a425f6ef4f42b16a8ae654962d6fd47c85c552e2c6c9979ad6db68abfbf519db"
+    },
+    "docs/evidence/account-reuse-final-1.txt": {
+      "bytes": 105,
+      "sha256": "f93a43dd17aba019ed1f5fdb7dba0dde13c588895db0cbfa5578a2a7a19e1a22"
+    },
+    "docs/evidence/account-reuse-final-2.txt": {
+      "bytes": 123,
+      "sha256": "6a88298e037d36fee71ea92a14d25838e2ffc8282e009fed33b7a6a7d104cbaa"
+    },
+    "docs/evidence/account-reuse-final-3.txt": {
+      "bytes": 104,
+      "sha256": "b15abe2ddb92d47bc45f8dce5b064b758f4ecad1d99b3dcd23015be812a2cad3"
+    },
+    "docs/evidence/account-reuse-final-4.txt": {
+      "bytes": 402,
+      "sha256": "4a118ee9acdbc3905157cecff8c62836fc25b57b6a5f050b41cf31d8ee6c7629"
+    },
+    "docs/evidence/account-reuse-member-pass1.png": {
+      "bytes": 31582,
+      "sha256": "493ab08e67a6002e9eb079f9dcb32f7ae3049339c1093be871270feacbafad52"
+    },
+    "docs/evidence/account-reuse-member-pass2.png": {
+      "bytes": 31380,
+      "sha256": "04755c58d8d0c1e289a053f9cf5c634e8bf4e44622c4cac389e27192c191f230"
+    },
+    "docs/evidence/account-reuse-ref-browser.txt": {
+      "bytes": 402,
+      "sha256": "4a118ee9acdbc3905157cecff8c62836fc25b57b6a5f050b41cf31d8ee6c7629"
+    },
+    "docs/evidence/account-reuse-ref-targeted.txt": {
+      "bytes": 102,
+      "sha256": "2df03584ddc2f6a03b3694eb6878e9227b1f4b78bea8590638499e83a13e49cb"
+    },
+    "docs/evidence/account-reuse-unit-pass1.txt": {
+      "bytes": 102,
+      "sha256": "ccb4f90adaa8cda411c5043488a6bcf20bd4780ba0a4071c4b3552a5d1676fb1"
+    },
+    "docs/evidence/account-reuse-validation.json": {
+      "bytes": 1268,
+      "sha256": "3d88305f749bb6c8db7389a2f4f7634efe2aa5ed336cf54cbf7c7c591c4cb982"
     },
     "docs/evidence/ai-settings-desktop.png": {
       "bytes": 91650,
@@ -1730,12 +1790,12 @@
       "sha256": "8eb89a64e0c8d210c81fc9253cb2e66a81f2236106bc542cb6cd7f6949023c4b"
     },
     "docs/shared-technical-account-delete.md": {
-      "bytes": 4696,
-      "sha256": "a45e2f5497127a7153b0963fd98fe44a5ce1572e2e437c59fa7776b74c321cbf"
+      "bytes": 4801,
+      "sha256": "4329fa904aa4fb8a34f592c1100fd8f90d8c552eb8328f717233a3630b00e73b"
     },
     "docs/sharing-patch.json": {
-      "bytes": 6594,
-      "sha256": "71aa88af85b5963ee1f17f8d31e4504afc886bbe0b29e32cff4111c427d77903"
+      "bytes": 7202,
+      "sha256": "f8be015b8b24aa57470e3745ef053283d9d290afb32d329f1908af65edbdbbe4"
     },
     "docs/single-post-css-review.md": {
       "bytes": 3842,
@@ -1786,8 +1846,8 @@
       "sha256": "c8083ff15ceb0531e0eeb4e5badfce45184b2b91af2ca089431edc0ee254465c"
     },
     "docs/validation-report.md": {
-      "bytes": 235878,
-      "sha256": "727e99d47fb2c5060472979b4ff2d9d2a85297f7aaf0a54809c66ef50aef0f31"
+      "bytes": 236762,
+      "sha256": "af9cb8f9cf5d747de7226fb631b4677febc956ddb491030643d13794242c185f"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1890,8 +1950,8 @@
       "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
     },
     "static/index.html": {
-      "bytes": 25364,
-      "sha256": "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662"
+      "bytes": 25494,
+      "sha256": "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00"
     },
     "static/report-text-edit.js": {
       "bytes": 5892,
@@ -1910,8 +1970,8 @@
       "sha256": "899ac689725ac8577f731295a19ecbb70816f41d7de76fb65f0c3dee72522ff9"
     },
     "static/shared-library.js": {
-      "bytes": 17532,
-      "sha256": "b594aa9c29d75c5bb7b9074d5ccf462bd8b7f5ff3bc9f65cb7be8ec8eddb50aa"
+      "bytes": 17656,
+      "sha256": "8893b1c5eef6a4679b30c6c8383aaf8ad1a1e7a3e4cc5274f473982ac891ba03"
     },
     "static/technical-report.css": {
       "bytes": 3754,
@@ -1928,6 +1988,10 @@
     "tests/browser_account_admin.py": {
       "bytes": 5989,
       "sha256": "b21955011f2c444ab29ce0c46b857d8ba0a24f40058270dcf3e7c88901e19404"
+    },
+    "tests/browser_account_reuse.py": {
+      "bytes": 5979,
+      "sha256": "3a83b7eebae218f4633773106adbe412d068dc63c681a1fe379c8f56fd01390f"
     },
     "tests/browser_correction_flow.py": {
       "bytes": 12943,
@@ -2125,6 +2189,10 @@
       "bytes": 4546,
       "sha256": "9a2d928a26c839f5ba2b83e8d0be4aae6043bbe5d99c1aff1f8073a26ee8de47"
     },
+    "tests/test_account_reuse.py": {
+      "bytes": 5429,
+      "sha256": "09f0366ca325adfafec17d582c4accedfaeaacf82c1b447fbc43136bec556f11"
+    },
     "tests/test_ai_and_evaluation.py": {
       "bytes": 7240,
       "sha256": "84ee991106cfe67ba13af66e3b428ea86fac1881cd837043460bd049fc091d46"
@@ -2242,8 +2310,8 @@
       "sha256": "16f75ab1ae185ff505bad042564025b3dfa7c84863ccc1bdaeb91349819c8050"
     },
     "tests/test_shared_technical_accounts.py": {
-      "bytes": 8785,
-      "sha256": "52183b344a12cbf3034a03de0170eda587cf4bbd29a4f185e82805f8329d80b2"
+      "bytes": 8976,
+      "sha256": "eaa07df76badfebbc2d56cfa229acd022a343e3321c5acacf06b7991f61bd1de"
     },
     "tests/test_targets.py": {
       "bytes": 16185,
@@ -2318,8 +2386,8 @@
       "sha256": "36933dc1b8bdd7e181543d054ecb4eefc20241217c03293ab871f8cd9b051a35"
     },
     "urs/account_admin.py": {
-      "bytes": 8877,
-      "sha256": "3197540349c51eae768ca3a970c34d9e862b1e45ca55b9157c97e01fa798512a"
+      "bytes": 11498,
+      "sha256": "19b73493f337df6f7fe67fe4c242815231c162737bba9669438a08320bb22b14"
     },
     "urs/ai.py": {
       "bytes": 13302,
@@ -2422,8 +2490,8 @@
       "sha256": "19375e2dc928d49c52aa7561d502b7574096ddbe19c0bada23465226641c9663"
     },
     "urs/publications.py": {
-      "bytes": 21135,
-      "sha256": "739dcd366ea8093ec1707ef382f7c2f1763d6b4629e995852234352f8251c5a1"
+      "bytes": 21459,
+      "sha256": "91fd72d624b5bf63b1aba60e8248d1a8fae85f0fc6326500e73e1d16af1669fa"
     },
     "urs/quality.py": {
       "bytes": 4058,
@@ -2530,8 +2598,8 @@
       "sha256": "efa63924d6e96b44655017ac104d4827c9b4a0b9d204b13a9169e62f60d78f2c"
     },
     "urs/web.py": {
-      "bytes": 40385,
-      "sha256": "bb48b4a3fff20fd2ab3d93b614d9bb47359b2f2998139083b553ea316b826d4b"
+      "bytes": 40472,
+      "sha256": "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787"
     },
     "urs/word_source.py": {
       "bytes": 3457,
@@ -2542,8 +2610,8 @@
       "sha256": "55899827275a87034332572731effa8a236fdab6737266693e394938519ca52f"
     },
     "urs/workspace.py": {
-      "bytes": 27459,
-      "sha256": "4c4db1631353475a8108e1a56c1e55675bf266091a4319407a38988d7a6d9fc7"
+      "bytes": 27685,
+      "sha256": "0f29a4e01177bbf1f0ee520c92236f22db1e4d986ffd4fde0baed39803587e5d"
     },
     "windows_always_on.py": {
       "bytes": 7524,

@@ -126,10 +126,16 @@ Read docs/HANDOFF.md and docs/checklist.md before continuing work.
 
 - Shared URS may link the same stored report version/hash technical result using the original integrated renderer and email composer, never a newly generated summary or arbitrary private-workspace redirect. Keep technical-file upload removed. Existing published attachments require current confirmer action; new submitted stored reports may snapshot a matching existing analysis for approval. Retain immutable source/snapshot/audit and protect private PDF/workspace/note writes.
 - Shared email selection/edit/languages/copy remain free; reuse matching saved English. Missing English requires the established cost quote and explicit consent, with only selected questions sent; no automatic paid call. Shared translations append to shared cache, not original reports/verdicts/notes.
-- Only the sole designated administrator may remove staff accounts. Reject self/admin deletion, revoke sessions and confirmation capability, exclude from active lists, block login and ID reuse, preserve documents/identity/audit. Account deletion is access removal, not physical destruction of all historical data. Never claim actual operating SG4 verification or Windows application based on mock results.
+- Only the sole designated administrator may remove staff accounts. Reject self/admin deletion, revoke sessions and confirmation capability, exclude from active lists, block deleted identities from login, preserve documents/identity/audit. Account deletion is access removal, not physical destruction of all historical data. Never claim actual operating SG4 verification or Windows application based on mock results.
 
 
 ## Patching must resume the verified server
 
 - Future PC patch commands use the latest WINDOWS-SHARING-UPDATE.ps1 with the matching pinned manifest. Download/hash preflight before stopping, wait for the owned scheduled task to drain, back up, apply, restart and verify fresh readiness plus the child-owned port and actual URS HTTP. Do not treat a Stop request or process-start return as completion.
 - Recover old code and restart after application failures, preserving the current DB and all job records. Never force-stop jobs, auto-retry paid calls, overwrite unrelated local changes, auto-pull, or mutate another task. Healthy identical installs should not restart unnecessarily. External connection success/failure is separate; resume only an existing owned registration and never claim registration/reboot/native execution from fixtures.
+
+
+## Reusing a deleted staff login (latest user requirement)
+
+- Administrator may create the same visible login after its previous account was deleted. Active duplicate logins still fail. Use a distinct new identity/password and current explicit role; do not reactivate the archived account, rename historical document owners or grant old private projects/submissions/roles/sessions. Repeated delete/recreate must remain isolated.
+- Keep visible login IDs in account management, session headers and publisher labels; archived authorship may be labelled deleted. Server-side identity determines “my submissions”, never a reused display name. Retain all old source/audit records and reject direct login with hidden identity keys. Update the creation hint with the changed behavior.
