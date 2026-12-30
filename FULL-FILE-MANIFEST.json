@@ -1,5 +1,5 @@
 {
-  "scope": "Verified graceful update shutdown, automatic server restart, old-code recovery on failures and registered external resume; two PowerShell7 fixture passes and final encoding/entrypoint5 passed; native Windows deployment unverified, no app/customer DB or paid API changes",
+  "scope": "Register boot task without stopping the current server, activate boot and clear stale stop marker; two initial PS7 function checks plus targeted marker correction; no native Windows verification, paid API or customer-data changes",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -50,8 +50,8 @@
       "sha256": "45cdba2fc41390fbd3037d78910906fc515bcc2fa483a655bd94a7f3277bec3a"
     },
     "WINDOWS-AUTOSTART.ps1": {
-      "bytes": 13058,
-      "sha256": "d02b36f90b3687ff00dc967a09c09af7bc08651ac126ebe152c5d8534fcb4242"
+      "bytes": 14040,
+      "sha256": "2d15ae0cd661de9a83174efe42928541db8ebcf599e075eabc01222612fae70e"
     },
     "WINDOWS-PUBLIC.ps1": {
       "bytes": 15443,
@@ -70,12 +70,12 @@
       "sha256": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d"
     },
     "docs/HANDOFF.md": {
-      "bytes": 227847,
-      "sha256": "8365a1316ec0ff023204745f165564db523f7206d46ff1bac52023ec7a38a163"
+      "bytes": 228769,
+      "sha256": "bd76a33237d2191a6aef5a1b4f70a84a6f5177017f52568a380278cd66c14925"
     },
     "docs/PROGRESS.md": {
-      "bytes": 206799,
-      "sha256": "7c908df75766dd932bd10a210c4a3052f0282bb92bb5a6e421161a422078c05d"
+      "bytes": 207721,
+      "sha256": "f9ddd9c340bffd28d91a0d5d3d9a0d4ccaa680af0263002454eaba089063c4e8"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 234848,
-      "sha256": "bf485a8e29a3de8fe31037fbf24e22598a1cc07caeb280ee37aa6c9c320cf0f9"
+      "bytes": 235770,
+      "sha256": "e207329435e2712a6b1200ac109f14a7b77caa4d7a6a9e046d9b66c3470d0798"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -688,6 +688,18 @@
     "docs/evidence/publication-review-pass2.png": {
       "bytes": 41835,
       "sha256": "f0c386294aa4a70f391a20c4e69c24b9dd1ad97d4963c3d978bbe1394ffdf450"
+    },
+    "docs/evidence/register-only-pass1.json": {
+      "bytes": 995,
+      "sha256": "ad44389e730d5a3102750d8d0598d22da04a535499ad2628e269f65c164d1810"
+    },
+    "docs/evidence/register-only-pass2.json": {
+      "bytes": 995,
+      "sha256": "b9c4c1aefaf13007c636729bc6fa6d4532e6e0ffc1c6865b6986a85b9ee15a3f"
+    },
+    "docs/evidence/register-stop-marker.json": {
+      "bytes": 640,
+      "sha256": "3751e7548f0bfb3c880efd19f993dbf525c8aa94c7c2232c77bab4c504a075ba"
     },
     "docs/evidence/reinspection-review.json": {
       "bytes": 2085,
@@ -1677,6 +1689,10 @@
       "bytes": 2300,
       "sha256": "8bdff6e61f902f28f1e6c66592c9ec933d266d27ca1bd5408e2abd10db76eccb"
     },
+    "docs/register-without-stopping.md": {
+      "bytes": 2781,
+      "sha256": "4c8c101f41035631724e74de13ba242eaa67d766dcd8a70565933ef797a82b16"
+    },
     "docs/reinspection.md": {
       "bytes": 2835,
       "sha256": "6eb532522d71bf160195abcec9f0afe955a339c8aacef02a52a1c8b0689bb799"
@@ -1770,8 +1786,8 @@
       "sha256": "c8083ff15ceb0531e0eeb4e5badfce45184b2b91af2ca089431edc0ee254465c"
     },
     "docs/validation-report.md": {
-      "bytes": 234956,
-      "sha256": "f020f425ebabd436b321c531ab97c01c95a6ef52f910cc5db2da1f1dc957d246"
+      "bytes": 235878,
+      "sha256": "727e99d47fb2c5060472979b4ff2d9d2a85297f7aaf0a54809c66ef50aef0f31"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -2044,6 +2060,14 @@
     "tests/browser_workflow.py": {
       "bytes": 14830,
       "sha256": "613788411578bd2c8df7ac56ab85fdc90b74ca26ada646f2c18b0d0e99426253"
+    },
+    "tests/check_register_only.ps1": {
+      "bytes": 4489,
+      "sha256": "361d97e3b34076a536855b7fad99d9545cc3ad7b6c7416bcf5faa7ec6a39eda0"
+    },
+    "tests/check_registration_stop_marker.ps1": {
+      "bytes": 2003,
+      "sha256": "9a959cf4e48b5db80d2f358f6a3306caf43c868d650bb44f1ce0399c54d5bfe2"
     },
     "tests/check_startup_recovery.ps1": {
       "bytes": 4763,

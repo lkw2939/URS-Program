@@ -1,0 +1,21 @@
+{
+  "pass": 2,
+  "checks": [
+    {
+      "script": "tests/check_register_only.ps1",
+      "exit": 0,
+      "output": "PASS 2: actual registration function saved boot/delay20/LocalService/limit0/retry/IgnoreNew/action and one-backslash root, refused unexpected saved principal; actual Register branches exit before starting/stopping. Windows task cmdlets mocked; active PC and reboot not verified.\n"
+    },
+    {
+      "script": "tests/check_zrok_startup.ps1",
+      "exit": 0,
+      "output": "PASS 2: PS syntax + actual profile-copy/ownership/registry-no-BOM/preservation + task guard + local/public health distinction. No token/API/Windows ACL or scheduler used. Native Windows boot remains unverified.\n"
+    }
+  ],
+  "native_Windows": "UNVERIFIED",
+  "paid_calls": 0,
+  "sources": {
+    "WINDOWS-AUTOSTART.ps1": "690bfe37e428d34162cd06aaae102c7e844afcfcacf5c724013ab370b80b3482",
+    "tests/check_register_only.ps1": "361d97e3b34076a536855b7fad99d9545cc3ad7b6c7416bcf5faa7ec6a39eda0"
+  }
+}

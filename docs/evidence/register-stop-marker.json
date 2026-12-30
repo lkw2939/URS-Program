@@ -1,0 +1,10 @@
+{
+  "scope": "Additional narrowly scoped correction found after two initial passes: stale graceful-stop marker blocked next boot",
+  "exit": 0,
+  "output": "PASS targeted marker correction: real helper clears only old stop marker, enables owned task, repeats safely, preserves fixture document, no start/stop; both Register branches invoke it. Native scheduler mocked.\n",
+  "native_Windows": "UNVERIFIED",
+  "sources": {
+    "WINDOWS-AUTOSTART.ps1": "2d15ae0cd661de9a83174efe42928541db8ebcf599e075eabc01222612fae70e",
+    "tests/check_registration_stop_marker.ps1": "9a959cf4e48b5db80d2f358f6a3306caf43c868d650bb44f1ce0399c54d5bfe2"
+  }
+}

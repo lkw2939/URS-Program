@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('Install','Repair','Start','Stop','Status')][string]$Action='Install',
+    [ValidateSet('Install','Repair','Register','Start','Stop','Status')][string]$Action='Install',
     [string]$AppRoot=(Join-Path $env:LOCALAPPDATA 'URS-Program'),
     [string]$HostRoot=(Join-Path $env:LOCALAPPDATA 'URS-Host'),
     [string]$OwnerSid=([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)
@@ -54,6 +54,26 @@ function Grant-ParentMetadata([string[]]$paths){
         }
     }
 }
+function Enable-RegisteredHost {
+    $stopMarker=Join-Path $Control 'stop.requested'
+    if(Test-Path -LiteralPath $stopMarker){Remove-Item -LiteralPath $stopMarker -ErrorAction Stop}
+    Enable-ScheduledTask -TaskPath '\' -TaskName $TaskName | Out-Null
+}
+function Register-HostTask {
+    $arguments=$ExpectedArguments
+    $run=New-ScheduledTaskAction -Execute $PythonW -Argument $arguments -WorkingDirectory $AppRoot
+    $trigger=New-ScheduledTaskTrigger -AtStartup;$trigger.Delay='PT20S'
+    $settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+    $principal=New-ScheduledTaskPrincipal -UserId 'S-1-5-19' -LogonType ServiceAccount -RunLevel Limited
+    $definition=New-ScheduledTask -Action $run -Trigger $trigger -Settings $settings -Principal $principal -Description $Description
+    Register-ScheduledTask -TaskPath '\' -TaskName $TaskName -InputObject $definition -Force | Out-Null
+    $registered=Read-Task
+    if(-not $registered -or $registered.Principal.LogonType -ne 'ServiceAccount' -or [Xml.XmlConvert]::ToTimeSpan($registered.Settings.ExecutionTimeLimit) -ne [TimeSpan]::Zero){throw '자동 실행 등록값을 확인하지 못했습니다. 완료로 표시하지 않습니다.'}
+    $runSid=$registered.Principal.UserId
+    if($runSid -notlike 'S-1-*'){$runSid=(New-Object Security.Principal.NTAccount($runSid)).Translate([Security.Principal.SecurityIdentifier]).Value}
+    if($runSid -ne 'S-1-5-19' -or $registered.Principal.RunLevel -ne 'Limited'){throw '제한된 LocalService 계정으로 등록되지 않았습니다.'}
+    return $registered
+}
 function Show-Status {
     $task=Read-Task
     $statusFile=Join-Path $Control 'status.json'
@@ -71,13 +91,18 @@ function Show-Status {
 }
 try {
     if(-not(Test-Path -LiteralPath $Python) -or -not(Test-Path -LiteralPath (Join-Path $AppRoot '.runtime\workspace.sqlite'))){throw 'PC용 URS 설치와 데이터 복원을 먼저 완료하세요.'}
-    if($Action -in @('Install','Repair')){
+    if($Action -in @('Install','Repair','Register')){
         if(-not(Test-Path -LiteralPath $PythonW)){throw '설치된 Python의 pythonw.exe를 찾지 못했습니다.'}
         if(Test-Path -LiteralPath $HostRoot){Read-Owner}else{
             New-Item -ItemType Directory -Path $HostRoot | Out-Null
             @{OwnerSid=$OwnerSid;AppRoot=$AppRoot;Version=1} | ConvertTo-Json | Set-Content -LiteralPath $Marker -Encoding UTF8
         }
         $old=Read-Task
+        if($old -and $old.State -eq 'Running' -and $Action -eq 'Register'){
+            Enable-RegisteredHost
+            Show-Info '이미 소유한 URS 자동 실행 작업이 실행 중입니다. 현재 서버를 유지했습니다. 외부 연결 등록을 계속 진행하세요.'
+            exit 0
+        }
         if($old -and $old.State -eq 'Running'){
             if($Action -ne 'Repair'){throw '자동 실행 서버가 이미 실행 중입니다. 현재 작업을 보존했습니다. 상태 확인이나 Stop을 먼저 사용하세요.'}
             Disable-ScheduledTask -TaskPath '\' -TaskName $TaskName | Out-Null
@@ -106,18 +131,12 @@ try {
         Grant-Service $HostRoot 'RX'
         Grant-Service $Control 'M'
         @{PLAYWRIGHT_BROWSERS_PATH=$browsers;TEMP=$temp;TMP=$temp} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Control 'environment.json') -Encoding UTF8
-        $arguments=$ExpectedArguments
-        $run=New-ScheduledTaskAction -Execute $PythonW -Argument $arguments -WorkingDirectory $AppRoot
-        $trigger=New-ScheduledTaskTrigger -AtStartup;$trigger.Delay='PT20S'
-        $settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-        $principal=New-ScheduledTaskPrincipal -UserId 'S-1-5-19' -LogonType ServiceAccount -RunLevel Limited
-        $definition=New-ScheduledTask -Action $run -Trigger $trigger -Settings $settings -Principal $principal -Description $Description
-        Register-ScheduledTask -TaskPath '\' -TaskName $TaskName -InputObject $definition -Force | Out-Null
-        $registered=Read-Task
-        if(-not $registered -or $registered.Principal.LogonType -ne 'ServiceAccount' -or [Xml.XmlConvert]::ToTimeSpan($registered.Settings.ExecutionTimeLimit) -ne [TimeSpan]::Zero){throw '자동 실행 등록값을 확인하지 못했습니다. 완료로 표시하지 않습니다.'}
-        $runSid=$registered.Principal.UserId
-        if($runSid -notlike 'S-1-*'){$runSid=(New-Object Security.Principal.NTAccount($runSid)).Translate([Security.Principal.SecurityIdentifier]).Value}
-        if($runSid -ne 'S-1-5-19' -or $registered.Principal.RunLevel -ne 'Limited'){throw '제한된 LocalService 계정으로 등록되지 않았습니다.'}
+        [void](Register-HostTask)
+        if($Action -eq 'Register'){
+            Enable-RegisteredHost
+            Show-Info '부팅 자동 실행 작업 등록 완료. 현재 켜진 URS는 종료하거나 다시 시작하지 않았습니다. 외부 연결 등록을 계속 진행하세요. 로그인 전 동작은 재부팅 후 확인해야 합니다.'
+            exit 0
+        }
         if($Action -eq 'Install'){
             # Keep original AC sleep value before an optional, explicitly confirmed change.
             $sleepChoice=[Windows.Forms.MessageBox]::Show('전원 연결 중에는 절전 모드에 들어가지 않도록 바꿀까요? 화면 꺼짐과 배터리 설정은 유지합니다. 절전 중에는 URS 접속이 끊깁니다.','URS 상시 운영',[Windows.Forms.MessageBoxButtons]::YesNo)
