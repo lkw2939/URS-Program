@@ -28,7 +28,9 @@ def main():
     def login(who):
      c=browser.new_context(viewport={'width':1280,'height':1000});page=c.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto(base);page.get_by_label('직원 ID',exact=True).fill(who);page.get_by_label('비밀번호',exact=True).fill(PASSWORD);page.get_by_role('button',name='로그인',exact=True).click();page.locator('#workspace').wait_for(state='visible');page.locator('#library-list .library-item summary').click();return c,page
     ac,admin=login('boss');rc,reader=login('reader');assert reader.get_by_role('button',name='기술분석 결과 연결').count()==0
-    admin.once('dialog',lambda d:d.accept());admin.get_by_role('button',name='기술분석 결과 연결',exact=True).click();admin.locator('#library-state').filter(has_text='기술분석 결과 연결 완료').wait_for()
+    admin.once('dialog',lambda d:d.accept())
+    with admin.expect_popup() as linked:admin.get_by_role('button',name='기술분석 결과 연결',exact=True).click()
+    linked.value.wait_for_url('**/technical-report.html');linked.value.close()
     reader.locator('#refresh-library').click();link=reader.locator('#library-list').get_by_role('link',name='기술분석 결과 보기',exact=True);link.wait_for()
     with reader.expect_popup() as popup:link.click()
     report=popup.value;report.on('pageerror',lambda e:errors.append(str(e)));report.wait_for_load_state();report.locator('#email-language').wait_for();assert report.locator('#email-language').input_value()=='en';assert report.locator('#technical-findings').inner_text().find('모의 운전 조건')>=0;assert report.locator('[data-note-save]').count()==0

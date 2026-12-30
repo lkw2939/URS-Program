@@ -1,0 +1,21 @@
+......F..
+======================================================================
+FAIL: test_new_review_excludes_old_analysis_questions (test_customer_questions.CustomerQuestionTests.test_new_review_excludes_old_analysis_questions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/urs-ai-report-github/tests/test_customer_questions.py", line 59, in test_new_review_excludes_old_analysis_questions
+    self.review({'status':'PASS','issues':[],'customer_questions':[self.question(question_ko='최신 시험 조건은 무엇인가요?')]});data=customer_questions.collect(self.w,'a',self.doc);self.assertEqual([q['question'] for q in data['questions']],['최신 시험 조건은 무엇인가요?']);self.assertFalse(data['analysis_used'])
+                                                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['최신 시험 조건은 무엇인가요?', '이전 기술분석 질문인가요?'] != ['최신 시험 조건은 무엇인가요?']
+
+First list contains 1 additional elements.
+First extra element 1:
+'이전 기술분석 질문인가요?'
+
+- ['최신 시험 조건은 무엇인가요?', '이전 기술분석 질문인가요?']
++ ['최신 시험 조건은 무엇인가요?']
+
+----------------------------------------------------------------------
+Ran 9 tests in 16.134s
+
+FAILED (failures=1)

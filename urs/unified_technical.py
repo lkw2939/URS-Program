@@ -12,9 +12,9 @@ def when(value):
  try:return datetime.fromisoformat(value).astimezone(timezone(timedelta(hours=9))).strftime('%Y-%m-%d %H:%M (한국시간)')
  except (ValueError,TypeError):return str(value or '기록 일시 미확인')
 def question_id(q):return digest({k:q[k] for k in ('question','pages','title','source_en','details')})
-def saved_data(w,owner,document):
+def saved_data(w,owner,document,revision=None):
  """Read recorded prose/answers without entering a workflow stage or granting approval."""
- data=collect(w,owner,document)
+ data=collect(w,owner,document,revision=revision)
  record=data['analysis_record'];body=data['analysis_body'];data['completed']=bool(body is not None and data['analysis_used'])
  data['fingerprint']=digest({'report':data['html_sha256'],'questions':data['question_fingerprint'],'analysis':{k:record.get(k) for k in ('attempt','created','status','state','reason')} if record else None,'body':body})
  with w.workflow.connect() as db:rows=db.execute("SELECT payload FROM artifacts WHERE document=? AND revision=? AND kind LIKE 'technical-question-note:%' ORDER BY rowid",(document,data['revision'])).fetchall()

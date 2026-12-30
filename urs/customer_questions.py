@@ -15,10 +15,14 @@ def _when(value):
  try:return datetime.fromisoformat(value).replace(tzinfo=timezone.utc) if datetime.fromisoformat(value).tzinfo is None else datetime.fromisoformat(value)
  except (TypeError,ValueError):return None
 
-def collect(workspace,owner,document):
- original=workspace.original(owner,document);selected=workspace.report_availability(owner,document)['selected']
- if not selected:raise Blocked('열람 가능한 저장 보고서가 없습니다.')
- revision=selected['revision'];html=workspace.report_html(owner,document,revision=revision);target=f'displayed:{document}:{revision}'
+def collect(workspace,owner,document,revision=None):
+ original=workspace.original(owner,document)
+ if revision is None:
+  selected=workspace.report_availability(owner,document)['selected']
+  if not selected:raise Blocked('열람 가능한 저장 보고서가 없습니다.')
+  revision=selected['revision']
+ elif type(revision) is not int or revision<1:raise Blocked('게시된 보고서 버전 정보를 확인할 수 없습니다.')
+ html=workspace.report_html(owner,document,revision=revision);target=f'displayed:{document}:{revision}'
  from urs.review_policy import customer_context
  from urs.review_state import assessment
  source=assessment(workspace,owner,document,revision).get('source');findings=customer_context(workspace,target)

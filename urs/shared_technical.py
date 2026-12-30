@@ -6,12 +6,19 @@ from urs.workspace import AccessDenied
 from urs.account_admin import can_confirm_db
 KEYS=('document','name','revision','analysis_record','analysis_body','completed','fingerprint','question_fingerprint','questions','page_count','html_sha256')
 
-def matching(w,owner,source,report_sha256):
+def matching(w,owner,source,report_sha256,strict=False):
  from urs.unified_technical import saved_data
- if source.get('kind')!='stored':return None
- try:data=saved_data(w,owner,source['document'])
- except Blocked:return None
- if data['revision']!=source['revision'] or data['html_sha256']!=report_sha256 or not data['completed']:return None
+ try:
+  if source.get('kind')!='stored':raise Blocked('프로그램 저장 보고서의 연결 정보가 없습니다.')
+  data=saved_data(w,owner,source['document'],revision=source['revision'])
+  if data['revision']!=source['revision'] or data['html_sha256']!=report_sha256:raise Blocked('공유한 URS와 저장 보고서의 버전 또는 파일 지문이 다릅니다. 다른 결과로 바꾸지 않았습니다.')
+  if not data['completed']:
+   record=data.get('analysis_record') or {}
+   reason=record.get('reason') or '해당 버전에 저장된 기술분석 결과가 없습니다.'
+   raise Blocked('공유 보고서 버전 '+str(source['revision'])+' 연결 불가: '+reason+' 기술분석을 자동 실행하지 않았습니다.')
+ except Blocked:
+  if strict:raise
+  return None
  result={k:data[k] for k in KEYS};payload=json.dumps(result,ensure_ascii=False).encode()
  if len(payload)>10*1024*1024:raise Blocked('기술분석 결과가 공유 저장 한도를 넘습니다.')
  return payload
@@ -28,7 +35,7 @@ def link(w,owner,identifier,request):
  with w.workflow.connect() as db:
   if not can_confirm_db(db,owner):raise AccessDenied('게시된 기술분석 연결은 관리자와 지정 관계자만 할 수 있습니다.')
   if db.execute('SELECT 1 FROM publication_technical WHERE publication=?',(identifier,)).fetchone():return {'linked':True}
- payload=matching(w,row['owner'],row['source'],row['report_sha256'])
+ payload=matching(w,row['owner'],row['source'],row['report_sha256'],strict=True)
  if payload is None:raise Blocked('이 공유 URS와 같은 저장 버전의 기술분석 결과를 확인하지 못했습니다. 다른 버전으로 연결하거나 분석을 다시 실행하지 않았습니다.')
  with w.workflow.connect() as db:
   pub.require_user(db,owner)

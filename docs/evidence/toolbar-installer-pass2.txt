@@ -1,0 +1,36 @@
+진행 중인 작업의 정상 종료를 기다립니다. 유료 작업을 중단하거나 다시 실행하지 않습니다.
+서버 정상 종료 확인.
+감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…
+URS 서버 자동 재시작·실제 응답 확인 완료.
+수정 반영·서버 재시작 완료. 이전 코드와 DB 백업: /tmp/URS-Update-Fixture-52c7b7a05287429aad64ef6f55055168/case1/URS-Program/.runtime/sharing-backups/79948a1e9fa74c8fa8eaeb570e311091
+이미 같은 수정 코드입니다. 불필요하게 서버를 종료하지 않습니다.
+진행 중인 작업의 정상 종료를 기다립니다. 유료 작업을 중단하거나 다시 실행하지 않습니다.
+서버 정상 종료 확인.
+감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…
+URS 서버 자동 재시작·실제 응답 확인 완료.
+이전 감독 코드의 starting 표시가 남아 있지만, 새 실행 식별값·서버 PID·포트·HTTP 일치를 확인했습니다.
+수정 반영·서버 재시작 완료. 이전 코드와 DB 백업: /tmp/URS-Update-Fixture-52c7b7a05287429aad64ef6f55055168/case2/URS-Program/.runtime/sharing-backups/35ae3526bdc6469ca61cab365150a4ef
+진행 중인 작업의 정상 종료를 기다립니다. 유료 작업을 중단하거나 다시 실행하지 않습니다.
+서버 정상 종료 확인.
+감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…
+URS 서버 자동 재시작·실제 응답 확인 완료.
+진행 중인 작업의 정상 종료를 기다립니다. 유료 작업을 중단하거나 다시 실행하지 않습니다.
+서버 정상 종료 확인.
+이전 웹 코드와 감독 코드 복구 완료. 문서 DB는 과거 백업으로 되돌리지 않았습니다.
+감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…
+URS 서버 자동 재시작·실제 응답 확인 완료.
+진행 중인 작업의 정상 종료를 기다립니다. 유료 작업을 중단하거나 다시 실행하지 않습니다.
+서버 정상 종료 확인.
+감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…
+이전 웹 코드와 감독 코드 복구 완료. 문서 DB는 과거 백업으로 되돌리지 않았습니다.
+감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…
+URS 서버 자동 재시작·실제 응답 확인 완료.
+진행 중인 작업의 정상 종료를 기다립니다. 유료 작업을 중단하거나 다시 실행하지 않습니다.
+서버 정상 종료 확인.
+감독 프로그램과 서버를 자동으로 다시 켜고 실제 실행을 확인하는 중…
+URS 서버 자동 재시작·실제 응답 확인 완료.
+외부 URS 접속 확인 완료: https://woodo-urs-lkw2939.shares.zrok.io/
+PC 내부 URS는 다시 켜졌지만 외부 접속은 미확인입니다. 외부 자동 연결 등록/인터넷 상태를 확인하세요.
+등록된 외부 연결을 복구하고 접속을 확인하는 중…
+외부 URS 접속 확인 완료: https://woodo-urs-lkw2939.shares.zrok.io/
+PASS 2: real updater staging/hashes/backups/file copy/drain/restart/rollback with temporary fixtures; same patch no restart; backup/copy/new-start/partial-stop failures recover old code+server; database preserved; foreign task/bad download refused; registered external reconnect and missing registration distinguished. Windows tasks/processes/network/CLI mocked, no paid API.

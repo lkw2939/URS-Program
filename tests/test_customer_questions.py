@@ -52,11 +52,11 @@ class CustomerQuestionTests(unittest.TestCase):
   data=customer_questions.collect(self.w,'a',self.doc);marked,m=question_marks.build(data);self.assertEqual(m['highlight_count'],0);self.assertEqual(m['locations']['Q1']['unlocated_pages'],[1]);self.assertIn('문장 위치는 확인하지 못했습니다',marked.decode())
   data['html']=self.html.decode().replace('시험은 <strong>6시간</strong>입니다.','6시간 및 6시간').encode();data['questions'][0].update(question='6시간은 어느 기준인가요?',title='시험 시간',report_quote_ko='')
   _,m=question_marks.build(data);self.assertEqual(m['highlight_count'],0);self.assertEqual(m['locations']['Q1']['ambiguous_pages'],[1])
- def test_new_review_excludes_old_analysis_questions(self):
+ def test_new_review_keeps_same_report_analysis_with_explicit_old_context(self):
   self.review({'status':'PASS','issues':[],'customer_questions':[self.question()]})
   with patch.object(self.provider,'review_pdf',return_value={'status':'PASS','issues':[],'sections':[],'conflicts':[],'questions':[{'page':1,'question_ko':'이전 기술분석 질문인가요?','purpose_ko':'이전 기준입니다.','expected_answer_ko':'시험 조건표가 필요합니다.'}]}):targets.run(self.w,'a',self.doc,self.target,'analyze')
   collected=customer_questions.collect(self.w,'a',self.doc)['questions'];self.assertEqual(len(collected),2);self.assertEqual(collected[1]['reason'],'이전 기준입니다.');self.assertIn({'label':'필요한 답변·자료','text':'시험 조건표가 필요합니다.'},collected[1]['details'])
-  self.review({'status':'PASS','issues':[],'customer_questions':[self.question(question_ko='최신 시험 조건은 무엇인가요?')]});data=customer_questions.collect(self.w,'a',self.doc);self.assertEqual([q['question'] for q in data['questions']],['최신 시험 조건은 무엇인가요?']);self.assertFalse(data['analysis_used'])
+  self.review({'status':'PASS','issues':[],'customer_questions':[self.question(question_ko='최신 시험 조건은 무엇인가요?')]});data=customer_questions.collect(self.w,'a',self.doc);self.assertEqual([q['question'] for q in data['questions']],['최신 시험 조건은 무엇인가요?','이전 기술분석 질문인가요?']);self.assertTrue(data['analysis_used']);self.assertTrue(data['analysis_record']['reused']);self.assertFalse(data['analysis_record']['current_review']);self.assertIn('최신 독립검증을 반영한 새 분석이나 승인으로 처리하지 않습니다.',data['analysis_record']['reason']);self.assertEqual(data['questions'][1]['origins'][0]['kind'],'analyze')
  def test_new_descendant_review_replaces_ancestor_questions(self):
   self.review({'status':'PASS','issues':[],'customer_questions':[self.question(question_ko='이전 버전의 질문인가요?')]})
   from urs import layout_edit

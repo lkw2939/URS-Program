@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "static/index.html",
-      "sha256": "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00",
+      "sha256": "f0866cd4d33285345e0fea5bec7a45d4b62da00818d1ef17361ce5e096ef588c",
       "accepted_previous": [
         "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a",
         "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd",
@@ -13,7 +13,8 @@
         "55c6cece7c96724e58071dcb9c394e643cfd438977590dfb7c6250a83f65b2e7",
         "727aa43e9edeb4d9415efef7f8bbb81d9a4ea1bd89155c31ea13998cab5a2c62",
         "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973",
-        "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662"
+        "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662",
+        "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00"
       ],
       "allow_missing": false
     },
@@ -30,7 +31,7 @@
     },
     {
       "path": "static/app.css",
-      "sha256": "b48321bb188e2157394acab2bf948230652054f597cba55efd8a36e54f526340",
+      "sha256": "80228ebe88643fc8590231415e807dbded03074daa72e30ecb6547994398d9cc",
       "accepted_previous": [
         "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c",
         "6290ffca4d9bd5e7fdbcb9e4213ad1b697a493ac8beaff35b2c95a4de368d67f",
@@ -38,20 +39,22 @@
         "aee0ed6d4915ee2875ab179a3659fde2544b65858b6c77c68b7500caa67c9e4c",
         "692d434ece99b0cd8480cce005b2eaf54bc52a7de79fa2113f08e4dc9255e7d5",
         "4bcf1a96058e45d808ce2b557bb96343680f50313d7749cc06f8f4df7dda0453",
-        "b8dad219e28a08080bf53767fa828dffe1ebff780afec34a701567d15d87eb48"
+        "b8dad219e28a08080bf53767fa828dffe1ebff780afec34a701567d15d87eb48",
+        "b48321bb188e2157394acab2bf948230652054f597cba55efd8a36e54f526340"
       ],
       "allow_missing": false
     },
     {
       "path": "static/shared-library.js",
-      "sha256": "8893b1c5eef6a4679b30c6c8383aaf8ad1a1e7a3e4cc5274f473982ac891ba03",
+      "sha256": "5cd037ad32537ee5d0b20fa32fa1c43ff998ee9f7cb039bde8a8a6d6b06b7a98",
       "accepted_previous": [
         "c1342d18787bf4f800d428f1e29d2a6919a1efd6412674791be69fbd1f9d3551",
         "e87671e9db8ee8917696fbc8e0be5871d88069118ee78ee98fc3e69f10224219",
         "7b19e737297642dd2a380aeef1b074654f3d386fb7a9059f5f1f1c902ee0ea89",
         "45e8f6ce2dcd006d4d8edae015622cf060d18493cb4114a4dfd95c81756beb54",
         "b594aa9c29d75c5bb7b9074d5ccf462bd8b7f5ff3bc9f65cb7be8ec8eddb50aa",
-        "ec047e0c63d959bb5ea90f8a0fc67fd1858db41b2f9cffa9e89d5f838e87c026"
+        "ec047e0c63d959bb5ea90f8a0fc67fd1858db41b2f9cffa9e89d5f838e87c026",
+        "8893b1c5eef6a4679b30c6c8383aaf8ad1a1e7a3e4cc5274f473982ac891ba03"
       ],
       "allow_missing": true
     },
@@ -111,10 +114,11 @@
     },
     {
       "path": "urs/unified_technical.py",
-      "sha256": "adbc56b05b9d13143c9cdd12f6873c1f7d61f93b089fa46268763cae7508b324",
+      "sha256": "33914b299e39712d06aaee7e331066ef26db3423a635d51d12aa096f2c1c2995",
       "accepted_previous": [
         "61375452f70940c155b51e609d6e11ceaa1ba2ba0d06923773378a87c008852a",
-        "8bbe0f697270b600476ebee5cdd800628bb3a084607bbaada4a495ccb75f74fe"
+        "8bbe0f697270b600476ebee5cdd800628bb3a084607bbaada4a495ccb75f74fe",
+        "adbc56b05b9d13143c9cdd12f6873c1f7d61f93b089fa46268763cae7508b324"
       ],
       "allow_missing": false
     },
@@ -138,8 +142,10 @@
     },
     {
       "path": "urs/shared_technical.py",
-      "sha256": "b7b406fc9cadaf91a39e0a866b80c9635b0d053fd9fa141f565d404249922c66",
-      "accepted_previous": [],
+      "sha256": "a0a8bdf09b9d6d0e5ece7ed533d00788dd2c744dafdee3e995fb06bf0ed639ea",
+      "accepted_previous": [
+        "b7b406fc9cadaf91a39e0a866b80c9635b0d053fd9fa141f565d404249922c66"
+      ],
       "allow_missing": true
     },
     {
@@ -155,6 +161,14 @@
       "sha256": "1209c42adc48513b2b5ee5bafe89cf00b66723fb251285d7b1307e5a70e8d152",
       "accepted_previous": [
         "b49267b342c4faa99dbf940f56fe8f118486f2ae748ef50587d634d9b5bdca4f"
+      ],
+      "allow_missing": false
+    },
+    {
+      "path": "urs/customer_questions.py",
+      "sha256": "5e3caf83d3b2a7006ffba21935bc098d4487374af4c00a7cf82a6d31a44a7137",
+      "accepted_previous": [
+        "bd5e30ec4d6bb4761ecf36c5cf39c020ac081343da74e39f651f1d39533a8142"
       ],
       "allow_missing": false
     }

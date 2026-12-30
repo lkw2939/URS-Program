@@ -1617,3 +1617,10 @@ PASS는 명시된 로컬 기능 시험에만 해당한다. `BLOCKED`는 실제 A
 - 운영 기록에서 동일 instance의 bound PID와 실제 8795 PID가 일치하는데 status starting인 상황을 확인했습니다. 코드의 launcher PID==worker PID 강제 조건은 Windows venv redirector에서 부적절합니다. 실제 프로세스 트리를 조회했다고 단정하지 않으며 별도 실제 launcher+worker로 재현해 수정했습니다. ready.child_pid는 실제 worker, launcher_pid는 별도 기록하고 현재 nonce/포트/HTTP로 검증합니다.
 - 앱만 패치하고 URS-Host 감독 파일을 빠뜨린 배포도 보완했습니다. host_files의 고정 windows_always_on.py를 해시 검사→정상 종료→앱/감독 백업·동시 교체/실패 복구합니다. 루프백 HTTP만 기본 프록시를 우회하며 외부 HTTPS 정책은 유지합니다. old starting 상태 복구도 fresh nonce·실제 포트 PID·HTTP가 전부 맞을 때 확인하고 status를 위조하지 않습니다.
 - 두 차례 Python10(실제 redirector/worker/HTTP·정상 종료 포함)+PS 앱/감독 패치 집중 검사, 최종 entry/encoding5 통과. Windows Native/UAC/운영 새 적용은 미확인, 유료 호출·운영 자료 변경0. 상세: docs/windows-launcher-readiness.md.
+
+
+## 공유 버튼 가로·44px 높이와 기술분석 즉시 열기
+
+- 모든 공유 항목 동작을 단일 가로 toolbar/동일44px로 배치하고 모바일만 줄바꿈합니다. 연결 확인은 사전 빈 탭→성공 시 실제 결과 열기로 이어지며 실패는 빈 탭을 닫고 누른 칸 아래에 지속 표시합니다. 팝업 차단은 결과 보기 링크로 안내합니다.
+- 게시 버전 대신 현재 선택 버전만 조회하던 연결 결함을 수정했습니다. 게시된 정확한 문서/버전/최종 해시로 저장 분석을 readonly 조회하고 현재 보고서는 바꾸지 않습니다. 새 분석/유료 호출/기존 데이터 덮어쓰기 없음.
+- 두 UI 검사·공유6/통합15/설치 함수 통과, 고객질문9중1은 기존 HEAD에서도 같은 실패인 이전 정책 기대였습니다. 최신 같은 버전 재사용 표시 정책으로 해당 시험만 정정해 좁게 추가 통과했습니다(전체를 재실행했다고 주장하지 않음). 운영 SG4 실제 연결/새 PC 배포는 미확인. 상세: docs/library-toolbar-link.md.

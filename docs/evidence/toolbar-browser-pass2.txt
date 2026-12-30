@@ -1,0 +1,1 @@
+{"pass": 2, "result": "PASS", "scope": "desktop same-row 44px actions, mobile wrap, actual missing-result error below clicked item persists, failed blank tab closes, historical exact-version link automatically opens existing renderer and email copy; no current selection or old HTML changes", "paid_calls": 0, "actual_operating_SG4": "UNVERIFIED"}

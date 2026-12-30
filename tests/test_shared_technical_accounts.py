@@ -46,6 +46,19 @@ class SharedTechnicalAccounts(unittest.TestCase):
    with self.assertRaises(Blocked):shared.link(self.w,'boss',identifier,{'confirmed':True})
   shared.link(self.w,'reviewer',identifier,{'confirmed':True});shared.link(self.w,'reviewer',identifier,{'confirmed':True});self.assertTrue(pub.get(self.w,'reader',identifier)['has_technical'])
   with self.w.workflow.connect() as db:self.assertEqual(db.execute("SELECT COUNT(*) FROM publication_events WHERE action='technical_linked'").fetchone()[0],1)
+ def test_published_historical_revision_links_without_switching_current_report(self):
+  from urs.report_edits import save
+  doc,identifier=self.stored(True);self.approve(identifier);old=self.w.report_html('author',doc,revision=1)
+  save(self.w,'author',doc,{'expected_revision':1,'expected_sha256':pub.sha(old),'before':'120 mm','after':'125 mm','delete':False,'all_matches':True,'request_id':uuid.uuid4().hex})
+  self.assertEqual(self.w.report_availability('author',doc)['selected']['revision'],2)
+  with self.w.workflow.connect() as db:before={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in ('artifacts','results','events','target_reviews')}
+  shared.link(self.w,'boss',identifier,{'confirmed':True});snapshot=shared.data(self.w,'reader',identifier)
+  self.assertEqual(snapshot['revision'],1);self.assertEqual(snapshot['html_sha256'],pub.sha(old));self.assertEqual(self.w.report_availability('author',doc)['selected']['revision'],2)
+  with self.assertRaises(Blocked):shared.matching(self.w,'author',{'kind':'stored','document':doc,'revision':1},'wrong-hash',strict=True)
+  with self.assertRaises(Blocked):shared.matching(self.w,'author',{'kind':'stored','document':doc,'revision':2},pub.sha(self.w.report_html('author',doc,revision=2)),strict=True)
+  with self.w.workflow.connect() as db:
+   for table,rows in before.items():self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM '+table)],rows,table)
+
  def test_shared_email_quote_selected_only_mock_translate_and_cached_no_recall(self):
   doc,identifier=self.stored();self.approve(identifier);data=shared.data(self.w,'reader',identifier);q=data['questions'][0];body={'revision':data['revision'],'source':data['question_fingerprint'],'question_keys':[q['key']]}
   with self.w.workflow.connect() as db:before={t:[tuple(r) for r in db.execute('SELECT * FROM '+t)] for t in ('artifacts','publications','target_reviews','results')}

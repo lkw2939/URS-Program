@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "check": "shared",
+      "exit": 0
+    },
+    {
+      "check": "questions",
+      "exit": 1
+    },
+    {
+      "check": "unified",
+      "exit": 0
+    },
+    {
+      "check": "browser",
+      "exit": 0
+    },
+    {
+      "check": "installer",
+      "exit": 0
+    }
+  ],
+  "real_paid_calls": 0,
+  "operating_SG4": "UNVERIFIED; user reported no visible message or automatic navigation, no server error text",
+  "sources": {
+    "urs/shared_technical.py": "a0a8bdf09b9d6d0e5ece7ed533d00788dd2c744dafdee3e995fb06bf0ed639ea",
+    "urs/customer_questions.py": "5e3caf83d3b2a7006ffba21935bc098d4487374af4c00a7cf82a6d31a44a7137",
+    "urs/unified_technical.py": "33914b299e39712d06aaee7e331066ef26db3423a635d51d12aa096f2c1c2995",
+    "static/shared-library.js": "5cd037ad32537ee5d0b20fa32fa1c43ff998ee9f7cb039bde8a8a6d6b06b7a98",
+    "static/app.css": "80228ebe88643fc8590231415e807dbded03074daa72e30ecb6547994398d9cc",
+    "static/index.html": "f0866cd4d33285345e0fea5bec7a45d4b62da00818d1ef17361ce5e096ef588c",
+    "WINDOWS-SHARING-UPDATE.ps1": "110d1188500e3cc76f19d995701c7f1ef09a927be2cb03099b1262f876954b97",
+    "docs/sharing-patch.json": "dab02529ca11175218d6791c93e88b18982485e724f045078cbd6094408f9822",
+    "tests/browser_library_toolbar.py": "b5f716592d866ab752e3070f11142999e487b7463434f5942e81a6fcbfa5dfd4",
+    "tests/test_customer_questions.py": "c285f032ee520070db1b9df76827193c9039fe5d7b65c29c1ae51a7791350034"
+  },
+  "baseline_case": "Same customer-questions expectation failed with HEAD collector too; latest agreed same-version reuse policy differs",
+  "policy_resolution": "Only the obsolete expectation updated to require latest verify question plus clearly-labelled reused technical question, no current-review approval; single corrected case passed"
+}

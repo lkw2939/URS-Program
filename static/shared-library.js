@@ -1,6 +1,6 @@
 (() => {
  const $=id=>document.getElementById(id);let session=null,generation=0,tab='approved',items=[],canConfirm=false,candidate=null,sourceTicket=0,listTicket=0,reviewTicket=0,submitRequest=null,decision=null,pollTimer=null,lastRefresh=0;
- const expanded=new Set();
+ const expanded=new Set(),linkMessages=new Map();
  const POLL_MS=60000;
  const active=()=>!!session&&!document.hidden&&!$('workspace').hidden;
  const channel='BroadcastChannel' in window?new BroadcastChannel('urs-library-updates'):null;
@@ -28,12 +28,26 @@
    if(row.state==='approved'&&row.is_new){const tag=node('span','NEW','library-new-tag');tag.setAttribute('aria-label','새 문서');title.append(tag);}
    const meta=node('span','게시자 '+(row.owner_label||row.owner)+' · '+when(row.created),'library-summary-meta');summary.append(title,meta);card.append(summary);
    const body=node('div',undefined,'library-item-body');const status=node('div',undefined,'library-item-heading');status.append(node('span',labels[row.state],'library-badge '+row.state));if(row.source.revision)status.append(node('span','보고서 버전 '+row.source.revision,'muted small'));body.append(status);
-   if(row.state==='approved')body.append(fileLinks(row));
-   if(row.can_link_technical){const connect=node('button','기술분석 결과 연결');connect.type='button';connect.onclick=async()=>{if(!confirm('이 공유 URS와 같은 버전의 저장된 기술분석 결과를 연결할까요? 승인된 문서는 모든 로그인 직원에게 공개됩니다. AI를 다시 실행하지 않습니다.'))return;connect.disabled=true;try{await api('/api/library/submissions/'+row.id+'/technical-link',{confirmed:true});notify();await refresh();$('library-state').textContent='기술분석 결과 연결 완료 · 결과 보기에서 열 수 있습니다.';}catch(e){$('library-state').textContent=e.message;}finally{connect.disabled=false;}};body.append(connect);}
+   const toolbar=node('div',undefined,'library-toolbar');const feedback=node('p',undefined,'library-item-feedback');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');const message=linkMessages.get(row.id);feedback.hidden=!message;if(message){feedback.textContent=message.text;feedback.classList.toggle('error',message.error);}
+   if(row.state==='approved')toolbar.append(fileLinks(row));
+   if(row.can_link_technical){
+    const connect=node('button','기술분석 결과 연결');connect.type='button';
+    connect.onclick=async()=>{
+     if(connect.disabled||!confirm('이 공유 URS와 같은 버전의 저장된 기술분석 결과를 연결하고 새 탭으로 열까요? AI를 다시 실행하지 않습니다.'))return;
+     const auth=generation;const popup=window.open('about:blank','_blank');if(popup){popup.opener=null;popup.document.title='기술분석 결과 확인 중';popup.document.body.textContent='저장된 기술분석 결과를 확인하는 중입니다.';}
+     connect.disabled=true;connect.textContent='연결 중…';feedback.hidden=false;feedback.classList.remove('error');feedback.textContent='저장된 결과를 확인하는 중…';
+     try{
+      await api('/api/library/submissions/'+row.id+'/technical-link',{confirmed:true});if(auth!==generation){popup?.close();return;}
+      row.has_technical=true;row.can_link_technical=false;linkMessages.set(row.id,{text:popup?'연결 완료 · 기술분석 결과를 새 탭으로 열었습니다.':'연결 완료 · 팝업이 차단됐습니다. 기술분석 결과 보기를 눌러 여세요.',error:false});
+      if(popup)popup.location.href='/api/library/submissions/'+row.id+'/technical-report.html';draw();notify();await refresh();
+     }catch(e){popup?.close();if(auth===generation){linkMessages.set(row.id,{text:e.message,error:true});feedback.hidden=false;feedback.classList.add('error');feedback.setAttribute('role','alert');feedback.textContent=e.message;}}
+     finally{connect.disabled=false;connect.textContent='기술분석 결과 연결';}
+    };toolbar.append(connect);
+   }
    if(row.note)body.append(node('p',row.note,'library-decision-note'));
    const b=node('button',row.state==='pending'&&canConfirm?'문서 확인·컨펌':'제출 내역 보기');b.type='button';b.onclick=()=>openReview(row.id);const actions=node('div',undefined,'library-item-actions');actions.append(b);
    if(canConfirm){const del=node('button','삭제','library-remove');del.type='button';del.setAttribute('aria-label',row.title+' 삭제');del.onclick=()=>removePublication(row,del);actions.append(del);}
-   body.append(actions);card.append(body);card.addEventListener('toggle',()=>{if(!card.isConnected)return;if(card.open)expanded.add(row.id);else expanded.delete(row.id);});root.append(card);
+   toolbar.append(actions);body.append(toolbar,feedback);card.append(body);card.addEventListener('toggle',()=>{if(!card.isConnected)return;if(card.open)expanded.add(row.id);else expanded.delete(row.id);});root.append(card);
   }
  }
  async function refresh(){if(!session)return;clearTimeout(pollTimer);const ticket=generation,request=++listTicket;if(!items.length)$('library-state').textContent='문서를 불러오는 중…';try{const data=await api('/api/library');if(ticket!==generation||request!==listTicket)return;items=data.items;canConfirm=data.can_confirm;draw();$('library-state').textContent='';if(decision&&!items.some(r=>r.id===decision.id)){reviewTicket++;decision=null;$('library-review-dialog').close();}}catch(e){if(ticket===generation&&request===listTicket)$('library-state').textContent=e.message;}finally{if(ticket===generation&&request===listTicket){lastRefresh=Date.now();schedule();}}}
@@ -60,5 +74,5 @@
  async function decide(event){event.preventDefault();if(!decision)return;const action=event.submitter?.value;if(!['approve','reject'].includes(action))return;const auth=generation;const buttons=[$('library-approve'),$('library-reject')];if(buttons.some(b=>b.disabled))return;buttons.forEach(b=>b.disabled=true);$('library-review-feedback').textContent='저장 중…';try{await api('/api/library/submissions/'+decision.id+'/decision',{decision:action,note:$('library-decision-note').value,reviewed:$('library-reviewed').checked});if(auth!==generation)return;const id=decision.id;notify();await refresh();await openReview(id);$('library-review-feedback').textContent=action==='approve'?'게시 승인 완료 · 모든 로그인 직원이 번역 URS를 열람할 수 있습니다.':'수정 요청 저장 완료 · 작성자에게 표시됩니다.';}catch(e){if(auth===generation)$('library-review-feedback').textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);}}
  for(const b of document.querySelectorAll('[data-library-tab]'))b.onclick=()=>{tab=b.dataset.libraryTab;draw();};$('refresh-library').onclick=refresh;$('open-library-submit').onclick=openSubmit;$('close-library-submit').onclick=()=>$('library-submit-dialog').close();$('close-library-review').onclick=()=>{reviewTicket++;decision=null;$('library-review-dialog').close();};$('library-submit-mode').onchange=toggleMode;$('library-source-document').onchange=chooseCandidate;$('library-submit-form').onsubmit=submit;$('library-decision-form').onsubmit=decide;
  $('library-submit-dialog').addEventListener('close',()=>{sourceTicket++;candidate=null;$('library-submit-form').reset();});
- window.URSShared={signedIn:async me=>{generation++;expanded.clear();session=me;tab='approved';canConfirm=me.can_confirm_submissions===true;await refresh();},signedOut:()=>{clearTimeout(pollTimer);lastRefresh=0;$('library-update-badge').hidden=true;$('library-update-badge').textContent='';generation++;expanded.clear();sourceTicket++;listTicket++;reviewTicket++;session=null;candidate=null;items=[];decision=null;canConfirm=false;for(const id of ['library-submit-dialog','library-review-dialog'])$(id).close();$('library-list').replaceChildren();$('account-access-list').replaceChildren();$('library-review-body').replaceChildren();$('library-review-tab').hidden=true;},loadAccess};
+ window.URSShared={signedIn:async me=>{generation++;expanded.clear();linkMessages.clear();session=me;tab='approved';canConfirm=me.can_confirm_submissions===true;await refresh();},signedOut:()=>{clearTimeout(pollTimer);lastRefresh=0;$('library-update-badge').hidden=true;$('library-update-badge').textContent='';generation++;expanded.clear();linkMessages.clear();sourceTicket++;listTicket++;reviewTicket++;session=null;candidate=null;items=[];decision=null;canConfirm=false;for(const id of ['library-submit-dialog','library-review-dialog'])$(id).close();$('library-list').replaceChildren();$('account-access-list').replaceChildren();$('library-review-body').replaceChildren();$('library-review-tab').hidden=true;},loadAccess};
 })();
