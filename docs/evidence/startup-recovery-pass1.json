@@ -1,0 +1,22 @@
+{
+  "pass": 1,
+  "checks": [
+    {
+      "check": "tests/check_zrok_startup.ps1",
+      "exit": 0,
+      "output": "PASS 1: PS syntax + actual profile-copy/ownership/registry-no-BOM/preservation + task guard + local/public health distinction. No token/API/Windows ACL or scheduler used. Native Windows boot remains unverified.\n"
+    },
+    {
+      "check": "tests/check_startup_recovery.ps1",
+      "exit": 0,
+      "output": "\nphase   : ready\nport    : 8795\nupdated : fixture\n\n\nphase   : ready\nport    : 8795\nupdated : fixture\n\nPASS 1: real Start-Web/Show-Status functions; healthy skip, owned controller resume/disabled recovery, foreign task/owner rejection, failed controller blocks, HTTP200 marker, honest failure exits. Scheduler/ACL/network/controller process mocked; native Windows boot unverified.\n"
+    }
+  ],
+  "native_windows_boot": "UNVERIFIED",
+  "paid_calls": 0,
+  "sources": {
+    "WINDOWS-AUTOSTART.ps1": "d02b36f90b3687ff00dc967a09c09af7bc08651ac126ebe152c5d8534fcb4242",
+    "WINDOWS-ZROK.ps1": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d",
+    "tests/check_startup_recovery.ps1": "3a756b2a3bdeae1aaed56cf966ce673897712875590fb82755ea35026e3164db"
+  }
+}

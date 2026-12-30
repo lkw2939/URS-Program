@@ -63,7 +63,7 @@ function Show-Status {
         if($task -and $task.State -eq 'Running' -and $status.phase -eq 'ready'){
             try{
                 $response=Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8795/' -TimeoutSec 3
-                if($response.StatusCode -eq 200){return $true}
+                if($response.StatusCode -eq 200 -and $response.Content -match '<title>URS AI REPORT SYSTEM</title>'){return $true}
             }catch{}
         }
     }
@@ -158,10 +158,10 @@ try {
             }
         }
         if($ready){Show-Info '자동 실행 서버의 로컬 HTTP 200을 확인했습니다. 이제 창을 닫아도 유지됩니다. 부팅 후 로그인 전 동작은 재부팅 시험으로 확인해야 합니다. 외부 접속 주소는 아직 설정하지 않았습니다.'}
-        else{Show-Info ('아직 서버 실행을 확인하지 못했습니다. 성공으로 처리하지 않습니다. 기존 8795 포트 사용 여부와 로그를 확인하세요: '+(Join-Path $Control 'server.log'))}
+        else{Show-Info ('아직 서버 실행을 확인하지 못했습니다. 성공으로 처리하지 않습니다. 기존 8795 포트 사용 여부와 로그를 확인하세요: '+(Join-Path $Control 'server.log'));exit 1}
     }elseif($Action -eq 'Status'){
         if(Show-Status){Show-Info '로컬 자동 실행 서버 HTTP 200 확인. 부팅 전/외부 접속은 별도 확인이 필요합니다.'}
-        else{Show-Info '자동 실행 서버의 로컬 응답을 확인하지 못했습니다. 기존 수동 실행 창의 응답과 구분하세요.'}
+        else{Show-Info '자동 실행 서버의 로컬 응답을 확인하지 못했습니다. 기존 수동 실행 창의 응답과 구분하세요.';exit 1}
     }
 }catch{
     Write-Host $_.Exception.Message -ForegroundColor Red

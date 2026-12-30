@@ -1,5 +1,5 @@
 {
-  "scope": "Report-only sharing and current admin/reviewer authorized soft removal; original reports and immutable audit preserved; final 23 unit/HTTP tests and actual logged-in browser paths passed; no paid API or operating DB changes; production PC deployment unverified",
+  "scope": "Boot startup audit and recovery: honest host start failures, owned controller resume from graceful stop before external connection; two PowerShell7 fixture passes; no native Windows boot verification, no paid API/customer data changes, no cleanup deletion",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -50,8 +50,8 @@
       "sha256": "45cdba2fc41390fbd3037d78910906fc515bcc2fa483a655bd94a7f3277bec3a"
     },
     "WINDOWS-AUTOSTART.ps1": {
-      "bytes": 12976,
-      "sha256": "6600ef9f4d27f924aef09db14415085bfd7af7829fdaeff64f7975a3bc3915d5"
+      "bytes": 13058,
+      "sha256": "d02b36f90b3687ff00dc967a09c09af7bc08651ac126ebe152c5d8534fcb4242"
     },
     "WINDOWS-PUBLIC.ps1": {
       "bytes": 15443,
@@ -66,16 +66,16 @@
       "sha256": "e50df3861dc6243e24ef4f786fe88ec1a99f72b410bc7a6afaf1e32cf77b2dce"
     },
     "WINDOWS-ZROK.ps1": {
-      "bytes": 11495,
-      "sha256": "5f0f2eb69674002d2b6dd4eb5f3396659fef852c98fb9bce151675f87399c051"
+      "bytes": 12822,
+      "sha256": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d"
     },
     "docs/HANDOFF.md": {
-      "bytes": 223044,
-      "sha256": "bf2d6d06671046acf047d99ac82bbb14cce55698aeeca359627457e95d899ce0"
+      "bytes": 224231,
+      "sha256": "96a372077e11be1cff5a0bf86b37fc57d249a97d81dbc91522c227e7607e66b4"
     },
     "docs/PROGRESS.md": {
-      "bytes": 201996,
-      "sha256": "1865bdc919da68aa9c6995ec5f929974f525a9be7c3dc8212e5e20094fb83487"
+      "bytes": 203183,
+      "sha256": "ce79c58b395dfa8756f69820352c4b3a8652f8aa52c23a94f6bd69b2fd6a1a65"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +98,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 230045,
-      "sha256": "5c5258bbe18ae87afd440d89205aad0fa77f4423869299089ead7228b7a4d7ed"
+      "bytes": 231232,
+      "sha256": "7ab4a0facdcbcb01fbae6b3c3adab0431d0f5abaaf20ee821edc7f5f8fb1e1f7"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -1025,6 +1025,14 @@
       "bytes": 3040,
       "sha256": "91c34dcc9878f3aa9e8fbbaf2010a6efd62a9743a3adc199fc5303d781a759ca"
     },
+    "docs/evidence/startup-recovery-pass1.json": {
+      "bytes": 1207,
+      "sha256": "8d71e65fa5fce6619db0bdddb76e34b4e3be863da1c5e57ba09586d8a6b680a4"
+    },
+    "docs/evidence/startup-recovery-pass2.json": {
+      "bytes": 1207,
+      "sha256": "474945fc2174933f1ef9ea53817218ce416849f97f06d1057698b1fe3a9c3dae"
+    },
     "docs/evidence/synthetic-draft-analysis.docx": {
       "bytes": 72166,
       "sha256": "32a55f5c2c1f3bfab155b2e5ad2bc5d5bc3999a3e9624c62bfb473f64f27702e"
@@ -1641,6 +1649,10 @@
       "bytes": 5146,
       "sha256": "b08c893dfbd5569afa83c1d4271f9c4ef21c825ccb0518f6f61f77dbac026278"
     },
+    "docs/startup-audit.md": {
+      "bytes": 5229,
+      "sha256": "2a63f0c8fed4cf944b698bd1abb49de724f7ad37c7db973fd57224e15cf913c4"
+    },
     "docs/technical-customer-email.md": {
       "bytes": 2810,
       "sha256": "926867d104bfb27f5f54b37c34e3e8cf961ace0b1685c8b71a426ae71097726e"
@@ -1670,8 +1682,8 @@
       "sha256": "4c1e3581880328d0c1602a4d77ec6f687714bc1a5422e6a1bbc17eaedfff5cd5"
     },
     "docs/validation-report.md": {
-      "bytes": 230153,
-      "sha256": "67da6dd9ed52c74c3873f87216cb775a3a4c7c9c031ce65e2b91066c44c49da7"
+      "bytes": 231340,
+      "sha256": "fc49c18fb16539bd6e1594d03b46382f91993c6b28bf792aa0ed8fa34afe72ee"
     },
     "docs/web-layout-editor.md": {
       "bytes": 5193,
@@ -1690,8 +1702,8 @@
       "sha256": "a47f4ad34501c841fb997dad0fa2e13ef821f1465dfb2a098f91c5d6242cb31f"
     },
     "docs/windows-zrok-startup.md": {
-      "bytes": 6200,
-      "sha256": "2234b7ecdfad76a2ea44151d77cefcf1929e8f16d837c5a05c9db6eb4c1132ee"
+      "bytes": 7387,
+      "sha256": "b37de1180b355a0256509333916d0d109fd72aed8831c27d580a86775be38df2"
     },
     "docs/woodo-brand-and-alignment.md": {
       "bytes": 5181,
@@ -1936,6 +1948,10 @@
     "tests/browser_workflow.py": {
       "bytes": 14830,
       "sha256": "613788411578bd2c8df7ac56ab85fdc90b74ca26ada646f2c18b0d0e99426253"
+    },
+    "tests/check_startup_recovery.ps1": {
+      "bytes": 4763,
+      "sha256": "3a756b2a3bdeae1aaed56cf966ce673897712875590fb82755ea35026e3164db"
     },
     "tests/check_windows_parent_acl.ps1": {
       "bytes": 2357,

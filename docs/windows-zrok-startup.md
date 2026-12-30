@@ -35,3 +35,11 @@ Stop은 외부 시작 작업만 중단/비활성화합니다. URS 본체/고정 
 구성은 openziti/zrok v2.0.12의 cmd/zrok2/agentStart.go, environment/env_v0_4/dirs.go, agent/share.go, agent/registry.go, agent/persistence.go, agent/config.go를 확인해 작성했습니다. 내부 구성의 키와 자동 복원 동작은 해당 버전에 한정합니다. native agent 실행 파일은 사용자가 앞서 해시를 검증한 Windows 배포본을 재사용합니다.
 
 두 집중 시험에서 Microsoft PowerShell7로 전체 구문을 확인하고 실제 Write-Json/Check-Owner/Install-Profile/Read-Task/Local-Task/Health/State-Text 함수를 추출해 임시 인증 자료 사본·ACL 호출 순서 스텁·registry v3/UTF8 no-BOM·원본/기존 identity/registry 보존·외부 프로필/작업 거부·내부/외부 상태 구분을 시험합니다. 실제 ACL/Task Scheduler/Windows5.1/Session0/Go agent/재부팅은 이 Linux 환경에서 시험하지 못했습니다. 토큰 인증/유료 호출/운영 DB 접근도 하지 않았습니다. 결과와 소스 해시는 docs/evidence/zrok-startup-pass1/2.json에 보존합니다. 이 시험을 실제 PC 자동 실행 성공으로 표현하지 않습니다.
+
+
+## URS·고정 주소 부팅 시작 누락 점검과 복구 보완
+
+- 공개 주소에서 현재 HTTP200/URS 로그인 마크업을 확인했지만 PC 예약 작업/로그인 전 부팅 성공은 미확인입니다. 수동 zrok 재연결을 자동 실행 완료로 간주하지 않습니다.
+- URS Start/Status 준비 실패의 성공 종료를 exit1로 수정하고 HTTP200+URS 마크업을 요구합니다. zrok Start는 소유/실행 경로를 검증한 기존 컨트롤러를 통해 정지 표시 해제와 활성화/준비 확인을 수행합니다. 정상 기존 서버는 재시작하지 않습니다.
+- PS7 모의 핵심 로직 두 차례 통과, 실제 Windows 부팅/ACL/스케줄러/네트워크는 미확인. 유료 호출/운영 DB 변경 없음. PC에는 같은 버전의 host/helper/zrok을 받아 Repair 성공 후 Install을 실행하며 로그인 전 휴대폰 데이터 시험이 남아 있습니다.
+- 삭제한 기능/파일은 없습니다. ngrok/임시 Cloudflare/수동 공유/과거 설치 임시 자료는 용도·자동 연결 성공 확인 후 정리 후보이며 DB/백업/인증/Python/Chromium/LibreOffice는 보존합니다. [상세](startup-audit.md).

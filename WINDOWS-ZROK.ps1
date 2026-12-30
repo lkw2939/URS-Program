@@ -62,6 +62,23 @@ function Local-Task {
  if(-not $task -or $task.Description -ne "URS unattended LocalService host v1; owner=$OwnerSid"){throw '이 PC의 기존 URS 자동 시작 등록을 확인하지 못했습니다. 외부 연결만 정상이라고 표시하지 않습니다.'}
  return $task
 }
+function Start-Web {
+ $core=Local-Task
+ if((Health 'http://127.0.0.1:8795/').ready -and $core.Settings.Enabled -ne $false){return}
+ $hostRoot=Join-Path (Split-Path $AppRoot -Parent) 'URS-Host'
+ $controller=Join-Path $hostRoot 'WINDOWS-AUTOSTART.ps1'
+ $helper=Join-Path $hostRoot 'windows_always_on.py';$control=Join-Path $hostRoot 'runtime'
+ $expected='"'+$helper+'" --root "'+$AppRoot+'" --control "'+$control+'" --port 8795'
+ if($core.Actions.Execute -ne (Join-Path $AppRoot '.venv\Scripts\pythonw.exe') -or $core.Actions.Arguments -ne $expected){throw '기존 URS 실행 경로가 다릅니다. 다른 작업을 시작하지 않았습니다.'}
+ $marker=Join-Path $hostRoot 'owner.json'
+ if(-not(Test-Path -LiteralPath $controller) -or -not(Test-Path -LiteralPath $marker)){throw '기존 URS 자동 시작 도우미가 없습니다. 등록 상태를 먼저 확인하세요.'}
+ $record=Get-Content -LiteralPath $marker -Raw -Encoding UTF8 | ConvertFrom-Json
+ if($record.OwnerSid -ne $OwnerSid -or $record.AppRoot -ne $AppRoot){throw '다른 URS 설치의 시작 설정입니다. 변경하지 않았습니다.'}
+ # The existing controller clears stop.requested, enables the owned task, and verifies HTTP.
+ # Do not start the task alone: a previous graceful stop marker makes it exit again.
+ & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $controller -Action Start -AppRoot $AppRoot -HostRoot $hostRoot -OwnerSid $OwnerSid
+ if($LASTEXITCODE -ne 0 -or -not(Health 'http://127.0.0.1:8795/').ready){throw 'PC 내부 URS의 시작을 확인하지 못해 외부 연결 시작을 완료하지 않았습니다.'}
+}
 function Health([string]$url){
  try{
   $r=Invoke-WebRequest -UseBasicParsing $url -Headers @{'Cache-Control'='no-cache'} -TimeoutSec 5
@@ -124,10 +141,7 @@ try{
   Info '외부 자동 연결을 종료하고 다음 부팅의 외부 자동 시작을 해제했습니다. URS 본체/보고서 작업/고정 주소 예약은 유지합니다.'
  }else{
   if($Action -eq 'Start'){
-   [void](Local-Task)
-   Enable-ScheduledTask -TaskPath '\' -TaskName 'URS-Web-8795' | Out-Null
-   $core=Get-ScheduledTask -TaskPath '\' -TaskName 'URS-Web-8795'
-   if(-not(Health 'http://127.0.0.1:8795/').ready -and $core.State -ne 'Running'){Start-ScheduledTask -TaskPath '\' -TaskName 'URS-Web-8795'}
+   Start-Web
    Enable-ScheduledTask -TaskPath '\' -TaskName $TaskName | Out-Null
    if($task.State -ne 'Running'){Start-ScheduledTask -TaskPath '\' -TaskName $TaskName}
   }
