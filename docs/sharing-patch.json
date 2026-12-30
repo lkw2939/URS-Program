@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "static/index.html",
-      "sha256": "b2514af53736492983b9d93d18d2eb8e75c6ddaa3542afff52899878dce1ad62",
+      "sha256": "2ade538fcef50324426c1d217abc5c5ce3902ceac0cfa4695234df9d88173c96",
       "accepted_previous": [
         "021519bd2ff0e4715706ac8c71eb086447b3d72dc06d71ee10d02925f3108e0a",
         "2dcc59503d9d9b9385840dcc8dd7ed007ddf4b9689cc662835f593ee26798ddd",
@@ -15,24 +15,26 @@
         "fd1377f016b63e0dfe6ca48ee9a45cc8edf3eec8589fff71443b6249defc2973",
         "10b80dd441a9019106f8782a1c9aa2246c0dd8772b00c772dc0da98979a5b662",
         "da9f9e35cd29f9730f47d472a11da1453eed6187c231610f673e4e66b6a4dc00",
-        "f0866cd4d33285345e0fea5bec7a45d4b62da00818d1ef17361ce5e096ef588c"
+        "f0866cd4d33285345e0fea5bec7a45d4b62da00818d1ef17361ce5e096ef588c",
+        "b2514af53736492983b9d93d18d2eb8e75c6ddaa3542afff52899878dce1ad62"
       ],
       "allow_missing": false
     },
     {
       "path": "static/app.js",
-      "sha256": "5b82f935442562a73c882d0fa516e95fb55ae06bac9d279175c9743d3db1bd08",
+      "sha256": "aca77cd00493fbe7f40fe42b8c0ff281fe149e643bea8c53850b61efdcbe9ceb",
       "accepted_previous": [
         "64210b1ecb77909f7b5fafd752ec89befbbc76fb4cce2d450bc5110e94fefb8d",
         "87963f1afdfc00ae3c5608a856fbd8b3e7846fe215f7d3eec405d907fd983e70",
         "a1eedca7c0377f1a5a4c5e998d0a7ff8cd67ec75bcc0dbb3261c380e6876b007",
-        "be19ad80732a6d4013a4b50ae0bb0ab3f2dd24231a27f9eaf716f9e7e0645a27"
+        "be19ad80732a6d4013a4b50ae0bb0ab3f2dd24231a27f9eaf716f9e7e0645a27",
+        "5b82f935442562a73c882d0fa516e95fb55ae06bac9d279175c9743d3db1bd08"
       ],
       "allow_missing": false
     },
     {
       "path": "static/app.css",
-      "sha256": "80228ebe88643fc8590231415e807dbded03074daa72e30ecb6547994398d9cc",
+      "sha256": "bb2140f994d81643b285fd9fe0b44174d960729b3890b800bf703649333e52d5",
       "accepted_previous": [
         "339cfe78daf5b578c528ae8e0a62a7ccbfbdba576e8254159f4356ff9ffde19c",
         "6290ffca4d9bd5e7fdbcb9e4213ad1b697a493ac8beaff35b2c95a4de368d67f",
@@ -41,7 +43,8 @@
         "692d434ece99b0cd8480cce005b2eaf54bc52a7de79fa2113f08e4dc9255e7d5",
         "4bcf1a96058e45d808ce2b557bb96343680f50313d7749cc06f8f4df7dda0453",
         "b8dad219e28a08080bf53767fa828dffe1ebff780afec34a701567d15d87eb48",
-        "b48321bb188e2157394acab2bf948230652054f597cba55efd8a36e54f526340"
+        "b48321bb188e2157394acab2bf948230652054f597cba55efd8a36e54f526340",
+        "80228ebe88643fc8590231415e807dbded03074daa72e30ecb6547994398d9cc"
       ],
       "allow_missing": false
     },
@@ -81,17 +84,18 @@
     },
     {
       "path": "urs/workspace.py",
-      "sha256": "0f29a4e01177bbf1f0ee520c92236f22db1e4d986ffd4fde0baed39803587e5d",
+      "sha256": "80fac102473d7fdebdc938603ee2e455f249c3da59120c791e37ff9d19862654",
       "accepted_previous": [
         "b5369ee8da592a5a4e7af196c49f1b29ee7c0ec6d39fdfb723864b70c870a971",
         "b9db9a66a26e0ef80ddeee4177fcd16495bf2898d6281d7ccae938417415434f",
-        "4c4db1631353475a8108e1a56c1e55675bf266091a4319407a38988d7a6d9fc7"
+        "4c4db1631353475a8108e1a56c1e55675bf266091a4319407a38988d7a6d9fc7",
+        "0f29a4e01177bbf1f0ee520c92236f22db1e4d986ffd4fde0baed39803587e5d"
       ],
       "allow_missing": false
     },
     {
       "path": "urs/web.py",
-      "sha256": "157c547a0cef4203c0bad68b9f1b9fcaa58173079323b24fbb65c3f8ffa32dc6",
+      "sha256": "f14d8b1d36778a0eb82919b308d463e2ee5631a722b604d1747cb29fa6e4ca56",
       "accepted_previous": [
         "0dfd6e639153a00b79a311e0316c9e68d9981a9bc612bbc1eb84b2952553b520",
         "48fbb9b5937ce147ca22fb6b0b100f836d0f79f9517a4b19c6fb815ae15fbfc0",
@@ -99,7 +103,8 @@
         "5017aab2a3a81bc150c4610089482674b24e13051fad795d12ca1c8a6616b328",
         "f305883da8c30690bdb0142d32bfa739708db3f03071e541e489eb42ad7c446f",
         "bb48b4a3fff20fd2ab3d93b614d9bb47359b2f2998139083b553ea316b826d4b",
-        "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787"
+        "061135d40bde72ff1ec1c2b04f260c176ae2ed9dc66f4cc027959116ff92e787",
+        "157c547a0cef4203c0bad68b9f1b9fcaa58173079323b24fbb65c3f8ffa32dc6"
       ],
       "allow_missing": false
     },
@@ -195,6 +200,12 @@
         "97900b3cf86640b6ede5318cf30b54bffb06ca7e132f120c7ef7ec253dd457d9"
       ],
       "allow_missing": false
+    },
+    {
+      "path": "urs/api_connection.py",
+      "sha256": "8be773d0c97b485de3f41d9afcab3d82815be1f61db2dbcebc4ed922dec71c8f",
+      "accepted_previous": [],
+      "allow_missing": true
     }
   ],
   "host_files": [

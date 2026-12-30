@@ -1,0 +1,18 @@
+{
+  "pass1": "unit4/browser PASS",
+  "pass2": "unit17/browser PASS",
+  "real_paid_calls": 0,
+  "operating_api": "UNVERIFIED",
+  "source_hashes": {
+    "urs/workspace.py": "80fac102473d7fdebdc938603ee2e455f249c3da59120c791e37ff9d19862654",
+    "urs/web.py": "f14d8b1d36778a0eb82919b308d463e2ee5631a722b604d1747cb29fa6e4ca56",
+    "urs/api_connection.py": "8be773d0c97b485de3f41d9afcab3d82815be1f61db2dbcebc4ed922dec71c8f",
+    "static/app.js": "aca77cd00493fbe7f40fe42b8c0ff281fe149e643bea8c53850b61efdcbe9ceb",
+    "static/app.css": "bb2140f994d81643b285fd9fe0b44174d960729b3890b800bf703649333e52d5",
+    "static/index.html": "2ade538fcef50324426c1d217abc5c5ce3902ceac0cfa4695234df9d88173c96",
+    "WINDOWS-SHARING-UPDATE.ps1": "0d9dcfac4482a4d187a513bbdbcb606d15373bcdb9354df19b7c96c9637861ce",
+    "docs/sharing-patch.json": "4be265f3d78de84d15042c969a830680defee5d5798d33c07c607f7d535eea9e",
+    "tests/test_project_connection.py": "510275c095a9c1e03e7b026e2dfc10fef0cbea44b387678c5658ee33c23a2736",
+    "tests/browser_project_connection.py": "9e2e5a6004923ee3dbac36a369b8a9a85184e6ea94324aa0edf067f0abb83f11"
+  }
+}

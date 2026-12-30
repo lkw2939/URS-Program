@@ -1,5 +1,6 @@
 {
-  "scope": "Administrator model-bound persistent web pricing and explicit same-model historical candidate restoration; two passes unit37/42 and actual browser with mock technical token count1, real paid0; no operating PC verification",
+  "latest_milestone": "Owner project rename and explicit administrator model-metadata connection check; unit4/17 and browser twice; no real API, operating PC unverified",
+  "scope": "Per-account new approved publication badges and persistent acknowledgement; prior approved posts excluded by event baseline without fabricated read receipts; active-home 60s metadata polling and same-browser refresh, hidden/logout pause; two passes notification5/sharing13/actual browser/JS passed with polling accelerated; no paid API/customer DB changes, operating PC deployment pending",
   "files": {
     ".devcontainer/devcontainer.json": {
       "bytes": 658,
@@ -58,8 +59,8 @@
       "sha256": "11d71a3a4d84f81ef2f0d7702802f4dae5a296ebab060749f5cb7e8ce97aca24"
     },
     "WINDOWS-SHARING-UPDATE.ps1": {
-      "bytes": 14919,
-      "sha256": "1174db853bae0540f24fed31435aaaffdaccd3ffbde7863be26506a8b04b2cac"
+      "bytes": 14943,
+      "sha256": "0d9dcfac4482a4d187a513bbdbcb606d15373bcdb9354df19b7c96c9637861ce"
     },
     "WINDOWS-UI-UPDATE.ps1": {
       "bytes": 4051,
@@ -70,12 +71,12 @@
       "sha256": "cbaaf4c90fa9fcecb71f79204899c5cd5a3df63a0d6bdb2842c17ef0cca2225d"
     },
     "docs/HANDOFF.md": {
-      "bytes": 233794,
-      "sha256": "42367c426bbcf222d3059f83203746f2f2684e27e770c67a99d4a24a509f5606"
+      "bytes": 235168,
+      "sha256": "7619ea1ac6a809674bc1d5e7c269d3d944c1541563bc63c0f20b7667b57aeb1d"
     },
     "docs/PROGRESS.md": {
-      "bytes": 212318,
-      "sha256": "2c35e27fa56d38b761aec59569aa50620427b3df1bc9dce67ec742debbe19c68"
+      "bytes": 213692,
+      "sha256": "c6f5231fe16c01f3fd2115a7214f82daa61a4d803a5837ba3bbd63e5693039da"
     },
     "docs/ai-web-settings.md": {
       "bytes": 3133,
@@ -98,8 +99,8 @@
       "sha256": "8858e6280037667c2a224c42c45f8f29a6287524acf77dada04d26d3e1c637c8"
     },
     "docs/checklist.md": {
-      "bytes": 240367,
-      "sha256": "49c08ce7d6153a2fb2ff447af9a853f36b78886db2e5ae6d28877bdb9e009f9b"
+      "bytes": 241741,
+      "sha256": "1aab9ccab0a29db0eab6134d9883ab4a8cbd275a24a5b6ca153cf37c3a18bba0"
     },
     "docs/compact-review-results.md": {
       "bytes": 5718,
@@ -260,6 +261,14 @@
     "docs/evidence/analysis-page-3.png": {
       "bytes": 20168,
       "sha256": "f11cb6cfe77b104fc5ad1eaf5b42afcc309860ef412b927080fcb881cd2c22b2"
+    },
+    "docs/evidence/api-connection-pass1.png": {
+      "bytes": 58324,
+      "sha256": "cf8a657fb435abbe7d2f7f581f880b2e12e4134314116632355910e91952afb8"
+    },
+    "docs/evidence/api-connection-pass2.png": {
+      "bytes": 58324,
+      "sha256": "cf8a657fb435abbe7d2f7f581f880b2e12e4134314116632355910e91952afb8"
     },
     "docs/evidence/backup-restore-tests.txt": {
       "bytes": 1773,
@@ -780,6 +789,34 @@
     "docs/evidence/pipeline-source-highlight.png": {
       "bytes": 52634,
       "sha256": "5c3f86070335edc8691f06fbf9cfdce618925dc2dc9615568461f2d704c6c6ab"
+    },
+    "docs/evidence/project-connection-browser-pass1.txt": {
+      "bytes": 278,
+      "sha256": "7552d3e52f4535a06cd7693e04bb88247cbd8c50e46471164d761bd794f72d53"
+    },
+    "docs/evidence/project-connection-browser-pass2.txt": {
+      "bytes": 278,
+      "sha256": "81bad6b38fa73933b6c5863720cba32e4565199cd201b89c24cf2b31fcd82cb6"
+    },
+    "docs/evidence/project-connection-unit-pass1.txt": {
+      "bytes": 704,
+      "sha256": "da2d9a6c551e937ffd80c0a1a04d62f52af4bef7d66f04ce814f463dad30ce3f"
+    },
+    "docs/evidence/project-connection-unit-pass2.txt": {
+      "bytes": 3082,
+      "sha256": "4991b4edfa25a59bfea5990cf9e4fd0af3b9abd9a7d9dc85dbaf3051e97e5cf5"
+    },
+    "docs/evidence/project-connection-validation.json": {
+      "bytes": 1119,
+      "sha256": "6dc136d2d7a3f993fda325afb71087346af8f39692b64cb93f324af176134a16"
+    },
+    "docs/evidence/project-rename-pass1.png": {
+      "bytes": 41089,
+      "sha256": "984d9c2d5a11a97680e2680dc23cdae6d3acb6dc55b48556268ad644b0a24b73"
+    },
+    "docs/evidence/project-rename-pass2.png": {
+      "bytes": 41076,
+      "sha256": "a12feb3dcc6e4ebe33f2dd1ccf581cd31b4c1acb2bc2896492db3b2694d397af"
     },
     "docs/evidence/public-connection-notice-pass1.png": {
       "bytes": 5842,
@@ -1865,6 +1902,10 @@
       "bytes": 4237,
       "sha256": "1e90b5b60263d45c0efb27e715bde00312869b4876ab8bab07d6767938805869"
     },
+    "docs/project-connection.md": {
+      "bytes": 1424,
+      "sha256": "a682bb3587dde44389a66708bebe2ffdce4873d0ca83f7b9c9f6b5ee9ec951a1"
+    },
     "docs/readable-technical-next.md": {
       "bytes": 2300,
       "sha256": "8bdff6e61f902f28f1e6c66592c9ec933d266d27ca1bd5408e2abd10db76eccb"
@@ -1914,8 +1955,8 @@
       "sha256": "4329fa904aa4fb8a34f592c1100fd8f90d8c552eb8328f717233a3630b00e73b"
     },
     "docs/sharing-patch.json": {
-      "bytes": 9088,
-      "sha256": "9ad5f541ebb030503e26d27615ce6f33cd0af95a966f2683078c54223b013bf6"
+      "bytes": 9663,
+      "sha256": "4be265f3d78de84d15042c969a830680defee5d5798d33c07c607f7d535eea9e"
     },
     "docs/single-post-css-review.md": {
       "bytes": 3842,
@@ -1966,8 +2007,8 @@
       "sha256": "c8083ff15ceb0531e0eeb4e5badfce45184b2b91af2ca089431edc0ee254465c"
     },
     "docs/validation-report.md": {
-      "bytes": 240475,
-      "sha256": "a25568f3ef2c0fd5298283b6a4002c693e41469aad7a15a8dcfb46cdbe062c4e"
+      "bytes": 241849,
+      "sha256": "4d460716603e416e0fa6b27a085f2565ea43d3cd8558f34fced687f97c870f69"
     },
     "docs/web-cost-settings.md": {
       "bytes": 3514,
@@ -2062,12 +2103,12 @@
       "sha256": "26fa604a3c10b38586a289d4ee38eccfd636e11dc973f227e5ac79a101e4d591"
     },
     "static/app.css": {
-      "bytes": 34008,
-      "sha256": "80228ebe88643fc8590231415e807dbded03074daa72e30ecb6547994398d9cc"
+      "bytes": 34380,
+      "sha256": "bb2140f994d81643b285fd9fe0b44174d960729b3890b800bf703649333e52d5"
     },
     "static/app.js": {
-      "bytes": 91543,
-      "sha256": "5b82f935442562a73c882d0fa516e95fb55ae06bac9d279175c9743d3db1bd08"
+      "bytes": 93632,
+      "sha256": "aca77cd00493fbe7f40fe42b8c0ff281fe149e643bea8c53850b61efdcbe9ceb"
     },
     "static/fonts/NanumGothic-Regular.ttf": {
       "bytes": 2054744,
@@ -2078,8 +2119,8 @@
       "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
     },
     "static/index.html": {
-      "bytes": 26734,
-      "sha256": "b2514af53736492983b9d93d18d2eb8e75c6ddaa3542afff52899878dce1ad62"
+      "bytes": 27015,
+      "sha256": "2ade538fcef50324426c1d217abc5c5ce3902ceac0cfa4695234df9d88173c96"
     },
     "static/report-text-edit.js": {
       "bytes": 5892,
@@ -2172,6 +2213,10 @@
     "tests/browser_pipeline.py": {
       "bytes": 11891,
       "sha256": "18bb0747761e69edc941b3b047c9012f64137bf2513dc9f594d873fdc863ba26"
+    },
+    "tests/browser_project_connection.py": {
+      "bytes": 4282,
+      "sha256": "9e2e5a6004923ee3dbac36a369b8a9a85184e6ea94324aa0edf067f0abb83f11"
     },
     "tests/browser_publication_folding.py": {
       "bytes": 6357,
@@ -2401,6 +2446,10 @@
       "bytes": 12073,
       "sha256": "1817ecbaf5b0e56ee312ed301cc556df511a7719860be43a5b7249aedcb81ebc"
     },
+    "tests/test_project_connection.py": {
+      "bytes": 2737,
+      "sha256": "510275c095a9c1e03e7b026e2dfc10fef0cbea44b387678c5658ee33c23a2736"
+    },
     "tests/test_public_connection.py": {
       "bytes": 5205,
       "sha256": "ee8e8de75072be81961f0b172eb9a7a1eebc0aa6bde373db0e52f1bb8d7a5f27"
@@ -2548,6 +2597,10 @@
     "urs/analysis_email.py": {
       "bytes": 7562,
       "sha256": "b2575a8790010060533034bc858bd7b1377ad4d4d486353ac149ff184c451ced"
+    },
+    "urs/api_connection.py": {
+      "bytes": 2363,
+      "sha256": "8be773d0c97b485de3f41d9afcab3d82815be1f61db2dbcebc4ed922dec71c8f"
     },
     "urs/audit.py": {
       "bytes": 4565,
@@ -2746,8 +2799,8 @@
       "sha256": "efa63924d6e96b44655017ac104d4827c9b4a0b9d204b13a9169e62f60d78f2c"
     },
     "urs/web.py": {
-      "bytes": 40706,
-      "sha256": "157c547a0cef4203c0bad68b9f1b9fcaa58173079323b24fbb65c3f8ffa32dc6"
+      "bytes": 41469,
+      "sha256": "f14d8b1d36778a0eb82919b308d463e2ee5631a722b604d1747cb29fa6e4ca56"
     },
     "urs/word_source.py": {
       "bytes": 3457,
@@ -2758,8 +2811,8 @@
       "sha256": "55899827275a87034332572731effa8a236fdab6737266693e394938519ca52f"
     },
     "urs/workspace.py": {
-      "bytes": 27685,
-      "sha256": "0f29a4e01177bbf1f0ee520c92236f22db1e4d986ffd4fde0baed39803587e5d"
+      "bytes": 28308,
+      "sha256": "80fac102473d7fdebdc938603ee2e455f249c3da59120c791e37ff9d19862654"
     },
     "windows_always_on.py": {
       "bytes": 8178,

@@ -1,0 +1,1 @@
+{"pass": 2, "status": "PASS", "scope": "owner rename/cancel/save/header/list/reload + cross-owner denied; admin explicit metadata check + no automatic network + csrf/method guard + mobile", "mock_model_metadata_requests": 1, "real_paid_calls": 0, "operating_API": "UNVERIFIED"}

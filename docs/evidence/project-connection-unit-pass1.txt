@@ -1,0 +1,9 @@
+test_check_missing_and_owner_guard_no_network (test_project_connection.ProjectConnectionTests.test_check_missing_and_owner_guard_no_network) ... ok
+test_explicit_model_get_only_no_key_in_result (test_project_connection.ProjectConnectionTests.test_explicit_model_get_only_no_key_in_result) ... ok
+test_failure_messages_do_not_echo_provider_body (test_project_connection.ProjectConnectionTests.test_failure_messages_do_not_echo_provider_body) ... ok
+test_rename_persistence_owner_stale_and_validation (test_project_connection.ProjectConnectionTests.test_rename_persistence_owner_stale_and_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.234s
+
+OK

@@ -122,7 +122,7 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 if post and not hmac.compare_digest(self.headers.get('X-CSRF-Token', ''), csrf):
                     raise AccessDenied('요청 인증에 실패했습니다.')
                 from urs.account_admin import allowed,can_confirm
-                if path in ('/api/settings/ai','/api/settings/cost','/api/settings/report','/api/settings/report-timeout') and not allowed(workspace,owner):
+                if path in ('/api/settings/ai','/api/settings/cost','/api/settings/connection','/api/settings/report','/api/settings/report-timeout') and not allowed(workspace,owner):
                     raise AccessDenied('AI 설정은 관리자만 조회·변경할 수 있습니다.')
                 if post and path=='/api/admin/account-delete':
                     from urs.account_admin import delete_account
@@ -177,6 +177,11 @@ def make_app(workspace, port=8795, secure_cookie=False):
                 elif post and path == '/api/logout':
                     workspace.logout(token)
                     self.reply(200, {'ok': True}, cookie=self.cookie('', True))
+                elif path == '/api/settings/connection':
+                    if not post:self.reply(405,{'error':'연결 확인 버튼으로 실행하세요.'});return
+                    if body:raise ValueError('연결 확인 요청을 확인하세요.')
+                    from urs.api_connection import check
+                    self.reply(200,check(workspace,owner))
                 elif path == '/api/settings/cost':
                     from urs.cost_settings import status,save
                     self.reply(200,save(workspace,owner,body) if post else status(workspace,owner))
@@ -193,7 +198,10 @@ def make_app(workspace, port=8795, secure_cookie=False):
                         self.reply(200, workspace.projects(owner))
                 else:
                     parts = path.strip('/').split('/')
-                    if len(parts) == 4 and parts[:2] == ['api', 'projects'] and parts[3] == 'documents':
+                    if len(parts)==4 and parts[:2]==['api','projects'] and parts[3]=='rename' and post:
+                        if set(body)!={'title','expected_title'}:raise ValueError('프로젝트 이름 변경 자료를 확인하세요.')
+                        self.reply(200,workspace.rename_project(owner,parts[2],body['title'],body['expected_title']))
+                    elif len(parts) == 4 and parts[:2] == ['api', 'projects'] and parts[3] == 'documents':
                         if post:
                             if set(body) != {'name', 'content'} or not isinstance(body['content'], str):
                                 raise ValueError('원본 파일 이름과 데이터가 필요합니다.')

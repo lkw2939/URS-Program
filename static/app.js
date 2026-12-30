@@ -243,7 +243,7 @@ async function api(path, data) {
   if (!response.ok) { if (response.status === 401 && path !== '/api/login') signedOut(); throw new Error(result.error || '요청에 실패했습니다.'); }
   return result;
 }
-function signedOut() {costSettings=null;fillCostFields(null);$('cost-settings-feedback').textContent='';window.URSShared?.signedOut();$('workspace-settings').hidden=true;$('open-create-account').hidden=true;$('create-account-dialog').close();$('create-account-form').reset();$('create-account-feedback').textContent='';clearTimeout(a4PollTimer);a4Selections.clear();csrf='';selected=null;activeDoc=null;detail=null;$('workspace').hidden=true;$('identity').hidden=true;$('login-panel').hidden=false;$('review').hidden=true;$('report-preview').removeAttribute('src');$('report-prompt').value='';$('ai-model').value='';$('ai-effort').value='';$('ai-output-tokens').value='5000';$('ai-settings-summary').textContent='';$('documents').replaceChildren();$('project-list').replaceChildren();$('project-body').hidden=true;}
+function signedOut() {$('api-connection-result').textContent='연결 미확인';costSettings=null;fillCostFields(null);$('cost-settings-feedback').textContent='';window.URSShared?.signedOut();$('workspace-settings').hidden=true;$('open-create-account').hidden=true;$('create-account-dialog').close();$('create-account-form').reset();$('create-account-feedback').textContent='';clearTimeout(a4PollTimer);a4Selections.clear();csrf='';selected=null;activeDoc=null;detail=null;$('workspace').hidden=true;$('identity').hidden=true;$('login-panel').hidden=false;$('review').hidden=true;$('report-preview').removeAttribute('src');$('report-prompt').value='';$('ai-model').value='';$('ai-effort').value='';$('ai-output-tokens').value='5000';$('ai-settings-summary').textContent='';$('documents').replaceChildren();$('project-list').replaceChildren();$('project-body').hidden=true;}
 function element(tag,text,cls) { const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node; }
 async function signedIn(){
  const me=await api('/api/me');csrf=me.csrf;const session=csrf;$('workspace-settings').hidden=me.can_manage_settings!==true;$('open-create-account').hidden=me.can_create_accounts!==true;$('upload').querySelector('input[type=file]').accept='.pdf,.docx,.doc,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';if(me.uploads){$('upload-help').textContent=me.uploads.word_available?'PDF · Word(.docx, .doc) · 최대 20MB. Word 원본은 보관하고 PDF로 변환해 처리합니다.':'PDF · Word(.docx, .doc) · 최대 20MB. Word 파일도 선택할 수 있습니다. Word 등록에는 서버의 LibreOffice 설치가 필요합니다.';}$('username').textContent=me.username;$('login-panel').hidden=true;$('workspace').hidden=!!readFlowLocation().id;$('identity').hidden=false;
@@ -257,7 +257,15 @@ async function signedIn(){
 async function projects(session=csrf) {
   const list=await api('/api/projects');if(csrf!==session)return;$('metric-projects').textContent=String(list.length);$('project-list').replaceChildren();
   if(!list.length)$('project-list').append(element('p','프로젝트가 없습니다. 새 프로젝트를 만들어 주세요.','muted small'));
-  for(const project of list){const button=element('button',project.title,'project'+(selected?.id===project.id?' active':''));button.type='button';button.onclick=()=>choose(project).catch(e=>message(e.message));$('project-list').append(button);}
+  for(const project of list){
+   if(selected?.id===project.id){selected={...project};$('project-title').textContent=project.title;}
+   const row=element('div',null,'project-row');const button=element('button',project.title,'project'+(selected?.id===project.id?' active':''));button.type='button';button.onclick=()=>choose(project).catch(e=>message(e.message));
+   const edit=element('button','이름 변경','project-rename');edit.type='button';edit.setAttribute('aria-label',project.title+' 이름 변경');
+   const form=element('form',null,'project-rename-form');form.hidden=true;const label=element('label','프로젝트 이름');const input=element('input');input.required=true;input.maxLength=200;input.value=project.title;label.append(input);const save=element('button','저장','primary');save.type='submit';const cancel=element('button','취소');cancel.type='button';const feedback=element('p',null,'small');feedback.setAttribute('role','status');
+   edit.onclick=()=>{form.hidden=false;input.focus();input.select();};cancel.onclick=()=>{form.hidden=true;input.value=project.title;feedback.textContent='';};
+   form.onsubmit=async event=>{event.preventDefault();const currentSession=csrf;save.disabled=true;cancel.disabled=true;try{const result=await api('/api/projects/'+project.id+'/rename',{title:input.value,expected_title:project.title});if(csrf!==currentSession)return;await projects(currentSession);message('프로젝트 이름을 변경했습니다.');}catch(error){feedback.textContent=error.message;}finally{save.disabled=false;cancel.disabled=false;}};
+   form.append(label,save,cancel,feedback);row.append(button,edit,form);$('project-list').append(row);
+  }
 }
 async function choose(project) { selected=project;$('project-title').textContent=project.title;$('project-body').hidden=false;document.querySelector('.selection-hint').hidden=true;await projects();await documents(); }
 async function documents() {
@@ -468,7 +476,7 @@ $('save-cost-settings').onsubmit=event=>{event.preventDefault();submit(event.tar
 for(const preset of document.querySelectorAll('[data-output-tokens]'))preset.onclick=()=>{$('ai-output-tokens').value=preset.dataset.outputTokens;};
 $('save-ai-settings').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{
  const config=await api('/api/settings/ai',{model:$('ai-model').value,effort:$('ai-effort').value,max_output_tokens:Number($('ai-output-tokens').value)});
- renderAISettings(config);renderCostSettings(await api('/api/settings/cost'));message('AI 설정을 저장했습니다. 다음 호출부터 적용됩니다.');
+ renderAISettings(config);$('api-connection-result').textContent='모델 설정 변경 · 연결을 다시 확인하세요.';renderCostSettings(await api('/api/settings/cost'));message('AI 설정을 저장했습니다. 다음 호출부터 적용됩니다.');
 });};
 $('save-report-prompt').onsubmit=e=>{e.preventDefault();submit(e.target,async()=>{const settings=await api('/api/settings/report',{prompt:$('report-prompt').value});$('prompt-version').textContent=`저장 버전 ${settings.version}`;message('보고서 프롬프트 원문을 저장했습니다. 기존 보고서는 변경하지 않았습니다.');});};
 $('go-home').onclick=event=>{
@@ -562,3 +570,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueState
 window.addEventListener('pagehide',()=>clearTimeout(stateRefreshTimer));
 
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.type!=='urs-inline-height')return;const frame=document.getElementById('review-inline-result');if(frame&&event.source===frame.contentWindow&&Number.isFinite(event.data.height))frame.style.height=Math.min(60000,Math.max(350,event.data.height+20))+'px';});
+
+$('check-api-connection').onclick=async()=>{const button=$('check-api-connection'),session=csrf;button.disabled=true;$('api-connection-result').textContent='현재 서버에서 API 연결 확인 중…';try{const result=await api('/api/settings/connection',{});if(csrf===session)$('api-connection-result').textContent=result.message+' · 모델 '+(result.model||'미설정');}catch(error){if(csrf===session)$('api-connection-result').textContent=error.message;}finally{button.disabled=false;}};

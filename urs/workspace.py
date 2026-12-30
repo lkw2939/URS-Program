@@ -152,6 +152,15 @@ class Workspace:
             db.execute('INSERT INTO projects VALUES(?,?,?)', (project, owner, title.strip()))
         return project
 
+    def rename_project(self,owner,project,title,expected_title):
+        if not isinstance(title,str) or not title.strip() or len(title)>200:
+            raise ValueError('프로젝트 이름은 1~200자로 입력하세요.')
+        with self.workflow.connect() as db:
+            row=self._project(db,owner,project)
+            if expected_title!=row['title']:raise Blocked('다른 창에서 이름이 바뀌었습니다. 목록을 새로고침해 주세요.')
+            db.execute('UPDATE projects SET title=? WHERE id=? AND owner=?',(title.strip(),project,owner))
+        return {'id':project,'title':title.strip()}
+
     def projects(self, owner):
         with self.workflow.connect() as db:
             return [dict(row) for row in db.execute('SELECT id,title FROM projects WHERE owner=? ORDER BY rowid DESC', (owner,))]
